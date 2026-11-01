@@ -3,6 +3,10 @@
 #include "GuideTypes.h"
 #include "IResourceManager.h"
 
+#include <map>
+#include <span>
+#include <vulkan/vulkan.h>
+
 namespace agl
 {
     class VulkanResourceManager final : public IResourceManager
@@ -60,12 +64,19 @@ namespace agl
         virtual TLAS* CreateTLAS( const TLASDesc& desc, const char* debugName ) const override;
         virtual RaytracingPipelineState* CreateRaytracingPipelineState( const RaytracingPipelineStateDesc& desc ) override;
 
+        VkPipeline FindOrCreate( const VulkanGraphicsPipelineState* pipelineState, const std::span<VkFormat>& rtvFormats, VkFormat dsvFormat );
+
         VulkanResourceManager() = default;
         virtual ~VulkanResourceManager() override;
         VulkanResourceManager( const VulkanResourceManager& ) = delete;
         VulkanResourceManager( VulkanResourceManager&& ) = delete;
         VulkanResourceManager& operator=( const VulkanResourceManager& ) = delete;
         VulkanResourceManager& operator=( VulkanResourceManager&& ) = delete;
+
+    private:
+        std::map<uint64, VkPipeline> m_graphicsPipeline;
+
+        std::map<uint64, VkPipeline> m_computePipeline;
     };
 
     Owner<IResourceManager*> CreateVulkanResourceManager();

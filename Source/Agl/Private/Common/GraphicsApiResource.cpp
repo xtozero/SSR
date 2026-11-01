@@ -142,6 +142,7 @@ namespace agl
 		HashCombine( hash, m_index );
 		HashCombine( hash, m_format );
 		HashCombine( hash, m_slot );
+		HashCombine( hash, m_stride );
 		HashCombine( hash, m_instanceDataStep );
 		HashCombine( hash, m_name.Str() );
 

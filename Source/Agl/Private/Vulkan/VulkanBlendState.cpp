@@ -36,7 +36,7 @@ namespace agl
             .sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
             .logicOpEnable = VK_FALSE,
             .logicOp = VK_LOGIC_OP_NO_OP,
-            .attachmentCount = MaxRendertagets, // TODO
+            .attachmentCount = 0, // Initialize with the appropriate value when creating the pipeline.
             .pAttachments = m_attachmentState,
             .blendConstants = { 0.f, 0.f, 0.f, 0.f },
         };

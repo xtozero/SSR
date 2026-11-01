@@ -170,7 +170,7 @@ namespace agl
 				return;
 			}
 
-			const bool isGlobalCB = param.m_bindPoint == 0;
+			const bool isGlobalCB = param.IsGlobalCbBindPoint();
 			if ( isGlobalCB )
 			{
 				std::optional<uint32> foundSlot = FindBindingSlot( m_parameterInfo->m_globalCb, param );

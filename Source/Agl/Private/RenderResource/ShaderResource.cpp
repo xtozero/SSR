@@ -37,6 +37,134 @@ namespace agl
 			|| shaderType == ShaderType::Callable;
 	}
 
+	ShaderResourceStatistics ShaderResourceStatistics::SurveyShaderParamInfo( const ShaderParameterInfo& paramInfo )
+	{
+		return { static_cast<uint32>( paramInfo.m_srvs.size() )
+			, static_cast<uint32>( paramInfo.m_uavs.size() )
+			, static_cast<uint32>( paramInfo.m_cbvs.size() )
+			, static_cast<uint32>( paramInfo.m_samplers.size() )
+			, static_cast<uint32>( paramInfo.m_bindless.size() ) };
+	}
+
+	ShaderResourceStatistics ShaderResourceStatistics::SurveyPipeline( const GraphicsPipelineStateDesc& desc )
+	{
+		ShaderResourceStatistics statistics;
+
+		if ( desc.m_vertexShader )
+		{
+			statistics += SurveyShader( *desc.m_vertexShader );
+		}
+
+		if ( desc.m_geometryShader )
+		{
+			statistics += SurveyShader( *desc.m_geometryShader );
+		}
+
+		if ( desc.m_piexlShader )
+		{
+			statistics += SurveyShader( *desc.m_piexlShader );
+		}
+
+		if ( desc.m_meshShader )
+		{
+			statistics += SurveyShader( *desc.m_meshShader );
+		}
+
+		if ( desc.m_amplificationShader )
+		{
+			statistics += SurveyShader( *desc.m_amplificationShader );
+		}
+
+		return statistics;
+	}
+
+	ShaderResourceStatistics ShaderResourceStatistics::SurveyPipeline( const ComputePipelineStateDesc& desc )
+	{
+		if ( desc.m_computeShader )
+		{
+			return SurveyShader( *desc.m_computeShader );
+		}
+
+		return {};
+	}
+
+	uint32 ShaderResourceStatistics::NumSRV() const
+	{
+		return m_numSRV;
+	}
+
+	uint32 ShaderResourceStatistics::NumUAV() const
+	{
+		return m_numUAV;
+	}
+
+	uint32 ShaderResourceStatistics::NumCB() const
+	{
+		return m_numCB;
+	}
+
+	uint32 ShaderResourceStatistics::NumSampler() const
+	{
+		return m_numSampler;
+	}
+
+	uint32 ShaderResourceStatistics::NumBindless() const
+	{
+		return m_numBindless;
+	}
+
+	uint32 ShaderResourceStatistics::TotalBinding() const
+	{
+		return NumSRV() + NumUAV() + NumCB() + NumSampler();
+	}
+
+	uint32 ShaderResourceStatistics::NumResourceCategory() const
+	{
+		uint32 numResourceCategory = 0;
+		if ( NumSRV() > 0 )
+		{
+			++numResourceCategory;
+		}
+		if ( NumUAV() > 0 )
+		{
+			++numResourceCategory;
+		}
+		if ( NumCB() > 0 )
+		{
+			++numResourceCategory;
+		}
+		if ( NumSampler() > 0 )
+		{
+			++numResourceCategory;
+		}
+
+		return numResourceCategory;
+	}
+
+	ShaderResourceStatistics::ShaderResourceStatistics( uint32 numSRV, uint32 numUAV, uint32 numCB, uint32 numSampler, uint32 hasBindless ) noexcept
+		: m_numSRV( numSRV )
+		, m_numUAV( numUAV )
+		, m_numCB( numCB )
+		, m_numSampler( numSampler )
+		, m_numBindless( hasBindless ) {}
+
+	ShaderResourceStatistics& ShaderResourceStatistics::operator+=( const ShaderResourceStatistics& other )
+	{
+		m_numSRV += other.m_numSRV;
+		m_numUAV += other.m_numUAV;
+		m_numCB += other.m_numCB;
+		m_numSampler += other.m_numSampler;
+		m_numBindless += other.m_numBindless;
+
+		return *this;
+	}
+
+	ShaderResourceStatistics ShaderResourceStatistics::SurveyShader( const Shader& shader )
+	{
+		const ShaderParameterInfo& paramInfo = shader.GetParameterInfo();
+		return SurveyShaderParamInfo( paramInfo );
+	}
+
 	void Shader::UpdateByteCodeAndParameterInfo( const void* byteCode, size_t byteCodeSize, const ShaderParameterInfo& paramInfo )
 	{
 		m_byteCodeSize = byteCodeSize;

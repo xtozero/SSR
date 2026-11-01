@@ -25,19 +25,20 @@ namespace rendercore
 			return static_cast<uint32>( m_layoutData.size() );
 		}
 
-		void AddLayout( const char* name, uint32 index, agl::ResourceFormat format, uint32 slot, bool isInstanceData, uint32 instanceDataStep )
+		void AddLayout( const char* name, uint32 index, agl::ResourceFormat format, uint32 slot, uint32 stride, bool isInstanceData, uint32 instanceDataStep )
 		{
 			assert( Size() < agl::MaxVertexLayouts );
 
 			m_layoutData.emplace_back();
 			agl::VertexLayoutData& elem = m_layoutData.back();
 
-			elem.m_name = Name( name );
 			elem.m_isInstanceData = isInstanceData;
 			elem.m_index = index;
 			elem.m_format = format;
 			elem.m_slot = slot;
+			elem.m_stride = stride;
 			elem.m_instanceDataStep = instanceDataStep;
+			elem.m_name = Name( name );
 		}
 
 		friend bool operator==( const VertexLayoutDesc& lhs, const VertexLayoutDesc& rhs )

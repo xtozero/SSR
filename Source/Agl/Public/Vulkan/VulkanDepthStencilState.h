@@ -23,6 +23,6 @@ namespace agl
         virtual void InitResource() override;
         virtual void FreeResource() override;
 
-        VkPipelineDepthStencilStateCreateInfo m_createInfo;
+        VkPipelineDepthStencilStateCreateInfo m_createInfo = {};
     };
 }

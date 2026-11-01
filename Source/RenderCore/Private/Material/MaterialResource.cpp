@@ -375,8 +375,7 @@ namespace rendercore
 		{
 			const auto& [name, param] = pair;
 
-			if ( param.m_type == agl::ShaderParameterType::SRV
-				|| param.m_type == agl::ShaderParameterType::UAV )
+			if ( param.m_type == agl::ShaderParameterType::Texture )
 			{
 				auto texture = material->AsTexture( name.Str().data() );
 				if ( texture == nullptr )
@@ -385,15 +384,19 @@ namespace rendercore
 				}
 
 				agl::Texture* resource = texture->Resource();
-				if ( param.m_type == agl::ShaderParameterType::SRV )
+				if ( param.m_access == agl::ShaderParameterAccess::ReadOnly )
 				{
 					auto srv = resource ? resource->SRV() : nullptr;
 					binding.AddSRV( param, srv );
 				}
-				else
+				else if ( param.m_access == agl::ShaderParameterAccess::ReadWrite )
 				{
 					auto uav = resource ? resource->UAV() : nullptr;
 					binding.AddUAV( param, uav );
+				}
+				else
+				{
+					assert( false && "Invalid parameter access" );
 				}
 			}
 			else if ( param.m_type == agl::ShaderParameterType::Sampler )

@@ -5,6 +5,7 @@
 #include "dxcapi.h"
 
 #include <d3d12.h>
+#include <string>
 #include <wrl/client.h>
 
 namespace agl
@@ -37,7 +38,11 @@ namespace agl
         const wchar_t* GetShaderProfileForDXIL( ShaderType type ) const;
         const char* GetShaderProfileForDXBC( ShaderType type ) const;
 
+        void BuildVulkanBindMapping();
+
         D3D_SHADER_MODEL m_shaderModel = D3D_SHADER_MODEL_NONE;
         Microsoft::WRL::ComPtr<IDxcCompiler3> m_compiler;
+
+        std::wstring m_vulkanBindMapping[NumShaderTypes<int32>][4];
     };
 }

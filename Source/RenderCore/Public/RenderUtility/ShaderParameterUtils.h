@@ -17,23 +17,32 @@ namespace rendercore
 			return;
 		}
 
-		switch ( parameter.m_type )
+		if ( parameter.m_type == agl::ShaderParameterType::ConstantBuffer )
 		{
-		case agl::ShaderParameterType::ConstantBuffer:
 			singleBinding.AddConstantBuffer( parameter, buffer );
-			break;
-		case agl::ShaderParameterType::SRV:
-			singleBinding.AddSRV( parameter, buffer ? buffer->SRV() : nullptr );
-			break;
-		case agl::ShaderParameterType::UAV:
-			singleBinding.AddUAV( parameter, buffer ? buffer->UAV() : nullptr );
-			break;
-		case agl::ShaderParameterType::Bindless:
+		}
+		else if ( agl::IsViewResourceType( parameter.m_type ) )
+		{
+			if ( parameter.m_access == agl::ShaderParameterAccess::ReadOnly )
+			{
+				singleBinding.AddSRV( parameter, buffer ? buffer->SRV() : nullptr );
+			}
+			else if ( parameter.m_access == agl::ShaderParameterAccess::ReadWrite )
+			{
+				singleBinding.AddUAV( parameter, buffer ? buffer->UAV() : nullptr );
+			}
+			else
+			{
+				assert( false && "Invalid parameter access" );
+			}
+		}
+		else if ( parameter.m_type == agl::ShaderParameterType::Bindless )
+		{
 			singleBinding.AddBindless( parameter, buffer ? buffer->SRV() : nullptr );
-			break;
-		default:
+		}
+		else
+		{
 			assert( false && "Invalid parameter type" );
-			break;
 		}
 	}
 
@@ -45,20 +54,28 @@ namespace rendercore
 			return;
 		}
 
-		switch ( parameter.m_type )
+		if ( agl::IsViewResourceType( parameter.m_type ) )
 		{
-		case agl::ShaderParameterType::SRV:
-			singleBinding.AddSRV( parameter, texture ? texture->SRV() : nullptr );
-			break;
-		case agl::ShaderParameterType::UAV:
-			singleBinding.AddUAV( parameter, texture ? texture->UAV( mipSlice ) : nullptr );
-			break;
-		case agl::ShaderParameterType::Bindless:
+			if ( parameter.m_access == agl::ShaderParameterAccess::ReadOnly )
+			{
+				singleBinding.AddSRV( parameter, texture ? texture->SRV() : nullptr );
+			}
+			else if ( parameter.m_access == agl::ShaderParameterAccess::ReadWrite )
+			{
+				singleBinding.AddUAV( parameter, texture ? texture->UAV( mipSlice ) : nullptr );
+			}
+			else
+			{
+				assert( false && "Invalid parameter access" );
+			}
+		}
+		else if ( parameter.m_type == agl::ShaderParameterType::Bindless )
+		{
 			singleBinding.AddBindless( parameter, texture ? texture->SRV() : nullptr );
-			break;
-		default:
+		}
+		else
+		{
 			assert( false && "Invalid parameter type" );
-			break;
 		}
 	}
 
@@ -91,26 +108,36 @@ namespace rendercore
 			return;
 		}
 
-		switch ( parameter.m_type )
+		if ( parameter.m_type == agl::ShaderParameterType::ConstantBuffer )
 		{
-		case agl::ShaderParameterType::ConstantBuffer:
 			singleBinding.AddConstantBuffer( parameter, nullptr );
-			break;
-		case agl::ShaderParameterType::SRV:
-			singleBinding.AddSRV( parameter, nullptr );
-			break;
-		case agl::ShaderParameterType::UAV:
-			singleBinding.AddUAV( parameter, nullptr );
-			break;
-		case agl::ShaderParameterType::Sampler:
+		}
+		else if ( agl::IsViewResourceType( parameter.m_type ) )
+		{
+			if ( parameter.m_access == agl::ShaderParameterAccess::ReadOnly )
+			{
+				singleBinding.AddSRV( parameter, nullptr );
+			}
+			else if ( parameter.m_access == agl::ShaderParameterAccess::ReadWrite )
+			{
+				singleBinding.AddUAV( parameter, nullptr );
+			}
+			else
+			{
+				assert( false && "Invalid parameter access" );
+			}
+		}
+		else if ( parameter.m_type == agl::ShaderParameterType::Sampler )
+		{
 			singleBinding.AddSampler( parameter, nullptr );
-			break;
-		case agl::ShaderParameterType::Bindless:
+		}
+		else if ( parameter.m_type == agl::ShaderParameterType::Bindless )
+		{
 			singleBinding.AddBindless( parameter, nullptr );
-			break;
-		default:
+		}
+		else
+		{
 			assert( false && "Invalid parameter type" );
-			break;
 		}
 	}
 
@@ -122,7 +149,7 @@ namespace rendercore
 			return;
 		}
 
-		assert( parameter.m_bindPoint == 0 );
+		assert( parameter.IsGlobalCbBindPoint() );
 		assert( parameter.m_type == agl::ShaderParameterType::ConstantBufferValue );
 		commandList.SetShaderValue( parameter, &value );
 	}

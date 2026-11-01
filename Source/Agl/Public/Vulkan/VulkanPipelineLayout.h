@@ -1,0 +1,30 @@
+#pragma once
+
+#include <vector>
+
+namespace agl
+{
+    class VulkanPipelineLayout final : public GraphicsApiResource
+    {
+    public:
+        VkPipelineLayout GetLayout() const;
+
+        explicit VulkanPipelineLayout( const GraphicsPipelineStateDesc& desc );
+
+    private:
+        virtual void InitResource() override;
+        virtual void FreeResource() override;
+
+        void InitializeSRV( ShaderType shaderType, const ShaderParameterInfo& paramInfo );
+        void InitializeUAV( ShaderType shaderType, const ShaderParameterInfo& paramInfo );
+        void InitializeCB( ShaderType shaderType, const ShaderParameterInfo& paramInfo );
+        void InitializeSampler( ShaderType shaderType, const ShaderParameterInfo& paramInfo );
+
+        using ShaderParameterInfoArray = std::vector<std::pair<ShaderType, const ShaderParameterInfo*>, InlineAllocator<std::pair<ShaderType, const ShaderParameterInfo*>, NumNonRTShaderTypes<uint32>>>;
+
+        VkDescriptorSetLayout m_descriptorSetLayout = VK_NULL_HANDLE;
+        VkPipelineLayout m_layout = VK_NULL_HANDLE;
+
+        std::vector<VkDescriptorSetLayoutBinding> m_descriptorSetLayoutBindings;
+    };
+}

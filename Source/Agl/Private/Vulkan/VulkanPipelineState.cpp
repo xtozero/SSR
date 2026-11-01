@@ -2,6 +2,11 @@
 
 namespace agl
 {
+    const VulkanGraphicsPipelineStateDesc& VulkanGraphicsPipelineState::GetDesc() const
+    {
+        return m_desc;
+    }
+
     void VulkanGraphicsPipelineState::InitResource()
     {
     }

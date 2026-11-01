@@ -9,6 +9,9 @@
 
 namespace agl
 {
+	class ComputePipelineStateDesc;
+	class GraphicsPipelineStateDesc;
+	class Shader;
 	class ShaderParameterInfo;
 
 	enum class ShaderType : int8
@@ -44,6 +47,35 @@ namespace agl
 	AGL_FUNC_DLL const char* ToString( ShaderType shaderType );
 
 	bool IsRaytracingShader( ShaderType shaderType );
+
+	class ShaderResourceStatistics
+	{
+	public:
+		static ShaderResourceStatistics SurveyShaderParamInfo( const ShaderParameterInfo& paramInfo );
+		static ShaderResourceStatistics SurveyPipeline( const GraphicsPipelineStateDesc& desc );
+		static ShaderResourceStatistics SurveyPipeline( const ComputePipelineStateDesc& desc );
+
+		uint32 NumSRV() const;
+		uint32 NumUAV() const;
+		uint32 NumCB() const;
+		uint32 NumSampler() const;
+		uint32 NumBindless() const;
+		uint32 TotalBinding() const;
+		uint32 NumResourceCategory() const;
+
+		ShaderResourceStatistics() = default;
+		ShaderResourceStatistics( uint32 numSRV, uint32 numUAV, uint32 numCB, uint32 numSampler, uint32 hasBindless ) noexcept;
+		ShaderResourceStatistics& operator+=( const ShaderResourceStatistics& other );
+
+	private:
+		static ShaderResourceStatistics SurveyShader( const Shader& shader );
+
+		uint32 m_numSRV = 0;
+		uint32 m_numUAV = 0;
+		uint32 m_numCB = 0;
+		uint32 m_numSampler = 0;
+		uint32 m_numBindless = 0;
+	};
 
 	class Shader : public GraphicsApiResource
 	{

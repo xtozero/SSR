@@ -242,9 +242,11 @@ namespace agl
 
         for ( const auto& shaderParameter : shaderParameterSet )
         {
+            bool isViewResource = IsViewResourceType( shaderParameter.m_type );
+
             if ( shaderParameter.m_type == ShaderParameterType::ConstantBuffer )
             {
-                if ( shaderParameter.m_bindPoint == 0 )
+                if ( shaderParameter.IsGlobalCbBindPoint() )
                 {
                     m_shaderParameterInfo.m_globalCb.emplace_back( shaderParameter );
                 }
@@ -253,11 +255,11 @@ namespace agl
                     m_shaderParameterInfo.m_cbvs.emplace_back( shaderParameter );
                 }
             }
-            else if ( shaderParameter.m_type == ShaderParameterType::SRV )
+            else if ( isViewResource && ( shaderParameter.m_access == ShaderParameterAccess::ReadOnly ) )
             {
                 m_shaderParameterInfo.m_srvs.emplace_back( shaderParameter );
             }
-            else if ( shaderParameter.m_type == ShaderParameterType::UAV )
+            else if ( isViewResource && ( shaderParameter.m_access == ShaderParameterAccess::ReadWrite ) )
             {
                 m_shaderParameterInfo.m_uavs.emplace_back( shaderParameter );
             }

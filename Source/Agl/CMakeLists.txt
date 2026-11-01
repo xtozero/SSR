@@ -192,6 +192,7 @@ set (VULKAN_RENDER_RESOURCE_HEADER
 	Public/Vulkan/VulkanCommandList.h
 	Public/Vulkan/VulkanDepthStencilState.h
 	Public/Vulkan/VulkanFrameResourceCollection.h
+	Public/Vulkan/VulkanPipelineLayout.h
 	Public/Vulkan/VulkanPipelineState.h
 	Public/Vulkan/VulkanQuery.h
 	Public/Vulkan/VulkanRasterizerState.h
@@ -212,6 +213,7 @@ set (VULKAN_RENDER_RESOURCE_SOURCE
 	Private/Vulkan/VulkanCommandList.cpp
 	Private/Vulkan/VulkanDepthStencilState.cpp
 	Private/Vulkan/VulkanFrameResourceCollection.cpp
+	Private/Vulkan/VulkanPipelineLayout.cpp
 	Private/Vulkan/VulkanPipelineState.cpp
 	Private/Vulkan/VulkanQuery.cpp
 	Private/Vulkan/VulkanRasterizerState.cpp

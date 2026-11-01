@@ -66,12 +66,12 @@ namespace agl
         {
             ShaderType bindingStage = ResolveBindingStageFromExecutionModel( compiler.get_execution_model() );
 
-            auto AddParameter = [&]( const Resource& resource, ShaderParameterType parameterType )
+            auto AddParameter = [&]( const Resource& resource, ShaderParameterType parameterType, ShaderParameterAccess parameterAccess )
             {
                 uint32 bindPoint = compiler.get_decoration( resource.id, spv::DecorationBinding );
                 uint32 descriptorSet = compiler.get_decoration( resource.id, spv::DecorationDescriptorSet );
 
-                const SPIRType spirvType = compiler.get_type( resource.type_id );
+                SPIRType spirvType = compiler.get_type( resource.type_id );
                 uint32 parameterSize = 0;
 
                 if ( parameterType == ShaderParameterType::ConstantBuffer )
@@ -92,41 +92,54 @@ namespace agl
                         uint32 offset = compiler.type_struct_member_offset( spirvType, i );
                         auto size = static_cast<uint32>( compiler.get_declared_struct_member_size( spirvType, i ) );
 
-                        outParameterMap.AddParameter( paramName.data(), bindingStage, paramType, bindPoint, descriptorSet, offset, size );
+                        outParameterMap.AddParameter( paramName.data(), bindingStage, paramType, parameterAccess, bindPoint, descriptorSet, offset, size );
                     }
                 }
 
                 const std::string& name = compiler.get_name( resource.id );
-                outParameterMap.AddParameter( name.c_str(), bindingStage, parameterType, bindPoint, descriptorSet, 0, parameterSize );
+                outParameterMap.AddParameter( name.c_str(), bindingStage, parameterType, parameterAccess, bindPoint, descriptorSet, 0, parameterSize );
             };
 
             spirv_cross::ShaderResources shaderResources = compiler.get_shader_resources();
 
             for ( const Resource& resource : shaderResources.uniform_buffers )
             {
-                AddParameter( resource, ShaderParameterType::ConstantBuffer );
+                AddParameter( resource, ShaderParameterType::ConstantBuffer, ShaderParameterAccess::ReadOnly );
             }
 
             for ( const Resource& resource : shaderResources.storage_buffers )
             {
-                const bool readOnly = compiler.has_decoration( resource.id, spv::DecorationNonWritable );
-                AddParameter( resource, readOnly ? ShaderParameterType::SRV : ShaderParameterType::UAV );
+                auto parameterType = ShaderParameterType::Buffer;
+                bool isReadOnly = compiler.has_decoration( resource.id, spv::DecorationNonWritable );
+                auto parameterAccess = isReadOnly ? ShaderParameterAccess::ReadOnly : ShaderParameterAccess::ReadWrite;
+
+                AddParameter( resource, parameterType, parameterAccess );
             }
 
             for ( const Resource& resource : shaderResources.storage_images )
             {
-                const bool readOnly = compiler.has_decoration( resource.id, spv::DecorationNonWritable );
-                AddParameter( resource, readOnly ? ShaderParameterType::SRV : ShaderParameterType::UAV );
+                SPIRType spirvType = compiler.get_type( resource.type_id );
+                bool isBuffer = spirvType.image.dim == spv::Dim::DimBuffer;
+                auto parameterType = isBuffer ? ShaderParameterType::TexelBuffer : ShaderParameterType::Texture;
+
+                bool isReadOnly = compiler.has_decoration( resource.id, spv::DecorationNonWritable );
+                auto parameterAccess = isReadOnly ? ShaderParameterAccess::ReadOnly : ShaderParameterAccess::ReadWrite;
+
+                AddParameter( resource, parameterType, parameterAccess );
             }
 
             for ( const Resource& resource : shaderResources.separate_images )
             {
-                AddParameter( resource, ShaderParameterType::SRV );
+                SPIRType spirvType = compiler.get_type( resource.type_id );
+                bool isBuffer = spirvType.image.dim == spv::Dim::DimBuffer;
+                auto parameterType = isBuffer ? ShaderParameterType::TexelBuffer : ShaderParameterType::Texture;
+
+                AddParameter( resource, parameterType, ShaderParameterAccess::ReadOnly );
             }
 
             for ( const Resource& resource : shaderResources.separate_samplers )
             {
-                AddParameter( resource, ShaderParameterType::Sampler );
+                AddParameter( resource, ShaderParameterType::Sampler, ShaderParameterAccess::Unknown );
             }
         }
     };

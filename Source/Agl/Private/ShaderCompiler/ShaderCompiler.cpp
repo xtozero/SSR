@@ -35,6 +35,8 @@ namespace agl
 			return false;
 		}
 
+		BuildVulkanBindMapping();
+
 		return true;
 	}
 
@@ -52,7 +54,8 @@ namespace agl
 		// entry point
 		if ( IsRaytracingShader( type ) )
 		{
-			args.push_back( L"-auto-binding-space 0" );
+			args.push_back( L"-auto-binding-space" );
+			args.push_back( L"0" );
 			args.push_back( L"-exports" );
 		}
 		else
@@ -67,9 +70,16 @@ namespace agl
 		args.push_back( wEntryPoint );
 
 		// for vulkan
-		if ( GetInterface<IAgl>()->GetType() == AglType::Vulkan )
+        AglType aglType = GetInterface<IAgl>()->GetType();
+		if ( aglType == AglType::Vulkan )
 		{
 			args.push_back( L"-spirv" );
+			args.push_back( L"-fvk-auto-shift-bindings" );
+			args.insert( std::end( args ), { L"-fvk-bind-globals", m_vulkanBindMapping[static_cast<int32>( type )][0].c_str(), L"0" } );
+			args.insert( std::end( args ), { L"-fvk-b-shift", m_vulkanBindMapping[static_cast<int32>( type )][0].c_str(), L"0" } );
+			args.insert( std::end( args ), { L"-fvk-s-shift", m_vulkanBindMapping[static_cast<int32>( type )][1].c_str(), L"0" } );
+			args.insert( std::end( args ), { L"-fvk-t-shift", m_vulkanBindMapping[static_cast<int32>( type )][2].c_str(), L"0" } );
+			args.insert( std::end( args ), { L"-fvk-u-shift", m_vulkanBindMapping[static_cast<int32>( type )][3].c_str(), L"0" } );
 		}
 
 		// target profile
@@ -81,8 +91,11 @@ namespace agl
 #endif
 
 		// defines
-		args.push_back( L"-D" );
-		args.push_back( L"D3D12=1");
+		if ( aglType == AglType::D3D12 )
+		{
+			args.push_back( L"-D" );
+			args.push_back( L"D3D12=1");
+		}
 
 		constexpr int32 MaxDefineLen = 256;
 		std::vector<std::array<wchar_t, MaxDefineLen>> defineStorage;
@@ -135,7 +148,7 @@ namespace agl
 			ComPtr<IDxcBlobEncoding> errorMsg = nullptr;
 			results->GetErrorBuffer( errorMsg.GetAddressOf() );
 
-			result.m_errorMessage.Resize( errorMsg->GetBufferSize() );
+			result.m_errorMessage.Resize( static_cast<uint32>( errorMsg->GetBufferSize() ) );
 			std::memcpy( result.m_errorMessage.Data(), errorMsg->GetBufferPointer(), errorMsg->GetBufferSize() );
 		}
 
@@ -180,7 +193,7 @@ namespace agl
 		}
 		else
 		{
-			result.m_errorMessage.Resize( errorMsg->GetBufferSize() );
+			result.m_errorMessage.Resize( static_cast<uint32>( errorMsg->GetBufferSize() ) );
 			std::memcpy( result.m_errorMessage.Data(), errorMsg->GetBufferPointer(), errorMsg->GetBufferSize() );
 		}
 
@@ -332,5 +345,18 @@ namespace agl
 
 		assert( false && "Invalid shader type" );
 		return "";
+    }
+
+    void ShaderCompiler::BuildVulkanBindMapping()
+    {
+		for ( int32 shaderType = 0; shaderType < NumShaderTypes<int32>; ++shaderType )
+		{
+			int32 stride = IsRaytracingShader( static_cast<ShaderType>( shaderType ) ) ? 0 : shaderType;
+
+			m_vulkanBindMapping[shaderType][0] = std::format( L"{}", 4000 * stride ); // -fvk-b-shift
+			m_vulkanBindMapping[shaderType][1] = std::format( L"{}", 4000 * stride + 1000 ); // -fvk-s-shift
+			m_vulkanBindMapping[shaderType][2] = std::format( L"{}", 4000 * stride + 2000 ); // -fvk-t-shift
+			m_vulkanBindMapping[shaderType][3] = std::format( L"{}", 4000 * stride + 3000 ); // -fvk-u-shift
+		}
     }
 }

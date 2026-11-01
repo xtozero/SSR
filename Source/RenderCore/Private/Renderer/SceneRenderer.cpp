@@ -38,7 +38,7 @@
 
 namespace
 {
-	agl::ShaderParameter HitProxyIdShaderParam( agl::ShaderType::Pixel, agl::ShaderParameterType::ConstantBufferValue, 0, 0, 0, sizeof( ColorF ) );
+	agl::ShaderParameter HitProxyIdShaderParam( agl::ShaderType::Pixel, agl::ShaderParameterType::ConstantBufferValue, agl::ShaderParameterAccess::ReadOnly, 0, 0, 0, sizeof( ColorF ) );
 }
 
 namespace rendercore
@@ -144,26 +144,32 @@ namespace rendercore
 				}
 
 				agl::ShaderParameter parameter = parameterMap.GetParameter( m_parameterNames[i] );
-
-				switch ( parameter.m_type )
+				if ( parameter.m_type == agl::ShaderParameterType::ConstantBuffer )
 				{
-				case agl::ShaderParameterType::ConstantBuffer:
 					singleBinding.AddConstantBuffer( parameter, reinterpret_cast<agl::Buffer*>( m_resources[i] ) );
-					break;
-				case agl::ShaderParameterType::SRV:
-					singleBinding.AddSRV( parameter, reinterpret_cast<agl::ShaderResourceView*>( m_resources[i] ) );
-					break;
-				case agl::ShaderParameterType::UAV:
-					singleBinding.AddUAV( parameter, reinterpret_cast<agl::UnorderedAccessView*>( m_resources[i] ) );
-					break;
-				case agl::ShaderParameterType::Sampler:
+				}
+				else if ( agl::IsViewResourceType( parameter.m_type ) )
+				{
+					if ( parameter.m_access == agl::ShaderParameterAccess::ReadOnly )
+					{
+						singleBinding.AddSRV( parameter, reinterpret_cast<agl::ShaderResourceView*>( m_resources[i] ) );
+					}
+					else if ( parameter.m_access == agl::ShaderParameterAccess::ReadWrite )
+					{
+						singleBinding.AddUAV( parameter, reinterpret_cast<agl::UnorderedAccessView*>( m_resources[i] ) );
+					}
+					else
+					{
+						assert( false && "Invalid parameter access" );
+					}
+				}
+				else if ( parameter.m_type == agl::ShaderParameterType::Sampler )
+				{
 					singleBinding.AddSampler( parameter, reinterpret_cast<agl::SamplerState*>( m_resources[i] ) );
-					break;
-				case agl::ShaderParameterType::Bindless:
+				}
+				else if ( parameter.m_type == agl::ShaderParameterType::Bindless )
+				{
 					singleBinding.AddBindless( parameter, m_resources[i] );
-					break;
-				default:
-					break;
 				}
 			}
 

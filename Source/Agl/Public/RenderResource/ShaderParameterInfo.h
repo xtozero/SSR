@@ -129,9 +129,11 @@ namespace agl
 	inline void AddShaderParameter( ShaderParameterInfo& outParameterInfo, const ShaderParameter& parameter )
 	{
 		const auto parameterType = parameter.m_type;
+		const auto parameterAccess = parameter.m_access;
+		bool isViewResource = IsViewResourceType( parameterType );
 		if ( parameterType == ShaderParameterType::ConstantBuffer )
 		{
-			if ( parameter.m_bindPoint == 0 )
+			if ( parameter.IsGlobalCbBindPoint() )
 			{
 				outParameterInfo.m_globalCb.emplace_back( parameter );
 			}
@@ -144,11 +146,11 @@ namespace agl
 		{
 			// Do Nothing
 		}
-		else if ( parameterType == ShaderParameterType::SRV )
+		else if ( isViewResource && ( parameterAccess == ShaderParameterAccess::ReadOnly ) )
 		{
 			outParameterInfo.m_srvs.emplace_back( parameter );
 		}
-		else if ( parameterType == ShaderParameterType::UAV )
+		else if ( isViewResource && ( parameterAccess == ShaderParameterAccess::ReadWrite ) )
 		{
 			outParameterInfo.m_uavs.emplace_back( parameter );
 		}
@@ -169,30 +171,48 @@ namespace agl
 	inline void BuildShaderParameterInfo( const std::map<Name, ShaderParameter>& parameterMap, ShaderParameterInfo& parameterInfo )
 	{
 		constexpr auto numShaderParameterType = static_cast<int32>( ShaderParameterType::Count );
-		size_t numParameters[numShaderParameterType] = {};
+		size_t numCb = 0;
+		size_t numSRV = 0;
+		size_t numUAV = 0;
+		size_t numSampler = 0;
+		size_t numBindless = 0;
 		for ( const auto& shaderParameter : parameterMap | std::views::values )
 		{
-			auto typeIndex = static_cast<int32>( shaderParameter.m_type );
-			++numParameters[typeIndex];
-		}
+			auto type = shaderParameter.m_type;
+			auto access = shaderParameter.m_access;
 
-		std::array<std::vector<ShaderParameter>*, numShaderParameterType> containers;
-		containers[static_cast<int32>(ShaderParameterType::ConstantBuffer)] = &parameterInfo.m_cbvs;
-		containers[static_cast<int32>(ShaderParameterType::ConstantBufferValue)] = nullptr;
-		containers[static_cast<int32>(ShaderParameterType::SRV)] = &parameterInfo.m_srvs;
-		containers[static_cast<int32>(ShaderParameterType::UAV)] = &parameterInfo.m_uavs;
-		containers[static_cast<int32>(ShaderParameterType::Sampler)] = &parameterInfo.m_samplers;
-		containers[static_cast<int32>(ShaderParameterType::Bindless)] = &parameterInfo.m_bindless;
-
-		for ( int32 i = 0; i < numShaderParameterType; ++i )
-		{
-			if ( containers[i] == nullptr )
+			if ( type == ShaderParameterType::ConstantBuffer )
 			{
-				continue;
+				++numCb;
 			}
-
-			containers[i]->reserve( numParameters[i] );
+			else if ( type == ShaderParameterType::Sampler )
+			{
+				++numSampler;
+			}
+			else if ( type == ShaderParameterType::Bindless )
+			{
+				++numBindless;
+			}
+			else if ( type == ShaderParameterType::Texture
+				|| type == ShaderParameterType::Buffer
+				|| type == ShaderParameterType::TexelBuffer )
+			{
+				if ( access == ShaderParameterAccess::ReadOnly )
+				{
+					++numSRV;
+				}
+				else if ( access == ShaderParameterAccess::ReadWrite )
+				{
+					++numUAV;
+				}
+			}
 		}
+
+		parameterInfo.m_cbvs.reserve( numCb );
+		parameterInfo.m_srvs.reserve( numSRV );
+		parameterInfo.m_uavs.reserve( numUAV );
+		parameterInfo.m_samplers.reserve( numSampler);
+		parameterInfo.m_bindless.reserve( numBindless );
 
 		for ( const auto& shaderParameter : parameterMap | std::views::values )
 		{

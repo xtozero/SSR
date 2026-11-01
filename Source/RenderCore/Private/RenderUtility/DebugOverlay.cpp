@@ -73,8 +73,8 @@ namespace rendercore
 				DebugOverlayPS debugOverlayPS;
 
 				VertexStreamLayout vertexlayout;
-				vertexlayout.AddLayout( "POSITION", 0, agl::ResourceFormat::R32G32B32_FLOAT, 0, false, 0, 0 );
-				vertexlayout.AddLayout( "COLOR", 0, agl::ResourceFormat::R32G32B32A32_FLOAT, 0, false, 0, 0 );
+				vertexlayout.AddLayout( "POSITION", 0, agl::ResourceFormat::R32G32B32_FLOAT, 0, sizeof( Vector ), false, 0, 0 );
+				vertexlayout.AddLayout( "COLOR", 0, agl::ResourceFormat::R32G32B32A32_FLOAT, 0, sizeof( ColorF ), false, 0, 0 );
 
 				VertexLayout vertexLayout = GraphicsInterface().FindOrCreate( *debugOverlayVS, vertexlayout );
 

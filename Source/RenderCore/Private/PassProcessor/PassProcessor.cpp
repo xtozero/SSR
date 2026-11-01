@@ -120,6 +120,7 @@ namespace rendercore
 					vertexlayout.AddLayout( "PRIMITIVEID", 0,
 						agl::ResourceFormat::R32_UINT,
 						primitiveIdSlot,
+						sizeof( uint32 ),
 						true,
 						1,
 						-1 );

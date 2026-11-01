@@ -92,22 +92,28 @@ namespace rendercore
 			const ShaderArgumentsMetaData::ShaderResourceLayout& layout = resourceLayouts[i];
 
 			agl::ShaderParameter parameter = parameterMap.GetParameter( layout.m_memberMetaData->m_name );
-			switch ( parameter.m_type )
+			if ( agl::IsViewResourceType( parameter.m_type ) )
 			{
-			case agl::ShaderParameterType::SRV:
-				singleBinding.AddSRV( parameter, reinterpret_cast<agl::ShaderResourceView*>( m_resources[i].Get() ) );
-				break;
-			case agl::ShaderParameterType::UAV:
-				singleBinding.AddUAV( parameter, reinterpret_cast<agl::UnorderedAccessView*>( m_resources[i].Get() ) );
-				break;
-			case agl::ShaderParameterType::Sampler:
+				if ( parameter.m_access == agl::ShaderParameterAccess::ReadOnly )
+				{
+					singleBinding.AddSRV( parameter, reinterpret_cast<agl::ShaderResourceView*>( m_resources[i].Get() ) );
+				}
+				else if ( parameter.m_access == agl::ShaderParameterAccess::ReadWrite )
+				{
+					singleBinding.AddUAV( parameter, reinterpret_cast<agl::UnorderedAccessView*>( m_resources[i].Get() ) );
+				}
+				else
+				{
+					assert( false && "Invalid parameter access" );
+				}
+			}
+			else if ( parameter.m_type == agl::ShaderParameterType::Sampler )
+			{
 				singleBinding.AddSampler( parameter, reinterpret_cast<agl::SamplerState*>( m_resources[i].Get() ) );
-				break;
-			case agl::ShaderParameterType::Bindless:
+			}
+			else if ( parameter.m_type == agl::ShaderParameterType::Bindless )
+			{
 				singleBinding.AddBindless( parameter, m_resources[i].Get() );
-				break;
-			default:
-				break;
 			}
 		}
 	}

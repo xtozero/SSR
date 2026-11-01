@@ -49,7 +49,7 @@ namespace rendercore
 	{
 		OcclusionVS occlusionVS;
 		VertexStreamLayout vertexlayout;
-		vertexlayout.AddLayout( "POSITION", 0, agl::ResourceFormat::R32G32B32_FLOAT, 0, false, 0, 0 );
+		vertexlayout.AddLayout( "POSITION", 0, agl::ResourceFormat::R32G32B32_FLOAT, 0, sizeof( Vector ), false, 0, 0 );
 
 		DrawSnapshot snapshot;
 		snapshot.m_vertexStream.Bind( allcationInfo.m_buffer, 0, sizeof( Vector ), allcationInfo.m_offset );

@@ -38,8 +38,7 @@ namespace agl
 
     VertexLayout* VulkanResourceManager::CreateVertexLayout( const VertexShader* vs, const VertexLayoutData* layoutData, uint32 size ) const
     {
-        // TODO
-        return new VulkanVertexLayout();
+        return new VulkanVertexLayout( std::span{ layoutData, size } );
     }
 
     ComputeShader* VulkanResourceManager::CreateComputeShader( const void* byteCode, size_t byteCodeSize, const std::string& entryPoint, const ShaderParameterInfo& paramInfo ) const
@@ -211,6 +210,154 @@ namespace agl
     RaytracingPipelineState* VulkanResourceManager::CreateRaytracingPipelineState( const RaytracingPipelineStateDesc& desc )
     {
         return nullptr;
+    }
+
+    VkPipeline VulkanResourceManager::FindOrCreate( const VulkanGraphicsPipelineState* pipelineState, const std::span<VkFormat>& rtvFormats, VkFormat dsvFormat )
+    {
+        struct GraphicsPipelineStateHasher
+        {
+            size_t operator()( const GraphicsPipelineState* state, const std::span<VkFormat>& rtvFormats, VkFormat dsvFormat ) const
+            {
+                size_t hash = state ? state->GetHash() : 0;
+
+                const auto numRTVFormats = static_cast<int32>( rtvFormats.size() );
+                for ( int32 i = 0; i < numRTVFormats; ++i )
+                {
+                    int32 salt = ( ( i + 1 ) * 19937 );
+                    HashCombine( hash, static_cast<int32>( rtvFormats[i] ) + salt );
+                }
+
+                const int32 salt = ( ( numRTVFormats + 1 ) * 19937 );
+                HashCombine( hash, static_cast<int32>( dsvFormat ) + salt );
+
+                return hash;
+            }
+        } hasher;
+
+        size_t psoHash = hasher( pipelineState, rtvFormats, dsvFormat );
+
+        auto found = m_graphicsPipeline.find( psoHash );
+        if ( found != std::end( m_graphicsPipeline ) )
+        {
+            return found->second;
+        }
+
+        static VkPipelineViewportStateCreateInfo defaultViewportStateCreateInfo = {
+            .sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
+            .viewportCount = 1,
+            .pViewports = nullptr,
+            .scissorCount = 1,
+            .pScissors = nullptr,
+        };
+
+        static VkPipelineRasterizationStateCreateInfo defaultRasterStateCreateInfo = {
+            .sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO,
+            .depthClampEnable = VK_FALSE,
+            .rasterizerDiscardEnable = VK_FALSE,
+            .polygonMode = VK_POLYGON_MODE_FILL,
+            .cullMode = VK_CULL_MODE_BACK_BIT,
+            .frontFace = VK_FRONT_FACE_CLOCKWISE,
+            .depthBiasEnable = VK_FALSE,
+            .depthBiasConstantFactor = 0.f,
+            .depthBiasClamp = 0.f,
+            .depthBiasSlopeFactor = 0.f,
+            .lineWidth = 1.f,
+        };
+
+        static VkPipelineMultisampleStateCreateInfo defaultMultisampleStateCreateInfo = {
+            .sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO,
+            .rasterizationSamples = VK_SAMPLE_COUNT_1_BIT,
+            .sampleShadingEnable = VK_FALSE,
+            .minSampleShading = 1.f,
+            .pSampleMask = nullptr,
+            .alphaToCoverageEnable = VK_FALSE,
+            .alphaToOneEnable = VK_FALSE,
+        };
+
+        static VkPipelineColorBlendAttachmentState defaultColorBlendAttachmentState[MaxRendertagets] = {
+            { .blendEnable = VK_FALSE },
+            { .blendEnable = VK_FALSE },
+            { .blendEnable = VK_FALSE },
+            { .blendEnable = VK_FALSE },
+            { .blendEnable = VK_FALSE },
+            { .blendEnable = VK_FALSE },
+            { .blendEnable = VK_FALSE },
+            { .blendEnable = VK_FALSE },
+        };
+
+        static VkDynamicState dynamicStates[] = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
+        static VkPipelineDynamicStateCreateInfo defaultDynamicStateCreateInfo = {
+            .sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO,
+            .dynamicStateCount = std::extent_v<decltype(dynamicStates)>,
+            .pDynamicStates = dynamicStates,
+        };
+
+        VkPipelineRenderingCreateInfo renderingCreateInfo = {
+            .sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO,
+            .colorAttachmentCount = static_cast<uint32>( rtvFormats.size() ),
+            .pColorAttachmentFormats = rtvFormats.data(),
+            .depthAttachmentFormat = dsvFormat,
+            .stencilAttachmentFormat = dsvFormat,
+        };
+
+        const VulkanGraphicsPipelineStateDesc& desc = pipelineState->GetDesc();
+        assert( desc.m_vertexLayout.Get() && "A valid vertex input layout is required." );
+
+        std::vector<VkPipelineShaderStageCreateInfo, InlineAllocator<VkPipelineShaderStageCreateInfo, NumNonRTShaderTypes<int32>>> stages;
+        auto AddShaderStage = [&stages]( const auto& stage )
+        {
+            if ( stage.Get() != nullptr )
+            {
+                stages.emplace_back( stage->GetShaderStageCreateInfo() );
+            }
+        };
+
+        AddShaderStage( desc.m_vertexShader );
+        AddShaderStage( desc.m_geometryShader );
+        AddShaderStage( desc.m_pixelShader );
+        AddShaderStage( desc.m_meshShader );
+        AddShaderStage( desc.m_amplificationShader );
+
+        VkPipelineInputAssemblyStateCreateInfo inputAssemblyStateCreateInfo = {
+            .sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO,
+            .topology = VulkanFlagConvertor::ConvertToPrimitiveTopology( desc.m_primitiveType ),
+            .primitiveRestartEnable = VK_FALSE,
+        };
+
+        VkPipelineColorBlendStateCreateInfo blendStateCreateInfo = desc.m_blendState.Get()
+                ? desc.m_blendState->GetCreateInfo()
+                : VkPipelineColorBlendStateCreateInfo{
+                    .sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
+                    .logicOpEnable = VK_FALSE,
+                    .logicOp = VK_LOGIC_OP_NO_OP,
+                    .pAttachments = defaultColorBlendAttachmentState,
+                    .blendConstants = { 0.f, 0.f, 0.f, 0.f }
+                };
+
+        blendStateCreateInfo.attachmentCount = static_cast<uint32>( rtvFormats.size() );
+
+        VkGraphicsPipelineCreateInfo pipelineCreateInfo = {
+            .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
+            .pNext = &renderingCreateInfo,
+            .stageCount = static_cast<uint32>( stages.size() ),
+            .pStages = stages.data(),
+            .pVertexInputState = &desc.m_vertexLayout->GetCreateInfo(),
+            .pInputAssemblyState = &inputAssemblyStateCreateInfo,
+            .pTessellationState = nullptr,
+            .pViewportState = &defaultViewportStateCreateInfo,
+            .pRasterizationState = desc.m_rasterizerState.Get() ? &desc.m_rasterizerState->GetCreateInfo() : &defaultRasterStateCreateInfo,
+            .pMultisampleState = &defaultMultisampleStateCreateInfo,
+            .pDepthStencilState = desc.m_depthStencilState.Get() ? &desc.m_depthStencilState->GetCreateInfo() : nullptr,
+            .pColorBlendState = &blendStateCreateInfo,
+            .pDynamicState = &defaultDynamicStateCreateInfo,
+            //.layout = ,
+            .renderPass = VK_NULL_HANDLE,
+            .subpass = 0,
+            .basePipelineHandle = VK_NULL_HANDLE,
+            .basePipelineIndex = -1,
+        };
+
+        return VK_NULL_HANDLE;
     }
 
     VulkanResourceManager::~VulkanResourceManager()

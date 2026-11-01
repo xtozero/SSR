@@ -57,10 +57,10 @@ namespace rendercore
 		return ar;
 	}
 
-	void VertexStreamLayout::AddLayout( const char* name, uint32 index, agl::ResourceFormat format, uint32 slot, bool isInstanceData, uint32 instanceDataStep, int32 streamIndex )
+	void VertexStreamLayout::AddLayout( const char* name, uint32 index, agl::ResourceFormat format, uint32 slot, uint32 stride, bool isInstanceData, uint32 instanceDataStep, int32 streamIndex )
 	{
 		m_streamIndices[Size()] = streamIndex;
-		VertexLayoutDesc::AddLayout( name, index, format, slot, isInstanceData, instanceDataStep );
+		VertexLayoutDesc::AddLayout( name, index, format, slot, stride, isInstanceData, instanceDataStep );
 	}
 
 	Archive& operator<<( Archive& ar, VertexStreamLayout& layout )
@@ -218,6 +218,7 @@ namespace rendercore
 					elem.m_index,
 					elem.m_format,
 					elem.m_slot,
+					elem.m_stride,
 					elem.m_isInstanceData,
 					elem.m_instanceDataStep,
 					*streamIndex );
@@ -259,6 +260,7 @@ namespace rendercore
 				.m_index = 0,
 				.m_format = agl::ResourceFormat::R32G32B32_FLOAT,
 				.m_slot = slot++,
+				.m_stride = sizeof( Vector ),
 				.m_instanceDataStep = 0,
 				.m_name = StaticName( "POSITION" )
 			};
@@ -286,6 +288,7 @@ namespace rendercore
 					.m_index = 0,
 					.m_format = agl::ResourceFormat::R32G32B32_FLOAT,
 					.m_slot = slot++,
+					.m_stride = sizeof( Vector ),
 					.m_instanceDataStep = 0,
 					.m_name = StaticName( "NORMAL" )
 				};
@@ -314,6 +317,7 @@ namespace rendercore
 					.m_index = 0,
 					.m_format = agl::ResourceFormat::R32G32_FLOAT,
 					.m_slot = slot++,
+					.m_stride = sizeof( Vector2 ),
 					.m_instanceDataStep = 0,
 					.m_name = StaticName( "TEXCOORD" )
 				};

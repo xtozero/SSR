@@ -214,7 +214,7 @@ namespace rendercore
 		DelegateHandle m_onEndFrameRenderingHandle;
 	};
 
-	agl::ShaderParameter ImguiRenderer::ProjectionMatrixShaderParam( agl::ShaderType::Vertex, agl::ShaderParameterType::ConstantBufferValue, 0, 0, 0, sizeof( Matrix ) );
+	agl::ShaderParameter ImguiRenderer::ProjectionMatrixShaderParam( agl::ShaderType::Vertex, agl::ShaderParameterType::ConstantBufferValue, agl::ShaderParameterAccess::ReadOnly, 0, 0, 0, sizeof( Matrix ) );
 
 	void ImguiRenderResource::InitResource()
 	{
@@ -242,6 +242,7 @@ namespace rendercore
 				.m_index = 0,
 				.m_format = agl::ResourceFormat::R32G32_FLOAT,
 				.m_slot = slot++,
+				.m_stride = sizeof( Vector2 ),
 				.m_instanceDataStep = 0,
 				.m_name = positionName
 			};
@@ -260,6 +261,7 @@ namespace rendercore
 				.m_index = 0,
 				.m_format = agl::ResourceFormat::R8G8B8A8_UNORM,
 				.m_slot = slot++,
+				.m_stride = sizeof( Color ),
 				.m_instanceDataStep = 0,
 				.m_name = colorName
 			};
@@ -276,6 +278,7 @@ namespace rendercore
 				.m_index = 0,
 				.m_format = agl::ResourceFormat::R32G32_FLOAT,
 				.m_slot = slot++,
+				.m_stride = sizeof( Vector2 ),
 				.m_instanceDataStep = 0,
 				.m_name = texCoordName
 			};

@@ -10,6 +10,7 @@ namespace agl
 	{
 		ar << shaderParam.m_shader
 			<< shaderParam.m_type
+			<< shaderParam.m_access
 			<< shaderParam.m_bindPoint
 			<< shaderParam.m_space
 			<< shaderParam.m_offset
@@ -25,6 +26,7 @@ namespace agl
 
 		HashCombine( hash, m_shader );
 		HashCombine( hash, m_type );
+		HashCombine( hash, m_access );
 		HashCombine( hash, m_bindPoint );
 		HashCombine( hash, m_space );
 		HashCombine( hash, m_offset );
@@ -38,9 +40,16 @@ namespace agl
 		( *this ) = parameterMap.GetParameter( variableName );
 	}
 
-	ShaderParameter::ShaderParameter( ShaderType shader, ShaderParameterType type, uint32 bindPoint, uint32 space, uint32 offset, uint32 sizeInByte )
+	bool ShaderParameter::IsGlobalCbBindPoint() const
+	{
+		return ( ( m_bindPoint == 0 )
+			|| ( m_bindPoint % 4000 == 0 ) ); // for Vulkan
+	}
+
+	ShaderParameter::ShaderParameter( ShaderType shader, ShaderParameterType type, ShaderParameterAccess access, uint32 bindPoint, uint32 space, uint32 offset, uint32 sizeInByte )
 		: m_shader( shader )
 		, m_type( type )
+		, m_access( access )
 		, m_bindPoint( bindPoint )
 		, m_space( space )
 		, m_offset( offset )
@@ -68,5 +77,12 @@ namespace agl
 		ar << shaderParamMap.GetParameterMap();
 
 		return ar;
+	}
+
+	bool IsViewResourceType( ShaderParameterType type )
+	{
+		return ( type == ShaderParameterType::Texture )
+			|| ( type == ShaderParameterType::Buffer )
+			|| ( type == ShaderParameterType::TexelBuffer );
 	}
 }

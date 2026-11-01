@@ -42,5 +42,7 @@ namespace agl
         static VkSamplerMipmapMode ConvertToMipmapMode( TextureFilter filter );
 
         static VkSamplerAddressMode ConvertToAddressMode( TextureAddressMode addressMode );
+
+        static VkPrimitiveTopology ConvertToPrimitiveTopology( ResourcePrimitive primitive );
     };
 }

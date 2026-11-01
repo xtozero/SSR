@@ -85,6 +85,7 @@ namespace agl
 				assert( SUCCEEDED( hResult ) );
 
 				ShaderParameterType parameterType = ShaderParameterType::ConstantBuffer;
+				ShaderParameterAccess parameterAccess = ShaderParameterAccess::ReadOnly;
 				uint32 parameterSize = 0;
 
 				if ( bindDesc.Type == D3D_SIT_CBUFFER || bindDesc.Type == D3D_SIT_TBUFFER )
@@ -105,34 +106,37 @@ namespace agl
 							D3D11_SHADER_VARIABLE_DESC shaderVarDesc;
 							variableReflection->GetDesc( &shaderVarDesc );
 
-							parameterMap.AddParameter( shaderVarDesc.Name, shaderType, ShaderParameterType::ConstantBufferValue, bindDesc.BindPoint, 0, shaderVarDesc.StartOffset, shaderVarDesc.Size );
+							parameterMap.AddParameter( shaderVarDesc.Name, shaderType, ShaderParameterType::ConstantBufferValue, ShaderParameterAccess::ReadOnly, bindDesc.BindPoint, 0, shaderVarDesc.StartOffset, shaderVarDesc.Size );
 						}
 					}
 				}
 				else if ( bindDesc.Type == D3D_SIT_TEXTURE )
 				{
-					parameterType = ShaderParameterType::SRV;
+					parameterType = ShaderParameterType::Texture;
 				}
 				else if ( bindDesc.Type == D3D_SIT_SAMPLER )
 				{
 					parameterType = ShaderParameterType::Sampler;
+					parameterAccess = ShaderParameterAccess::Unknown;
 				}
 				else if ( bindDesc.Type == D3D_SIT_UAV_RWTYPED || bindDesc.Type == D3D_SIT_UAV_RWSTRUCTURED ||
 					bindDesc.Type == D3D_SIT_UAV_RWBYTEADDRESS || bindDesc.Type == D3D_SIT_UAV_APPEND_STRUCTURED ||
 					bindDesc.Type == D3D_SIT_UAV_CONSUME_STRUCTURED || bindDesc.Type == D3D_SIT_UAV_RWSTRUCTURED_WITH_COUNTER )
 				{
-					parameterType = ShaderParameterType::UAV;
+					bool isBuffer = bindDesc.Dimension == D3D_SRV_DIMENSION_BUFFER || bindDesc.Dimension == D3D_SRV_DIMENSION_BUFFEREX;
+					parameterType = isBuffer ? ShaderParameterType::Buffer : ShaderParameterType::Texture;
+					parameterAccess = ShaderParameterAccess::ReadWrite;
 				}
 				else if ( bindDesc.Type == D3D_SIT_STRUCTURED || bindDesc.Type == D3D_SIT_BYTEADDRESS )
 				{
-					parameterType = ShaderParameterType::SRV;
+					parameterType = ShaderParameterType::Buffer;
 				}
 				else
 				{
 					assert( false && "Unexpected case" );
 				}
 
-				parameterMap.AddParameter( bindDesc.Name, shaderType, parameterType, bindDesc.BindPoint, 0, 0, parameterSize );
+				parameterMap.AddParameter( bindDesc.Name, shaderType, parameterType, parameterAccess, bindDesc.BindPoint, 0, 0, parameterSize );
 			}
 		}
 	};

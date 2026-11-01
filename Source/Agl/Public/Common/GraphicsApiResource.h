@@ -830,6 +830,7 @@ namespace agl
 		uint32 m_index = 0;
 		ResourceFormat m_format = ResourceFormat::Unknown;
 		uint32 m_slot = 0;
+		uint32 m_stride = 0;
 		uint32 m_instanceDataStep = 0;
 		Name m_name;
 
@@ -841,6 +842,7 @@ namespace agl
 				&& lhs.m_index == rhs.m_index
 				&& lhs.m_format == rhs.m_format
 				&& lhs.m_slot == rhs.m_slot
+				&& lhs.m_stride == rhs.m_stride
 				&& lhs.m_instanceDataStep == rhs.m_instanceDataStep
 				&& lhs.m_name == rhs.m_name;
 		}

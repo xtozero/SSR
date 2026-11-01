@@ -14,6 +14,7 @@
 #include "D3D12Texture.h"
 
 #include "GlobalConstantBuffers.h"
+#include "GraphicsApiResource.h"
 
 #include "InlineMemoryAllocator.h"
 
@@ -131,15 +132,20 @@ namespace agl
 		auto d3d12GraphicsPipelineState = static_cast<const D3D12GraphicsPipelineState*>( pipelineState );
 		assert( d3d12GraphicsPipelineState != nullptr );
 
-		DXGI_FORMAT rtvFormats[D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT] = {};
-		for ( int32 i = 0; i < D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT; ++i )
+		DXGI_FORMAT rtvFormats[MaxRendertagets] = {};
+		size_t numRTV = 0;
+		for ( uint32 i = 0; i < MaxRendertagets; ++i )
 		{
-			rtvFormats[i] = m_rtvs[i] ? ( static_cast<D3D12RenderTargetView*>( m_rtvs[i] )->GetD3DDesc().Format ) : DXGI_FORMAT_UNKNOWN;
+			if ( auto d3d12RTV = static_cast<D3D12RenderTargetView*>( m_rtvs[i] ) )
+			{
+				rtvFormats[i] = d3d12RTV->GetD3DDesc().Format;
+				numRTV = i + 1;
+			}
 		}
 		DXGI_FORMAT dsvFormat = m_dsv ? ( static_cast<D3D12DepthStencilView*>( m_dsv )->GetD3DDesc().Format ) : DXGI_FORMAT_UNKNOWN;
 
 		auto& d3d12ResourceManager = *static_cast<D3D12ResourceManager*>( GetInterface<IResourceManager>() );
-		ID3D12PipelineState* graphicsPipelineState = d3d12ResourceManager.FindOrCreate( d3d12GraphicsPipelineState, rtvFormats, dsvFormat );
+		ID3D12PipelineState* graphicsPipelineState = d3d12ResourceManager.FindOrCreate( d3d12GraphicsPipelineState, { rtvFormats, numRTV }, dsvFormat );
 
 		if ( m_pipelineState == graphicsPipelineState )
 		{

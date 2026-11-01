@@ -78,7 +78,7 @@ namespace rendercore
 	class VertexStreamLayout final : public VertexLayoutDesc
 	{
 	public:
-		void AddLayout( const char* name, uint32 index, agl::ResourceFormat format, uint32 slot, bool isInstanceData, uint32 instanceDataStep, int32 streamIndex );
+		void AddLayout( const char* name, uint32 index, agl::ResourceFormat format, uint32 slot, uint32 stride, bool isInstanceData, uint32 instanceDataStep, int32 streamIndex );
 
 		int32 StreamIndex( uint32 index ) const
 		{

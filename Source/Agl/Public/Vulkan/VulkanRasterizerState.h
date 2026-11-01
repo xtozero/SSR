@@ -23,6 +23,6 @@ namespace agl
         virtual void InitResource() override;
         virtual void FreeResource() override;
 
-        VkPipelineRasterizationStateCreateInfo m_createInfo;
+        VkPipelineRasterizationStateCreateInfo m_createInfo = {};
     };
 }

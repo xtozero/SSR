@@ -29,7 +29,7 @@ namespace agl
 
         void InitializeCreateInfo( const BlendStateDesc& desc );
 
-        VkPipelineColorBlendStateCreateInfo m_createInfo;
+        VkPipelineColorBlendStateCreateInfo m_createInfo = {};
         VkPipelineColorBlendAttachmentState m_attachmentState[MaxRendertagets];
     };
 }

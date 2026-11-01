@@ -51,69 +51,6 @@ namespace agl
 		return D3D12_SHADER_VISIBILITY_ALL;
 	}
 
-	ResourceStatistics SurveyShaderParamInfo( const ShaderParameterInfo& paramInfo )
-	{
-		return { static_cast<uint32>( paramInfo.m_srvs.size() )
-			, static_cast<uint32>( paramInfo.m_uavs.size() )
-			, static_cast<uint32>( paramInfo.m_cbvs.size() )
-			, static_cast<uint32>( paramInfo.m_samplers.size() )
-			, static_cast<uint32>( paramInfo.m_bindless.size() ) };
-	}
-
-	ResourceStatistics SurveyShader( const Shader& shader )
-	{
-		const ShaderParameterInfo& paramInfo = shader.GetParameterInfo();
-		return SurveyShaderParamInfo( paramInfo );
-	}
-
-	ResourceStatistics SurveyPipeline( const GraphicsPipelineStateDesc& desc )
-	{
-		ResourceStatistics statistics;
-
-		auto vertexShader = static_cast<D3D12VertexShader*>( desc.m_vertexShader );
-		if ( vertexShader )
-		{
-			statistics += SurveyShader( *vertexShader );
-		}
-
-		auto geometryShader = static_cast<D3D12GeometryShader*>( desc.m_geometryShader );
-		if ( geometryShader )
-		{
-			statistics += SurveyShader( *geometryShader );
-		}
-
-		auto pixelShader = static_cast<D3D12PixelShader*>( desc.m_piexlShader );
-		if ( pixelShader )
-		{
-			statistics += SurveyShader( *pixelShader );
-		}
-
-		auto meshShader = static_cast<D3D12MeshShader*>( desc.m_meshShader );
-		if ( meshShader )
-		{
-			statistics += SurveyShader( *meshShader );
-		}
-
-		auto amplificationShader = static_cast<D3D12AmplificationShader*>( desc.m_amplificationShader );
-		if ( amplificationShader )
-		{
-			statistics += SurveyShader( *amplificationShader );
-		}
-
-		return statistics;
-	}
-
-	ResourceStatistics SurveyPipeline( const ComputePipelineStateDesc& desc )
-	{
-		auto computeShader = static_cast<D3D12ComputeShader*>( desc.m_computeShader );
-		if ( computeShader )
-		{
-			return SurveyShader( *computeShader );
-		}
-
-		return {};
-	}
-
 	ID3D12RootSignature* D3D12RootSignature::Resource() const
 	{
 		return m_rootSignature;
@@ -148,7 +85,7 @@ namespace agl
 			paramInfoArray.emplace_back( ShaderType::Amplification, &desc.m_amplificationShader->GetParameterInfo() );
 		}
 
-		ResourceStatistics statistics = SurveyPipeline( desc );
+		ShaderResourceStatistics statistics = ShaderResourceStatistics::SurveyPipeline( desc );
 
 		bool hasBindless = statistics.NumBindless() > 0;
 		m_parameters.reserve( hasBindless ? ( statistics.TotalBinding() + 2 ) : statistics.NumResourceCategory() );
@@ -196,7 +133,7 @@ namespace agl
 			return;
 		}
 
-		ResourceStatistics statistics = SurveyPipeline( desc );
+		ShaderResourceStatistics statistics = ShaderResourceStatistics::SurveyPipeline( desc );
 
 		bool hasBindless = statistics.NumBindless() > 0;
 		m_parameters.reserve( hasBindless ? ( statistics.TotalBinding() + 2 ) : statistics.NumResourceCategory() );
@@ -228,7 +165,7 @@ namespace agl
 	D3D12RootSignature::D3D12RootSignature( const D3D12RaytracingShaderTable& shaderTable )
 	{
 		const ShaderParameterInfo& paramInfo = shaderTable.GetParameterInfo();
-		ResourceStatistics statistics = SurveyShaderParamInfo( paramInfo );
+		ShaderResourceStatistics statistics = ShaderResourceStatistics::SurveyShaderParamInfo( paramInfo );
 
 		bool hasBindless = statistics.NumBindless() > 0;
 		m_parameters.reserve( hasBindless ? ( statistics.TotalBinding() + 2 ) : statistics.NumResourceCategory() );

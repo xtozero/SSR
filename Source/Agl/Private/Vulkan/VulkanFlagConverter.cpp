@@ -1161,4 +1161,98 @@ namespace agl
             return VK_SAMPLER_ADDRESS_MODE_REPEAT;
         }
     }
+
+    VkPrimitiveTopology VulkanFlagConvertor::ConvertToPrimitiveTopology( ResourcePrimitive primitive )
+    {
+        switch ( primitive )
+        {
+        case ResourcePrimitive::Undefined:
+            return VK_PRIMITIVE_TOPOLOGY_MAX_ENUM;
+        case ResourcePrimitive::Pointlist:
+            return VK_PRIMITIVE_TOPOLOGY_POINT_LIST;
+        case ResourcePrimitive::Linelist:
+            return VK_PRIMITIVE_TOPOLOGY_LINE_LIST;
+        case ResourcePrimitive::Linestrip:
+            return VK_PRIMITIVE_TOPOLOGY_LINE_STRIP;
+        case ResourcePrimitive::Trianglelist:
+            return VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+        case ResourcePrimitive::TriangleStrip:
+            return VK_PRIMITIVE_TOPOLOGY_TRIANGLE_STRIP;
+        case ResourcePrimitive::LinelistAdj:
+            return VK_PRIMITIVE_TOPOLOGY_LINE_LIST_WITH_ADJACENCY;
+        case ResourcePrimitive::LinestripAdj:
+            return VK_PRIMITIVE_TOPOLOGY_LINE_STRIP_WITH_ADJACENCY;
+        case ResourcePrimitive::TrianglelistAdj:
+            return VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST_WITH_ADJACENCY;
+        case ResourcePrimitive::TriangleStripAdj:
+            return VK_PRIMITIVE_TOPOLOGY_TRIANGLE_STRIP_WITH_ADJACENCY;
+        case ResourcePrimitive::ControlPointPatchlist1:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist2:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist3:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist4:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist5:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist6:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist7:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist8:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist9:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist10:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist11:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist12:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist13:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist14:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist15:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist16:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist17:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist18:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist19:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist20:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist21:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist22:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist23:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist24:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist25:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist26:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist27:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist28:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist29:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist30:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist31:
+            [[fallthrough]];
+        case ResourcePrimitive::ControlPointPatchlist32:
+            return VK_PRIMITIVE_TOPOLOGY_PATCH_LIST;
+        default:
+            assert( false );
+            return VK_PRIMITIVE_TOPOLOGY_MAX_ENUM;
+        }
+    }
 }

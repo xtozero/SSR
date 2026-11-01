@@ -78,7 +78,7 @@ namespace agl
 		D3D12RaytracingShaderTable* CreateRaytracingShaderTable( const RaytracingShaderTableDesc& desc );
 
 		ID3D12PipelineState* FindOrCreate( const D3D12ComputePipelineState* pipelineState );
-		ID3D12PipelineState* FindOrCreate( const D3D12GraphicsPipelineState* pipelineState, const DXGI_FORMAT( &rtvFormats )[8], DXGI_FORMAT dsvFormat );
+		ID3D12PipelineState* FindOrCreate( const D3D12GraphicsPipelineState* pipelineState, const std::span<DXGI_FORMAT>& rtvFormats, DXGI_FORMAT dsvFormat );
 		ID3D12CommandSignature* FindOrCreate( IndirectCommandType type );
 
 		D3D12DisposableConstantBufferPool& GetDisposableConstantBufferPool();

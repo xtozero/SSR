@@ -458,22 +458,22 @@ namespace agl
 		}
 	}
 
-	ID3D12PipelineState* D3D12ResourceManager::FindOrCreate( const D3D12GraphicsPipelineState* pipelineState, const DXGI_FORMAT( &rtvFormats )[8], DXGI_FORMAT dsvFormat )
+	ID3D12PipelineState* D3D12ResourceManager::FindOrCreate( const D3D12GraphicsPipelineState* pipelineState, const std::span<DXGI_FORMAT>& rtvFormats, DXGI_FORMAT dsvFormat )
 	{
 		struct GraphicsPipelineStateHasher
 		{
-			size_t operator()( const GraphicsPipelineState* state, const DXGI_FORMAT (&rtvFormats)[8], DXGI_FORMAT dsvFormat ) const
+			size_t operator()( const GraphicsPipelineState* state, const std::span<DXGI_FORMAT>& rtvFormats, DXGI_FORMAT dsvFormat ) const
 			{
 				size_t hash = state ? state->GetHash() : 0;
 
-				constexpr int32 numRTVFormats = std::extent_v<std::remove_cvref_t<decltype( rtvFormats )>>;
+				const auto numRTVFormats = static_cast<int32>( rtvFormats.size() );
 				for ( int32 i = 0; i < numRTVFormats; ++i )
 				{
 					int32 salt = ( ( i + 1 ) * 19937 );
 					HashCombine( hash, static_cast<int32>( rtvFormats[i] ) + salt );
 				}
 
-				constexpr int32 salt = ( ( numRTVFormats + 1 ) * 19937 );
+				const int32 salt = ( ( numRTVFormats + 1 ) * 19937 );
 				HashCombine( hash, static_cast<int32>( dsvFormat ) + salt );
 
 				return hash;
@@ -589,17 +589,7 @@ namespace agl
 										},
 					.PrimitiveTopologyType = D3D12FlagConvertor::ConvertPrimToD3D12PrimType( desc.m_primitiveType ),
 					.NumRenderTargets = D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT,
-					.RTVFormats =
-					{
-						rtvFormats[0],
-						rtvFormats[1],
-						rtvFormats[2],
-						rtvFormats[3],
-						rtvFormats[4],
-						rtvFormats[5],
-						rtvFormats[6],
-						rtvFormats[7]
-					},
+					.RTVFormats = {},
 					.DSVFormat = dsvFormat,
 					.SampleDesc = {
 						.Count = 1,
@@ -609,6 +599,11 @@ namespace agl
 					.CachedPSO = cachedPSO,
 					.Flags = D3D12_PIPELINE_STATE_FLAG_NONE
 				};
+
+				for ( int32 i = 0; i < rtvFormats.size(); ++i )
+				{
+					meshShaderPipelineStateDesc.RTVFormats[i] = rtvFormats[i];
+				}
 
 				std::construct_at( &subobjectStream, meshShaderPipelineStateDesc );
 			}
@@ -708,17 +703,7 @@ namespace agl
 					.IBStripCutValue = D3D12_INDEX_BUFFER_STRIP_CUT_VALUE_DISABLED,
 					.PrimitiveTopologyType = D3D12FlagConvertor::ConvertPrimToD3D12PrimType( desc.m_primitiveType ),
 					.NumRenderTargets = D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT,
-					.RTVFormats =
-					{
-						rtvFormats[0],
-						rtvFormats[1],
-						rtvFormats[2],
-						rtvFormats[3],
-						rtvFormats[4],
-						rtvFormats[5],
-						rtvFormats[6],
-						rtvFormats[7]
-					},
+					.RTVFormats = {},
 					.DSVFormat = dsvFormat,
 					.SampleDesc = {
 						.Count = 1,
@@ -728,6 +713,11 @@ namespace agl
 					.CachedPSO = cachedPSO,
 					.Flags = D3D12_PIPELINE_STATE_FLAG_NONE
 				};
+
+				for ( int32 i = 0; i < rtvFormats.size(); ++i )
+				{
+					graphicsPipelineStateDesc.RTVFormats[i] = rtvFormats[i];
+				}
 
 				std::construct_at( &subobjectStream, graphicsPipelineStateDesc );
 			}
