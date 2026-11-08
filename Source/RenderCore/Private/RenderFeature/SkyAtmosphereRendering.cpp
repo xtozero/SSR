@@ -225,7 +225,7 @@ namespace rendercore
 				RefHandle<agl::ComputePipelineState> transmittancePSO = PrepareComputePipelineState( transmittanceCS );
 				commandList.BindPipelineState( transmittancePSO.Get() );
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( transmittanceCS );
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( transmittancePSO.Get() );
 				BindResource( shaderBindings, transmittanceCS.Transmittance(), transmittancePassResource.m_transmittanceLut->Get() );
 
 				commandList.BindShaderResources( shaderBindings );
@@ -268,7 +268,7 @@ namespace rendercore
 
 				SamplerState pointSampler = StaticSamplerState<agl::TextureFilter::Point>::Get();
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( irradianceOneCS );
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( irradianceOnePSO.Get() );
 				BindResource( shaderBindings, irradianceOneCS.TransmittanceLut(), groundIrrdiancePassResource.m_transmittanceLut->Get() );
 				BindResource( shaderBindings, irradianceOneCS.TransmittanceLutSampler(), pointSampler );
 				BindResource( shaderBindings, irradianceOneCS.DeltaE(), groundIrrdiancePassResource.m_deltaE->Get() );
@@ -316,7 +316,7 @@ namespace rendercore
 
 				SamplerState pointSampler = StaticSamplerState<agl::TextureFilter::Point>::Get();
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( inscatterOneCS );
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( inscatterOnePSO.Get() );
 				BindResource( shaderBindings, inscatterOneCS.TransmittanceLut(), singleScatteringPassResource.m_transmittanceLut->Get() );
 				BindResource( shaderBindings, inscatterOneCS.TransmittanceLutSampler(), pointSampler );
 				BindResource( shaderBindings, inscatterOneCS.DeltaSR(), singleScatteringPassResource.m_deltaSR->Get() );
@@ -360,7 +360,7 @@ namespace rendercore
 
 				SamplerState pointSampler = StaticSamplerState<agl::TextureFilter::Point>::Get();
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( copyInscatterOneCS );
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( copyInscatterOnePSO.Get() );
 				BindResource( shaderBindings, copyInscatterOneCS.DeltaSRLut(), copyDeltaSPassResource.m_deltaSR->Get() );
 				BindResource( shaderBindings, copyInscatterOneCS.DeltaSRLutSampler(), pointSampler );
 				BindResource( shaderBindings, copyInscatterOneCS.DeltaSMLut(), copyDeltaSPassResource.m_deltaSM->Get() );
@@ -417,7 +417,7 @@ namespace rendercore
 
 					SamplerState pointSampler = StaticSamplerState<agl::TextureFilter::Point>::Get();
 
-					agl::ShaderBindings shaderBindings = CreateShaderBindings( inscatterSCS );
+					agl::ShaderBindings shaderBindings = CreateShaderBindings( inscatterSPSO.Get() );
 					BindResource( shaderBindings, inscatterSCS.TransmittanceLut(), deltaJPassResource.m_transmittanceLut->Get() );
 					BindResource( shaderBindings, inscatterSCS.TransmittanceLutSampler(), pointSampler );
 					BindResource( shaderBindings, inscatterSCS.DeltaELut(), deltaJPassResource.m_deltaE->Get() );
@@ -462,7 +462,7 @@ namespace rendercore
 
 					SamplerState pointSampler = StaticSamplerState<agl::TextureFilter::Point>::Get();
 
-					agl::ShaderBindings shaderBindings = CreateShaderBindings( irradianceNCS );
+					agl::ShaderBindings shaderBindings = CreateShaderBindings( irradianceNPSO.Get() );
 					BindResource( shaderBindings, irradianceNCS.DeltaSRLut(), deltaEPassResource.m_deltaSR->Get() );
 					BindResource( shaderBindings, irradianceNCS.DeltaSRLutSampler(), pointSampler );
 					BindResource( shaderBindings, irradianceNCS.DeltaSMLut(), deltaEPassResource.m_deltaSM->Get() );
@@ -473,7 +473,7 @@ namespace rendercore
 					commandList.BindShaderResources( shaderBindings );
 					commandList.Dispatch( IRRADIANCE_GROUP_X, IRRADIANCE_GROUP_Y );
 				} );
-			
+
 			// Compute deltaS
 			BEGIN_RG_RESOURCE_STRUCT( DeltaSPassResource )
 				DECLARE_RG_TEXTURE_NONPIXEL_SRV( transmittanceLut )
@@ -497,7 +497,7 @@ namespace rendercore
 
 					SamplerState pointSampler = StaticSamplerState<agl::TextureFilter::Point>::Get();
 
-					agl::ShaderBindings shaderBindings = CreateShaderBindings( inscatterNCS );
+					agl::ShaderBindings shaderBindings = CreateShaderBindings( inscatterNPSO.Get() );
 					BindResource( shaderBindings, inscatterNCS.TransmittanceLut(), deltaSPassResource.m_transmittanceLut->Get() );
 					BindResource( shaderBindings, inscatterNCS.TransmittanceLutSampler(), pointSampler );
 					BindResource( shaderBindings, inscatterNCS.DeltaJLut(), deltaSPassResource.m_deltaJ->Get() );
@@ -529,8 +529,7 @@ namespace rendercore
 
 					SamplerState pointSampler = StaticSamplerState<agl::TextureFilter::Point>::Get();
 
-					agl::ShaderBindings shaderBindings = CreateShaderBindings( copyIrradianceCS );
-
+					agl::ShaderBindings shaderBindings = CreateShaderBindings( copyIrradiancePSO.Get() );
 					BindResource( shaderBindings, copyIrradianceCS.DeltaELut(), copyIrradiancePassResource.m_deltaE->Get() );
 					BindResource( shaderBindings, copyIrradianceCS.DeltaELutSampler(), pointSampler );
 					BindResource( shaderBindings, copyIrradianceCS.Irradiance(), copyIrradiancePassResource.m_irradiance->Get() );
@@ -560,8 +559,7 @@ namespace rendercore
 
 					SamplerState pointSampler = StaticSamplerState<agl::TextureFilter::Point>::Get();
 
-					agl::ShaderBindings shaderBindings = CreateShaderBindings( copyInscatterNCS );
-
+					agl::ShaderBindings shaderBindings = CreateShaderBindings( copyInscatterNPSO.Get() );
 					BindResource( shaderBindings, copyInscatterNCS.DeltaSRLut(), copyInscatterPassResource.m_deltaSR->Get() );
 					BindResource( shaderBindings, copyInscatterNCS.DeltaSRLutSampler(), pointSampler );
 					BindResource( shaderBindings, copyInscatterNCS.Inscatter(), copyInscatterPassResource.m_inscatter->Get() );

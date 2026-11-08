@@ -122,10 +122,7 @@ namespace agl
                 bool isBuffer = spirvType.image.dim == spv::Dim::DimBuffer;
                 auto parameterType = isBuffer ? ShaderParameterType::TexelBuffer : ShaderParameterType::Texture;
 
-                bool isReadOnly = compiler.has_decoration( resource.id, spv::DecorationNonWritable );
-                auto parameterAccess = isReadOnly ? ShaderParameterAccess::ReadOnly : ShaderParameterAccess::ReadWrite;
-
-                AddParameter( resource, parameterType, parameterAccess );
+                AddParameter( resource, parameterType, ShaderParameterAccess::ReadWrite );
             }
 
             for ( const Resource& resource : shaderResources.separate_images )

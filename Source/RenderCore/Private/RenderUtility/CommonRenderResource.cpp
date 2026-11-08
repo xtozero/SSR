@@ -150,7 +150,7 @@ namespace rendercore
 				auto commandList = GetCommandList();
 				commandList.BindPipelineState( pso.Get() );
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( precomputedBrdfCS );
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
 				BindResource( shaderBindings, precomputedBrdfCS.Precomputed(), brdfLUT.Get() );
 
 				commandList.BindShaderResources( shaderBindings );
@@ -221,8 +221,7 @@ namespace rendercore
 				RefHandle<agl::ComputePipelineState> denoisePSO = PrepareComputePipelineState( denoiseCS );
 				commandList.BindPipelineState( denoisePSO.Get() );
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( denoiseCS );
-
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( denoisePSO.Get() );
 				BindResource( shaderBindings, denoiseCS.PrevImage(), passResource.m_prevImage->Get() );
 				BindResource( shaderBindings, denoiseCS.Image(), passResource.m_image->Get() );
 				BindResource( shaderBindings, denoiseCS.PrevViewSpaceDistance(), passResource.m_prevViewSpaceDistance->Get() );
@@ -262,7 +261,7 @@ namespace rendercore
 		WhiteCubeTexture = CreateCubeTexture( Color::White, "DefaultWhiteCube" );
 
 		OcclusionQueryIndexBuffer = CreateOcclusionQueryIndexBuffer();
-		
+
 		bool isRunningAssetBuilder = engine::CommandLine::Has( StaticName( "AssetBuilder" ) );
 		if ( isRunningAssetBuilder )
 		{

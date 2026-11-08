@@ -1187,7 +1187,7 @@ namespace rendercore
 				// Update invalidated resources
 				GraphicsPipelineState& pipelineState = snapshot.m_pipelineState;
 				m_resourceBinder.Bind( pipelineState.m_shaderState, snapshot.m_shaderBindings );
-				
+
 				auto linearSampler = StaticSamplerState<>::Get();
 
 				ResourceBinder passResourceBinder;
@@ -1476,7 +1476,7 @@ namespace rendercore
 		}
 
 		SSGIConfig ssgiConfig = DefaultRenderCore::GetSSGIConfig();
-		
+
 		SSGIRenderParams params = {
 			.m_viewShaderArguments = renderViewGroup.Scene().GetViewShaderArguments().Resource(),
 			.m_sceneColor = GetRenderTargets().GetSceneColor(),

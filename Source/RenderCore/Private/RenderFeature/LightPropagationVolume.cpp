@@ -139,7 +139,7 @@ namespace rendercore
 
 			return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::Default );
 		}
-		
+
 		virtual PassShader CollectPassShader( [[maybe_unused]] MaterialResource& material ) const override
 		{
 			PassShader passShader = {
@@ -181,7 +181,7 @@ namespace rendercore
 
 			return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::Default );
 		}
-		
+
 		virtual PassShader CollectPassShader( [[maybe_unused]] MaterialResource& material ) const override
 		{
 			PassShader passShader = {
@@ -306,13 +306,15 @@ namespace rendercore
 			.m_tempCoeffB = rgTempCoeffB
 		};
 
-		renderGraph.AddPass( 
+		renderGraph.AddPass(
 			passResource,
 			[this, passResource]( ComputeCommandList& commandList ) mutable
 			{
 				LightPropagationCS lightPropagationCS;
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( lightPropagationCS );
+				RefHandle<agl::ComputePipelineState> pso = PrepareComputePipelineState( lightPropagationCS );
+
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
 				BindResource( shaderBindings, lightPropagationCS.LPVCommonParameters(), m_lpvCommon.Get() );
 				BindResource( shaderBindings, lightPropagationCS.CoeffOcclusion(), passResource.m_coeffOcclusion->Get() );
 
@@ -324,8 +326,6 @@ namespace rendercore
 					, agl::ComparisonFunc::Never
 					, Color( 0, 0, 0, 0 )>::Get();
 				BindResource( shaderBindings, lightPropagationCS.BlackBorderLinearSampler(), blackBorderLinearSampler );
-
-				RefHandle<agl::ComputePipelineState> pso = PrepareComputePipelineState( lightPropagationCS );
 
 				// [numthreads(4, 4, 32)] -> Dispatch( 32 / 8, 32 / 8, 32 / 1 )
 				for ( uint32 i = 0; i < DefaultRenderCore::NumLpvIteration(); ++i )
@@ -577,13 +577,13 @@ namespace rendercore
 				{
 					ClearLpvCS clearLpvCS;
 
-					agl::ShaderBindings shaderBindings = CreateShaderBindings( clearLpvCS );
+					RefHandle<agl::ComputePipelineState> pso = PrepareComputePipelineState( clearLpvCS );
+
+					agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
 					BindResource( shaderBindings, clearLpvCS.CoeffR(), passResouce.m_coeffR->Get() );
 					BindResource( shaderBindings, clearLpvCS.CoeffG(), passResouce.m_coeffG->Get() );
 					BindResource( shaderBindings, clearLpvCS.CoeffB(), passResouce.m_coeffB->Get() );
 					BindResource( shaderBindings, clearLpvCS.CoeffOcclusion(), passResouce.m_coeffOcclusion->Get() );
-
-					RefHandle<agl::ComputePipelineState> pso = PrepareComputePipelineState( clearLpvCS );
 
 					commandList.BindPipelineState( pso.Get() );
 					commandList.BindShaderResources( shaderBindings );
@@ -682,7 +682,7 @@ namespace rendercore
 
 				commandList.BindPipelineState( pso.Get() );
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( downSampleRSMsCS );
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
 				BindResource( shaderBindings, downSampleRSMsCS.LPVCommonParameters(), m_lpvCommon.Get() );
 				BindResource( shaderBindings, downSampleRSMsCS.RSMsWorldPosition(), passResource.m_srcWorldPosition->Get() );
 				BindResource( shaderBindings, downSampleRSMsCS.RSMsNormal(), passResource.m_srcNormal->Get() );

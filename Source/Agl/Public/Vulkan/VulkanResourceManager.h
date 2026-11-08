@@ -64,6 +64,7 @@ namespace agl
         virtual TLAS* CreateTLAS( const TLASDesc& desc, const char* debugName ) const override;
         virtual RaytracingPipelineState* CreateRaytracingPipelineState( const RaytracingPipelineStateDesc& desc ) override;
 
+        VkPipeline FindOrCreate( const VulkanComputePipelineState* pipelineState );
         VkPipeline FindOrCreate( const VulkanGraphicsPipelineState* pipelineState, const std::span<VkFormat>& rtvFormats, VkFormat dsvFormat );
 
         VulkanResourceManager() = default;
@@ -74,6 +75,9 @@ namespace agl
         VulkanResourceManager& operator=( VulkanResourceManager&& ) = delete;
 
     private:
+        std::map<GraphicsPipelineStateDesc, RefHandle<GraphicsPipelineState>> m_graphicsPipelineState;
+        std::map<ComputePipelineStateDesc, RefHandle<ComputePipelineState>> m_computePipelineState;
+
         std::map<uint64, VkPipeline> m_graphicsPipeline;
 
         std::map<uint64, VkPipeline> m_computePipeline;

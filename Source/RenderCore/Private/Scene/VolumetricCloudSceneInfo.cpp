@@ -75,9 +75,9 @@ namespace rendercore
 				auto threadGroupCount = static_cast<uint32>( std::ceilf( 128 / 8.f ) );
 
 				RefHandle<agl::ComputePipelineState> perlinWorleyPSO = PrepareComputePipelineState( perlinWorleyCS );
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( perlinWorleyPSO.Get() );
 				commandList.BindPipelineState( perlinWorleyPSO.Get() );
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( perlinWorleyCS );
 				auto baseCloudShape = baseCloudShapePassResource.m_baseCloudShape->Get();
 				BindResource( shaderBindings, perlinWorleyCS.NoiseTex(), baseCloudShape );
 
@@ -105,9 +105,9 @@ namespace rendercore
 				auto threadGroupCount = static_cast<uint32>( std::ceilf( 32 / 8.f ) );
 
 				RefHandle<agl::ComputePipelineState> worleyPSO = PrepareComputePipelineState( worleyCS );
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( worleyPSO.Get() );
 				commandList.BindPipelineState( worleyPSO.Get() );
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( worleyCS );
 				auto detailCloudShape = detailCloudShapePassResource.m_detailCloudShape->Get();
 				BindResource( shaderBindings, worleyCS.NoiseTex(), detailCloudShape );
 
@@ -153,9 +153,9 @@ namespace rendercore
 				auto threadGroupCount = static_cast<uint32>( std::ceilf( 1024.f / 8.f ) );
 
 				RefHandle<agl::ComputePipelineState> weatherMapPSO = PrepareComputePipelineState( weatherMapCS );
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( weatherMapPSO.Get() );
 				commandList.BindPipelineState( weatherMapPSO.Get() );
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( weatherMapCS );
 				BindResource( shaderBindings, weatherMapCS.WeatherTex(), passResource.m_weatherMap->Get() );
 
 				commandList.BindShaderResources( shaderBindings );

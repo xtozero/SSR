@@ -60,9 +60,9 @@ namespace agl
 			statistics += SurveyShader( *desc.m_geometryShader );
 		}
 
-		if ( desc.m_piexlShader )
+		if ( desc.m_pixelShader )
 		{
-			statistics += SurveyShader( *desc.m_piexlShader );
+			statistics += SurveyShader( *desc.m_pixelShader );
 		}
 
 		if ( desc.m_meshShader )

@@ -43,73 +43,61 @@ namespace agl
 
     ComputeShader* VulkanResourceManager::CreateComputeShader( const void* byteCode, size_t byteCodeSize, const std::string& entryPoint, const ShaderParameterInfo& paramInfo ) const
     {
-        // TODO
         return new VulkanComputeShader( byteCode, byteCodeSize, entryPoint, paramInfo );
     }
 
     VertexShader* VulkanResourceManager::CreateVertexShader( const void* byteCode, size_t byteCodeSize, const std::string& entryPoint, const ShaderParameterInfo& paramInfo ) const
     {
-        // TODO
         return new VulkanVertexShader( byteCode, byteCodeSize, entryPoint, paramInfo );
     }
 
     GeometryShader* VulkanResourceManager::CreateGeometryShader( const void* byteCode, size_t byteCodeSize, const std::string& entryPoint, const ShaderParameterInfo& paramInfo ) const
     {
-        // TODO
         return new VulkanGeometryShader( byteCode, byteCodeSize, entryPoint, paramInfo );
     }
 
     PixelShader* VulkanResourceManager::CreatePixelShader( const void* byteCode, size_t byteCodeSize, const std::string& entryPoint, const ShaderParameterInfo& paramInfo ) const
     {
-        // TODO
         return new VulkanPixelShader( byteCode, byteCodeSize, entryPoint, paramInfo );
     }
 
     MeshShader* VulkanResourceManager::CreateMeshShader( const void* byteCode, size_t byteCodeSize, const std::string& entryPoint, const ShaderParameterInfo& paramInfo ) const
     {
-        // TODO
         return new VulkanMeshShader( byteCode, byteCodeSize, entryPoint, paramInfo );
     }
 
     AmplificationShader* VulkanResourceManager::CreateAmplificationShader( const void* byteCode, size_t byteCodeSize, const std::string& entryPoint, const ShaderParameterInfo& paramInfo ) const
     {
-        // TODO
         return new VulkanAmplificationShader( byteCode, byteCodeSize, entryPoint, paramInfo );
     }
 
     RayGenerationShader* VulkanResourceManager::CreateRayGenerationShader( const void* byteCode, size_t byteCodeSize, const std::string& entryPoint, const ShaderParameterInfo& paramInfo ) const
     {
-        // TODO
         return new VulkanRayGenerationShader( byteCode, byteCodeSize, entryPoint, paramInfo );
     }
 
     IntersectionShader* VulkanResourceManager::CreateIntersectionShader( const void* byteCode, size_t byteCodeSize, const std::string& entryPoint, const ShaderParameterInfo& paramInfo ) const
     {
-        // TODO
         return new VulkanIntersectionShader( byteCode, byteCodeSize, entryPoint, paramInfo );
     }
 
     AnyHitShader* VulkanResourceManager::CreateAnyHitShader( const void* byteCode, size_t byteCodeSize, const std::string& entryPoint, const ShaderParameterInfo& paramInfo ) const
     {
-        // TODO
         return new VulkanAnyHitShader( byteCode, byteCodeSize, entryPoint, paramInfo );
     }
 
     ClosestHitShader* VulkanResourceManager::CreateClosestHitShader( const void* byteCode, size_t byteCodeSize, const std::string& entryPoint, const ShaderParameterInfo& paramInfo ) const
     {
-        // TODO
         return new VulkanClosestHitShader( byteCode, byteCodeSize, entryPoint, paramInfo );
     }
 
     MissShader* VulkanResourceManager::CreateMissShader( const void* byteCode, size_t byteCodeSize, const std::string& entryPoint, const ShaderParameterInfo& paramInfo ) const
     {
-        // TODO
         return new VulkanMissShader( byteCode, byteCodeSize, entryPoint, paramInfo );
     }
 
     CallableShader* VulkanResourceManager::CreateCallableShader( const void* byteCode, size_t byteCodeSize, const std::string& entryPoint, const ShaderParameterInfo& paramInfo ) const
     {
-        // TODO
         return new VulkanCallableShader( byteCode, byteCodeSize, entryPoint, paramInfo );
     }
 
@@ -135,30 +123,56 @@ namespace agl
 
     GraphicsPipelineState* VulkanResourceManager::CreatePipelineState( const GraphicsPipelineStateDesc& desc )
     {
-        // TODO
-        return new VulkanGraphicsPipelineState();
+        auto cached = m_graphicsPipelineState.find( desc );
+        if ( cached != std::end( m_graphicsPipelineState ) )
+        {
+            return cached->second.Get();
+        }
+
+        auto pipelineState = new VulkanGraphicsPipelineState( desc );
+        m_graphicsPipelineState.emplace( desc, pipelineState );
+
+        EnqueueRenderTask(
+            [state = pipelineState]()
+            {
+                state->Init();
+            } );
+
+        return pipelineState;
     }
 
     ComputePipelineState* VulkanResourceManager::CreatePipelineState( const ComputePipelineStateDesc& desc )
     {
-        // TODO
-        return new VulkanComputePipelineState();
+        auto cached = m_computePipelineState.find( desc );
+        if ( cached != std::end( m_computePipelineState ) )
+        {
+            return cached->second.Get();
+        }
+
+        auto pipelineState = new VulkanComputePipelineState( desc );
+        m_computePipelineState.emplace( desc, pipelineState );
+
+        EnqueueRenderTask(
+            [state = pipelineState]()
+            {
+                state->Init();
+            } );
+
+        return pipelineState;
     }
 
     Canvas* VulkanResourceManager::CreateCanvas( uint32 width, uint32 height, const engine::PlatformWindowContext& windowCtx, ResourceFormat format, const float4& clearColor ) const
     {
-        return new VulkanSwapchain( width, height, DefaultAgl::GetBufferCount(), windowCtx, VulkanFlagConvertor::ConvertToFormat( format ), clearColor );
+        return new VulkanSwapchain( width, height, DefaultAgl::GetBufferCount(), windowCtx, VulkanFlagConverter::ConvertToFormat( format ), clearColor );
     }
 
     Viewport* VulkanResourceManager::CreateViewport( uint32 width, uint32 height, ResourceFormat format, const float4& bgColor ) const
     {
-        // ToDo
-        return new VulkanViewport( width, height, VulkanFlagConvertor::ConvertToFormat( format ), bgColor );
+        return new VulkanViewport( width, height, VulkanFlagConverter::ConvertToFormat( format ), bgColor );
     }
 
     Viewport* VulkanResourceManager::CreateViewport( Canvas& canvas ) const
     {
-        // ToDo
         return new VulkanViewport( *reinterpret_cast<VulkanSwapchain*>( &canvas ) );
     }
 
@@ -210,6 +224,32 @@ namespace agl
     RaytracingPipelineState* VulkanResourceManager::CreateRaytracingPipelineState( const RaytracingPipelineStateDesc& desc )
     {
         return nullptr;
+    }
+
+    VkPipeline VulkanResourceManager::FindOrCreate( const VulkanComputePipelineState* pipelineState )
+    {
+        size_t psoHash = pipelineState->GetHash();
+        auto found = m_computePipeline.find( psoHash );
+        if ( found != std::end( m_computePipeline ) )
+        {
+            return found->second;
+        }
+
+        VkComputePipelineCreateInfo createInfo = {
+            .sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO,
+            .stage = pipelineState->GetComputeShader().GetShaderStageCreateInfo(),
+            .layout = pipelineState->GetPipelineLayout().GetLayout(),
+            .basePipelineHandle = VK_NULL_HANDLE,
+            .basePipelineIndex = -1,
+        };
+
+        VkPipeline newPipeline = VK_NULL_HANDLE;
+        VkResult result = vkCreateComputePipelines( VulkanDevice(), VK_NULL_HANDLE, 1, &createInfo, nullptr, &newPipeline );
+        assert( result == VK_SUCCESS );
+
+        m_computePipeline.emplace( psoHash, newPipeline );
+
+        return newPipeline;
     }
 
     VkPipeline VulkanResourceManager::FindOrCreate( const VulkanGraphicsPipelineState* pipelineState, const std::span<VkFormat>& rtvFormats, VkFormat dsvFormat )
@@ -320,7 +360,7 @@ namespace agl
 
         VkPipelineInputAssemblyStateCreateInfo inputAssemblyStateCreateInfo = {
             .sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO,
-            .topology = VulkanFlagConvertor::ConvertToPrimitiveTopology( desc.m_primitiveType ),
+            .topology = VulkanFlagConverter::ConvertToPrimitiveTopology( desc.m_primitiveType ),
             .primitiveRestartEnable = VK_FALSE,
         };
 
@@ -350,14 +390,20 @@ namespace agl
             .pDepthStencilState = desc.m_depthStencilState.Get() ? &desc.m_depthStencilState->GetCreateInfo() : nullptr,
             .pColorBlendState = &blendStateCreateInfo,
             .pDynamicState = &defaultDynamicStateCreateInfo,
-            //.layout = ,
+            .layout = desc.m_pipelineLayout->GetLayout(),
             .renderPass = VK_NULL_HANDLE,
             .subpass = 0,
             .basePipelineHandle = VK_NULL_HANDLE,
             .basePipelineIndex = -1,
         };
 
-        return VK_NULL_HANDLE;
+        VkPipeline newPipeline = VK_NULL_HANDLE;
+        VkResult result = vkCreateGraphicsPipelines( VulkanDevice(), VK_NULL_HANDLE, 1, &pipelineCreateInfo, nullptr, &newPipeline );
+        assert( result == VK_SUCCESS );
+
+        m_graphicsPipeline.emplace( psoHash, newPipeline );
+
+        return newPipeline;
     }
 
     VulkanResourceManager::~VulkanResourceManager()

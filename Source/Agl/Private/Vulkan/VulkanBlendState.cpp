@@ -47,13 +47,13 @@ namespace agl
 
             m_attachmentState[i] = {
                 .blendEnable = rtBlend.m_blendEnable,
-                .srcColorBlendFactor = VulkanFlagConvertor::ConvertToBlend( rtBlend.m_srcBlend ),
-                .dstColorBlendFactor = VulkanFlagConvertor::ConvertToBlend( rtBlend.m_destBlend ),
-                .colorBlendOp = VulkanFlagConvertor::ConvertToBlendOp( rtBlend.m_blendOp ),
-                .srcAlphaBlendFactor = VulkanFlagConvertor::ConvertToBlend( rtBlend.m_srcBlendAlpha ),
-                .dstAlphaBlendFactor = VulkanFlagConvertor::ConvertToBlend( rtBlend.m_destBlendAlpha ),
-                .alphaBlendOp = VulkanFlagConvertor::ConvertToBlendOp( rtBlend.m_blendOpAlpha ),
-                .colorWriteMask = VulkanFlagConvertor::ConvertToColorComponent( rtBlend.m_renderTargetWriteMask ),
+                .srcColorBlendFactor = VulkanFlagConverter::ConvertToBlend( rtBlend.m_srcBlend ),
+                .dstColorBlendFactor = VulkanFlagConverter::ConvertToBlend( rtBlend.m_destBlend ),
+                .colorBlendOp = VulkanFlagConverter::ConvertToBlendOp( rtBlend.m_blendOp ),
+                .srcAlphaBlendFactor = VulkanFlagConverter::ConvertToBlend( rtBlend.m_srcBlendAlpha ),
+                .dstAlphaBlendFactor = VulkanFlagConverter::ConvertToBlend( rtBlend.m_destBlendAlpha ),
+                .alphaBlendOp = VulkanFlagConverter::ConvertToBlendOp( rtBlend.m_blendOpAlpha ),
+                .colorWriteMask = VulkanFlagConverter::ConvertToColorComponent( rtBlend.m_renderTargetWriteMask ),
             };
         }
     }

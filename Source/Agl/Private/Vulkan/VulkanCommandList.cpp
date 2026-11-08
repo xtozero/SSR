@@ -273,6 +273,11 @@ namespace agl
         InitializeCommandList();
     }
 
+    void VulkanComputeCommandListImpl::BindPipelineState( const ComputePipelineState* pipelineState )
+    {
+
+    }
+
     void VulkanComputeCommandListImpl::OnCommited()
     {
         VulkanCopyCommandListImpl::OnCommited();
@@ -516,6 +521,7 @@ namespace agl
 
     void VulkanComputeCommandList::BindPipelineState( const ComputePipelineState* pipelineState )
     {
+        m_impl.BindPipelineState( pipelineState );
     }
 
     void VulkanComputeCommandList::BindShaderResources( const ShaderBindings& shaderBindings )

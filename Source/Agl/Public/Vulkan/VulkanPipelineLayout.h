@@ -10,6 +10,7 @@ namespace agl
         VkPipelineLayout GetLayout() const;
 
         explicit VulkanPipelineLayout( const GraphicsPipelineStateDesc& desc );
+        explicit VulkanPipelineLayout( const ComputePipelineStateDesc& desc );
 
     private:
         virtual void InitResource() override;

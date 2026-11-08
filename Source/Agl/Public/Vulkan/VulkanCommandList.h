@@ -88,9 +88,11 @@ namespace agl
     class VulkanComputeCommandListImpl : public VulkanCopyCommandListImpl
     {
     public:
-        VulkanComputeCommandListImpl() : VulkanCopyCommandListImpl( CommandListType::Compute ) {}
+        void BindPipelineState( const ComputePipelineState* pipelineState );
 
         void OnCommited();
+
+        VulkanComputeCommandListImpl() : VulkanCopyCommandListImpl( CommandListType::Compute ) {}
 
     protected:
         explicit VulkanComputeCommandListImpl( CommandListType type ) : VulkanCopyCommandListImpl( type ) {}

@@ -182,7 +182,7 @@ namespace rendercore
 		SetShaderValue( commandList, inscatteringCS.TemporalAccum(), ( m_numTick == 0 ) ? 0.f : 1.f );
 		SetShaderValue( commandList, inscatteringCS.ShadowBias(), Proxy()->ShadowBias() );
 
-		agl::ShaderBindings shaderBindings = CreateShaderBindings( inscatteringCS );
+		agl::ShaderBindings shaderBindings = CreateShaderBindings( inscatteringPSO.Get() );
 		BindResource( shaderBindings, inscatteringCS.FrustumVolume(), FrustumVolume().Get() );
 		BindResource( shaderBindings, inscatteringCS.SceneViewParameters(), scene.GetViewShaderArguments().Resource() );
 		BindResource( shaderBindings, inscatteringCS.ForwardLightConstant(), lightingResource.m_shaderArguments->Resource() );
@@ -241,8 +241,7 @@ namespace rendercore
 		RefHandle<agl::ComputePipelineState> accumulateScatteringPSO = PrepareComputePipelineState( accumulateScatteringCS );
 		commandList.BindPipelineState( accumulateScatteringPSO.Get() );
 
-		agl::ShaderBindings shaderBindings = CreateShaderBindings( accumulateScatteringCS );
-
+		agl::ShaderBindings shaderBindings = CreateShaderBindings( accumulateScatteringPSO.Get() );
 		BindResource( shaderBindings, accumulateScatteringCS.FrustumVolume(), FrustumVolume().Get() );
 		BindResource( shaderBindings, accumulateScatteringCS.AccumulatedVolume(), AccumulatedVolume().Get() );
 

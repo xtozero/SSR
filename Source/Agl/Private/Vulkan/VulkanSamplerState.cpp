@@ -4,7 +4,7 @@
 
 using ::agl::SamplerStateDesc;
 using ::agl::TextureFilter;
-using ::agl::VulkanFlagConvertor;
+using ::agl::VulkanFlagConverter;
 
 namespace
 {
@@ -15,17 +15,17 @@ namespace
 
         return VkSamplerCreateInfo{
             .sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO,
-            .magFilter = VulkanFlagConvertor::ConvertToMagFilter( desc.m_filter ),
-            .minFilter = VulkanFlagConvertor::ConvertToMinFilter( desc.m_filter ),
-            .mipmapMode = VulkanFlagConvertor::ConvertToMipmapMode( desc.m_filter ),
-            .addressModeU = VulkanFlagConvertor::ConvertToAddressMode( desc.m_addressU ),
-            .addressModeV = VulkanFlagConvertor::ConvertToAddressMode( desc.m_addressV ),
-            .addressModeW = VulkanFlagConvertor::ConvertToAddressMode( desc.m_addressW ),
+            .magFilter = VulkanFlagConverter::ConvertToMagFilter( desc.m_filter ),
+            .minFilter = VulkanFlagConverter::ConvertToMinFilter( desc.m_filter ),
+            .mipmapMode = VulkanFlagConverter::ConvertToMipmapMode( desc.m_filter ),
+            .addressModeU = VulkanFlagConverter::ConvertToAddressMode( desc.m_addressU ),
+            .addressModeV = VulkanFlagConverter::ConvertToAddressMode( desc.m_addressV ),
+            .addressModeW = VulkanFlagConverter::ConvertToAddressMode( desc.m_addressW ),
             .mipLodBias = desc.m_mipLODBias,
             .anisotropyEnable = anisotropyEnable,
             .maxAnisotropy = static_cast<float>( desc.m_maxAnisotropy ),
             .compareEnable = compareEnable,
-            .compareOp = VulkanFlagConvertor::ConvertToCompareOp( desc.m_comparisonFunc ),
+            .compareOp = VulkanFlagConverter::ConvertToCompareOp( desc.m_comparisonFunc ),
             .minLod = desc.m_minLOD,
             .maxLod = desc.m_maxLOD,
             // .borderColor = desc.m_borderColor, // TODO

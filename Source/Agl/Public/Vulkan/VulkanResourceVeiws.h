@@ -84,7 +84,7 @@ namespace agl
                 .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
                 .image = static_cast<VkImage>( m_owner->Resource() ),
                 .viewType = viewType,
-                .format = VulkanFlagConvertor::ConvertToFormat( desc.m_format ),
+                .format = VulkanFlagConverter::ConvertToFormat( desc.m_format ),
                 .components = {
                     .r = VK_COMPONENT_SWIZZLE_IDENTITY,
                     .g = VK_COMPONENT_SWIZZLE_IDENTITY,

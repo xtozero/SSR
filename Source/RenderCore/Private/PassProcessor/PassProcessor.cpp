@@ -45,11 +45,11 @@ namespace rendercore
 		return passShader;
 	}
 
-	std::optional<DrawSnapshot> IPassProcessor::BuildDrawSnapshot( 
-		const PrimitiveSubMesh& subMesh, 
-		const PassShader& passShader, 
-		const PassRenderOption& passRenderOption, 
-		VertexStreamLayoutType layoutType, 
+	std::optional<DrawSnapshot> IPassProcessor::BuildDrawSnapshot(
+		const PrimitiveSubMesh& subMesh,
+		const PassShader& passShader,
+		const PassRenderOption& passRenderOption,
+		VertexStreamLayoutType layoutType,
 		bool useAutoInstancing )
 	{
 		DrawSnapshot snapshot;

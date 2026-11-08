@@ -4,7 +4,7 @@
 
 namespace agl
 {
-    class VulkanFlagConvertor
+    class VulkanFlagConverter
     {
     public:
         static VkFormat ConvertToFormat( ResourceFormat format );
@@ -44,5 +44,9 @@ namespace agl
         static VkSamplerAddressMode ConvertToAddressMode( TextureAddressMode addressMode );
 
         static VkPrimitiveTopology ConvertToPrimitiveTopology( ResourcePrimitive primitive );
+
+        static VkShaderStageFlags ConvertToShaderStage( ShaderType shaderType );
+
+        static VkDescriptorType ConvertToDescriptorType( ShaderParameterType parameterType, ShaderParameterAccess parameterAccess );
     };
 }

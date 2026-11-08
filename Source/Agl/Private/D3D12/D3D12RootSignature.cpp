@@ -70,9 +70,9 @@ namespace agl
 			paramInfoArray.emplace_back( ShaderType::Geometry, &desc.m_geometryShader->GetParameterInfo() );
 		}
 
-		if ( desc.m_piexlShader )
+		if ( desc.m_pixelShader )
 		{
-			paramInfoArray.emplace_back( ShaderType::Pixel, &desc.m_piexlShader->GetParameterInfo() );
+			paramInfoArray.emplace_back( ShaderType::Pixel, &desc.m_pixelShader->GetParameterInfo() );
 		}
 
 		if ( desc.m_meshShader )

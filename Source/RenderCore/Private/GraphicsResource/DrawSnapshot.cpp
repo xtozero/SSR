@@ -148,11 +148,10 @@ namespace rendercore
 		auto& pipelineState = snapshot.m_pipelineState;
 		auto& shaderState = pipelineState.m_shaderState;
 
-		agl::GraphicsPipelineStateDesc desc
-		{
+		agl::GraphicsPipelineStateDesc desc = {
 			.m_vertexShader = shaderState.m_vertexShader ? shaderState.m_vertexShader->Resource() : nullptr,
 			.m_geometryShader = shaderState.m_geometryShader ? shaderState.m_geometryShader->Resource() : nullptr,
-			.m_piexlShader = shaderState.m_pixelShader ? shaderState.m_pixelShader->Resource() : nullptr,
+			.m_pixelShader = shaderState.m_pixelShader ? shaderState.m_pixelShader->Resource() : nullptr,
 			.m_meshShader = shaderState.m_meshShader ? shaderState.m_meshShader->Resource() : nullptr,
 			.m_amplificationShader = shaderState.m_amplificationShader ? shaderState.m_amplificationShader->Resource() : nullptr,
 			.m_blendState = pipelineState.m_blendState.Resource(),

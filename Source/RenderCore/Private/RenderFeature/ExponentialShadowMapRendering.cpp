@@ -98,7 +98,7 @@ namespace rendercore
 
 				SamplerState pointSampler = StaticSamplerState<agl::TextureFilter::Point>::Get();
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( horizonBlurCS );
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
 				BindResource( shaderBindings, horizonBlurCS.SrcTexture(), horizonBlurPassResource.m_input->Get() );
 				BindResource( shaderBindings, horizonBlurCS.PointSampler(), pointSampler );
 				BindResource( shaderBindings, horizonBlurCS.DestTexture(), horizonBlurPassResource.m_output->Get() );
@@ -141,7 +141,7 @@ namespace rendercore
 
 				SamplerState pointSampler = StaticSamplerState<agl::TextureFilter::Point>::Get();
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( verticalBlurCS );
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
 				BindResource( shaderBindings, verticalBlurCS.SrcTexture(), verticalBlurPassResource.m_input->Get() );
 				BindResource( shaderBindings, verticalBlurCS.PointSampler(), pointSampler );
 				BindResource( shaderBindings, verticalBlurCS.DestTexture(), verticalBlurPassResource.m_output->Get() );
@@ -201,7 +201,7 @@ namespace rendercore
 
 				commandList.BindPipelineState( pso.Get() );
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( cascadedESMsCS );
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
 				BindResource( shaderBindings, cascadedESMsCS.SrcTexture(), passResource.m_shadowMap->Get() );
 				BindResource( shaderBindings, cascadedESMsCS.ESMsTexture(), passResource.m_esms->Get() );
 

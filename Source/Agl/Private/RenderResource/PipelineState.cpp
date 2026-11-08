@@ -81,7 +81,7 @@ namespace agl
 
 		HashCombine( hash, m_vertexShader );
 		HashCombine( hash, m_geometryShader );
-		HashCombine( hash, m_piexlShader );
+		HashCombine( hash, m_pixelShader );
 		HashCombine( hash, m_meshShader );
 		HashCombine( hash, m_amplificationShader );
 		HashCombine( hash, m_blendState );
@@ -117,5 +117,13 @@ namespace agl
 		state->SetHash( desc.GetHash() );
 
 		return state;
+	}
+
+	ShaderBindings CreateShaderBindings( const ComputePipelineState* pipelineState )
+	{
+		ShaderBindings shaderBindings;
+		shaderBindings.Initialize( pipelineState->GetShaderBindingsInitializer() );
+
+		return shaderBindings;
 	}
 }

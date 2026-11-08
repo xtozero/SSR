@@ -26,7 +26,7 @@ namespace agl
             m_attributeDescriptions[i] = {
                 .location = layoutData[i].m_slot,
                 .binding = layoutData[i].m_slot,
-                .format = VulkanFlagConvertor::ConvertToFormat( layoutData[i].m_format ),
+                .format = VulkanFlagConverter::ConvertToFormat( layoutData[i].m_format ),
                 .offset = 0,
             };
         }

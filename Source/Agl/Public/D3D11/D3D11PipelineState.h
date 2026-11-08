@@ -56,6 +56,8 @@ namespace agl
 	class D3D11ComputePipelineState final : public ComputePipelineState
 	{
 	public:
+		virtual ShaderBindingsInitializer GetShaderBindingsInitializer() const override;
+
 		ID3D11ComputeShader* ComputeShader() const;
 
 		explicit D3D11ComputePipelineState( const ComputePipelineStateDesc& desc );
@@ -68,6 +70,7 @@ namespace agl
 		virtual void InitResource() override {}
 		virtual void FreeResource() override;
 
+	private:
 		RefHandle<D3D11ComputeShader> m_computeShader;
 	};
 }

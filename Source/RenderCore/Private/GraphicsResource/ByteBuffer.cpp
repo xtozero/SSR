@@ -67,7 +67,7 @@ namespace rendercore
 
 				commandList.BindPipelineState( pso.Get() );
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( distributionCopyCS );
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
 				SetShaderValue( commandList, distributionCopyCS.NumDistribution(), numDistribution );
 				BindResource( shaderBindings, distributionCopyCS.Src(), srcBuffer );
 				BindResource( shaderBindings, distributionCopyCS.Distributer(), distributerBuffer );

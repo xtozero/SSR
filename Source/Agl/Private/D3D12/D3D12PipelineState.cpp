@@ -26,7 +26,7 @@ namespace agl
 			.m_rootSignature = new D3D12RootSignature( desc ),
 			.m_vertexShader = static_cast<D3D12VertexShader*>( desc.m_vertexShader ),
 			.m_geometryShader = static_cast<D3D12GeometryShader*>( desc.m_geometryShader ),
-			.m_pixelShader = static_cast<D3D12PixelShader*>( desc.m_piexlShader ),
+			.m_pixelShader = static_cast<D3D12PixelShader*>( desc.m_pixelShader ),
 			.m_meshShader = static_cast<D3D12MeshShader*>( desc.m_meshShader ),
 			.m_amplificationShader = static_cast<D3D12AmplificationShader*>( desc.m_amplificationShader ),
 			.m_blendState = static_cast<D3D12BlendState*>( desc.m_blendState ),
@@ -44,7 +44,19 @@ namespace agl
 
 	void D3D12GraphicsPipelineState::FreeResource()
 	{
-		m_desc.m_rootSignature = nullptr;
+		m_desc.m_rootSignature->Free();
+	}
+
+	ShaderBindingsInitializer D3D12ComputePipelineState::GetShaderBindingsInitializer() const
+	{
+		ShaderBindingsInitializer initializer;
+
+		if ( m_computeShader.Get() != nullptr )
+		{
+			initializer[ShaderType::Compute] = &m_computeShader->GetParameterInfo();
+		}
+
+		return initializer;
 	}
 
 	D3D12RootSignature* D3D12ComputePipelineState::GetRootSignature() const

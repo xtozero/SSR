@@ -171,7 +171,7 @@ namespace rendercore
 		for ( auto primitive : primitives )
 		{
 			uint32 primitiveId = primitive->PrimitiveId();
-			
+
 			if ( outViewInfo.m_visibilityMap[primitiveId] == false )
 			{
 				continue;
@@ -234,7 +234,7 @@ namespace rendercore
 
 			auto snapshot = BuildOcclusionDrawSnapshot( renderData.m_allcationInfo );
 			resourceBinder.Bind( snapshot.m_pipelineState.m_shaderState, snapshot.m_shaderBindings );
-			
+
 			VisibleDrawSnapshot visibleSnapshot = {
 				.m_primitiveId = 0,
 				.m_primitiveIdOffset = 0,

@@ -151,7 +151,7 @@ namespace rendercore
 				}
 			}
 		);
-		
+
 		renderGraph.Execute();
 
 		RenderGraph::Commit();
@@ -188,7 +188,7 @@ namespace rendercore
 			.m_coeffs = rgCoeffBuffer
 		};
 
-		renderGraph.AddPass( 
+		renderGraph.AddPass(
 			shPassResource,
 			[shPassResource]( ComputeCommandList& commandList )
 			{
@@ -199,7 +199,7 @@ namespace rendercore
 
 				auto linearSampler = StaticSamplerState<>::Get();
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( irradianceMapShCS );
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
 				BindResource( shaderBindings, irradianceMapShCS.CubeMap(), shPassResource.m_cubeMap->Get() );
 				BindResource( shaderBindings, irradianceMapShCS.LinearSampler(), linearSampler );
 				BindResource( shaderBindings, irradianceMapShCS.Coeffs(), shPassResource.m_coeffs->Get() );
@@ -262,7 +262,7 @@ namespace rendercore
 		assert( cubeMap.Get() != nullptr );
 		assert( cubeMap->IsCubeMap() && ( cubeMap->SRV() != nullptr ) );
 
-		auto CountMips = 
+		auto CountMips =
 			[]( uint32 width, uint32 height )
 			{
 				uint32 mipLevels = 1;
@@ -332,7 +332,7 @@ namespace rendercore
 				PrefilteredSpecularCS prefilteredSpecularCS;
 				RefHandle<agl::ComputePipelineState> pso = PrepareComputePipelineState( prefilteredSpecularCS );
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( prefilteredSpecularCS );
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
 				BindResource( shaderBindings, prefilteredSpecularCS.EnvMap(), cubeMap );
 
 				auto linearSampler = StaticSamplerState<>::Get();

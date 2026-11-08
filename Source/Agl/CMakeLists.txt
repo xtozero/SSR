@@ -22,7 +22,7 @@ set (CORE_SOURCE
 	Private/Core/Agl.cpp
 	Private/Core/dllmain.cpp
 	Private/Core/ModuleInit.cpp)
-	
+
 set (D3D11_RENDER_RESOURCE_HEADER
 	Public/D3D11/D3D11BlendState.h
 	Public/D3D11/D3D11Buffer.h
@@ -60,7 +60,7 @@ set (D3D11_RENDER_RESOURCE_SOURCE
 set (D3D11_SOURCE
 	Private/D3D11/D3D11Api.cpp
 	Public/D3D11/D3D11Api.h)
-	
+
 set (D3D11_UTILITY
 	Private/D3D11/D3D11FlagConvertor.cpp
 	Public/D3D11/D3D11FlagConvertor.h)
@@ -180,7 +180,7 @@ set (SHADER_COMPILER_HEADER
 
 set (SHADER_COMPILER_SOURCE
 	Private/ShaderCompiler/ShaderCompiler.cpp)
-	
+
 set (VULKAN_SOURCE
 	Public/Vulkan/VulkanApi.h
 	Private/Vulkan/VulkanApi.cpp)
@@ -191,6 +191,7 @@ set (VULKAN_RENDER_RESOURCE_HEADER
 	Public/Vulkan/VulkanBuffer.h
 	Public/Vulkan/VulkanCommandList.h
 	Public/Vulkan/VulkanDepthStencilState.h
+	Public/Vulkan/VulkanDescriptorAllocator.h
 	Public/Vulkan/VulkanFrameResourceCollection.h
 	Public/Vulkan/VulkanPipelineLayout.h
 	Public/Vulkan/VulkanPipelineState.h
@@ -212,6 +213,7 @@ set (VULKAN_RENDER_RESOURCE_SOURCE
 	Private/Vulkan/VulkanBuffer.cpp
 	Private/Vulkan/VulkanCommandList.cpp
 	Private/Vulkan/VulkanDepthStencilState.cpp
+	Private/Vulkan/VulkanDescriptorAllocator.cpp
 	Private/Vulkan/VulkanFrameResourceCollection.cpp
 	Private/Vulkan/VulkanPipelineLayout.cpp
 	Private/Vulkan/VulkanPipelineState.cpp
@@ -233,7 +235,7 @@ set (VULKAN_UTILITY
 
 source_group("Config" FILES ${CONFIG_HEADER} ${CONFIG_SOURCE})
 source_group("Direct11\\RenderResource" FILES ${D3D11_RENDER_RESOURCE_HEADER} ${D3D11_RENDER_RESOURCE_SOURCE})
-source_group("Direct11" FILES ${D3D11_SOURCE})	
+source_group("Direct11" FILES ${D3D11_SOURCE})
 source_group("Direct11\\Utility" FILES ${D3D11_UTILITY})
 source_group("Direct12\\RenderResource" FILES ${D3D12_RENDER_RESOURCE_HEADER} ${D3D12_RENDER_RESOURCE_SOURCE})
 source_group("Direct12" FILES ${D3D12_SOURCE})
@@ -304,9 +306,9 @@ set (DIRECT3D_LIBRARY
 set (PIX_LIBRARY
 	"WinPixEventRuntime.lib"
 	"WinPixEventRuntime_UAP.lib")
-								
+
 target_link_libraries(Agl
-PRIVATE 
+PRIVATE
 	Core
 	Engine
 	DirectX-Headers

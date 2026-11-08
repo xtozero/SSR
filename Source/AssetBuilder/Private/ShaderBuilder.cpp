@@ -160,7 +160,7 @@ bool ShaderBuilder::CompileShaderCombination( const std::string& shaderFile, agl
 	BinaryChunk shaderSource( static_cast<uint32>( shaderFile.size() ) );
 	std::memcpy( shaderSource.Data(), shaderFile.data(), shaderSource.Size() );
 
-	for ( int i = 0; i < permutation.GetPermutationCount(); ++i )
+	for ( int32 i = 0; i < permutation.GetPermutationCount(); ++i )
 	{
 		permutation.SetPermutationId( i );
 

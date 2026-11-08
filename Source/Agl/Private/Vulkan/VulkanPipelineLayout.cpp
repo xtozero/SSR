@@ -1,5 +1,7 @@
 #include "VulkanPipelineLayout.h"
 
+#include "VulkanFlagConverter.h"
+
 namespace agl
 {
     VkPipelineLayout VulkanPipelineLayout::GetLayout() const
@@ -21,9 +23,9 @@ namespace agl
             paramInfoArray.emplace_back( ShaderType::Geometry, &desc.m_geometryShader->GetParameterInfo() );
         }
 
-        if ( desc.m_piexlShader )
+        if ( desc.m_pixelShader )
         {
-            paramInfoArray.emplace_back( ShaderType::Pixel, &desc.m_piexlShader->GetParameterInfo() );
+            paramInfoArray.emplace_back( ShaderType::Pixel, &desc.m_pixelShader->GetParameterInfo() );
         }
 
         if ( desc.m_meshShader )
@@ -39,7 +41,7 @@ namespace agl
         ShaderResourceStatistics statistics = ShaderResourceStatistics::SurveyPipeline( desc );
 
         bool hasBindless = statistics.NumBindless() > 0;
-        m_descriptorSetLayoutBindings.reserve( hasBindless ? ( statistics.TotalBinding() + 2 ) : statistics.NumResourceCategory() );
+        m_descriptorSetLayoutBindings.reserve( statistics.TotalBinding() + ( hasBindless ? 2 : 0 ) );
 
         // Do To Bindless
 
@@ -64,6 +66,28 @@ namespace agl
         }
     }
 
+    VulkanPipelineLayout::VulkanPipelineLayout( const ComputePipelineStateDesc& desc )
+    {
+        auto computeShader = static_cast<VulkanComputeShader*>( desc.m_computeShader );
+        if ( computeShader == nullptr )
+        {
+            return;
+        }
+
+        ShaderResourceStatistics statistics = ShaderResourceStatistics::SurveyPipeline( desc );
+
+        bool hasBindless = statistics.NumBindless() > 0;
+        m_descriptorSetLayoutBindings.reserve( statistics.TotalBinding() + ( hasBindless ? 2 : 0 ) );
+
+        const ShaderParameterInfo& paramInfo = computeShader->GetParameterInfo();
+        // Do To Bindless
+
+        InitializeSRV( ShaderType::Compute, paramInfo );
+        InitializeUAV( ShaderType::Compute, paramInfo );
+        InitializeCB( ShaderType::Compute, paramInfo );
+        InitializeSampler( ShaderType::Compute, paramInfo );
+    }
+
     void VulkanPipelineLayout::InitResource()
     {
         {
@@ -74,6 +98,7 @@ namespace agl
             };
 
             VkResult result = vkCreateDescriptorSetLayout( VulkanDevice(), &createInfo, nullptr, &m_descriptorSetLayout );
+            assert( result == VK_SUCCESS && "Fail to create descriptor set layout" );
         }
 
         {
@@ -106,9 +131,9 @@ namespace agl
             m_descriptorSetLayoutBindings.emplace_back(
                 VkDescriptorSetLayoutBinding{
                     .binding = srvParam.m_bindPoint,
-                    //.descriptorType = ,
+                    .descriptorType = VulkanFlagConverter::ConvertToDescriptorType( srvParam.m_type, srvParam.m_access ),
                     .descriptorCount = 1,
-                    // .stageFlags = ,
+                    .stageFlags = VulkanFlagConverter::ConvertToShaderStage( shaderType ),
                     .pImmutableSamplers = nullptr,
                 });
         }
@@ -121,9 +146,9 @@ namespace agl
             m_descriptorSetLayoutBindings.emplace_back(
                 VkDescriptorSetLayoutBinding{
                     .binding = uavParam.m_bindPoint,
-                    //.descriptorType = ,
+                    .descriptorType = VulkanFlagConverter::ConvertToDescriptorType( uavParam.m_type, uavParam.m_access ),
                     .descriptorCount = 1,
-                    // .stageFlags = ,
+                    .stageFlags = VulkanFlagConverter::ConvertToShaderStage( shaderType ),
                     .pImmutableSamplers = nullptr,
                 });
         }
@@ -136,9 +161,9 @@ namespace agl
             m_descriptorSetLayoutBindings.emplace_back(
                 VkDescriptorSetLayoutBinding{
                     .binding = globalCBParam.m_bindPoint,
-                    .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+                    .descriptorType = VulkanFlagConverter::ConvertToDescriptorType( globalCBParam.m_type, globalCBParam.m_access ),
                     .descriptorCount = 1,
-                    // .stageFlags = ,
+                    .stageFlags = VulkanFlagConverter::ConvertToShaderStage( shaderType ),
                     .pImmutableSamplers = nullptr,
                 });
         }
@@ -148,9 +173,9 @@ namespace agl
             m_descriptorSetLayoutBindings.emplace_back(
                 VkDescriptorSetLayoutBinding{
                     .binding = constantBufferParam.m_bindPoint,
-                    .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+                    .descriptorType = VulkanFlagConverter::ConvertToDescriptorType( constantBufferParam.m_type, constantBufferParam.m_access ),
                     .descriptorCount = 1,
-                    // .stageFlags = ,
+                    .stageFlags = VulkanFlagConverter::ConvertToShaderStage( shaderType ),
                     .pImmutableSamplers = nullptr,
                 });
         }
@@ -163,9 +188,9 @@ namespace agl
             m_descriptorSetLayoutBindings.emplace_back(
                 VkDescriptorSetLayoutBinding{
                     .binding = samplerParam.m_bindPoint,
-                    .descriptorType = VK_DESCRIPTOR_TYPE_SAMPLER,
+                    .descriptorType = VulkanFlagConverter::ConvertToDescriptorType( samplerParam.m_type, samplerParam.m_access ),
                     .descriptorCount = 1,
-                    // .stageFlags = ,
+                    .stageFlags = VulkanFlagConverter::ConvertToShaderStage( shaderType ),
                     .pImmutableSamplers = nullptr,
                 });
         }

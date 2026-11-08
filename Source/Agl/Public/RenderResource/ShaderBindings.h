@@ -334,8 +334,34 @@ namespace agl
 			return m_shaderParameterInfos[static_cast<uint32>( type )];
 		}
 
+		size_t GetHash() const
+		{
+			size_t typeHash = typeid( ShaderBindingsInitializer ).hash_code();
+			size_t hash = typeHash;
+
+			constexpr int32 NumParamInfo = std::extent_v<decltype( m_shaderParameterInfos )>;
+			for ( int32 i = 0; i < NumParamInfo; ++i )
+			{
+				const ShaderParameterInfo* paramInfo = m_shaderParameterInfos[i];
+
+				HashCombine( hash, i );
+				HashCombine( hash, paramInfo ? paramInfo->GetHash() : 0 );
+			}
+
+			return hash;
+		}
+
 	private:
 		const ShaderParameterInfo* m_shaderParameterInfos[NumNonRTShaderTypes<uint32>] = {};
+	};
+
+	class BindingLayoutObject : public GraphicsApiResource
+	{
+	public:
+		static BindingLayoutObject* Create( const ShaderBindingsInitializer& initializer )
+		{
+			return nullptr;
+		}
 	};
 
 	class ShaderBindings final
@@ -343,6 +369,8 @@ namespace agl
 	public:
 		void Initialize( const ShaderBindingsInitializer& initializer )
 		{
+			m_bindingLayoutObject = BindingLayoutObject::Create( initializer );
+
 			size_t shaderBindsDataSize = 0;
 			m_shaderLayouts = new ShaderBindingLayout[NumNonRTShaderTypes<uint32>];
 			m_dataOffsets = new size_t[NumNonRTShaderTypes<uint32>];
@@ -368,6 +396,11 @@ namespace agl
 			m_bCompute = ( initializer[ShaderType::Compute] != nullptr );
 
 			Allocate( shaderBindsDataSize );
+		}
+
+		BindingLayoutObject* GetBindingLayoutObject() const
+		{
+			return m_bindingLayoutObject.Get();
 		}
 
 		SingleShaderBindings GetSingleShaderBindings( ShaderType shaderType ) const
@@ -584,6 +617,8 @@ namespace agl
 
 			m_bCompute = false;
 		}
+
+		RefHandle<BindingLayoutObject> m_bindingLayoutObject;
 
 		ShaderBindingLayout* m_shaderLayouts = nullptr;
 		size_t* m_dataOffsets = nullptr;

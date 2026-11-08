@@ -54,7 +54,7 @@ namespace agl
 	{
 		m_vertexShader =  static_cast<D3D11VertexShader*>( desc.m_vertexShader );
 		m_geometryShader = static_cast<D3D11GeometryShader*>( desc.m_geometryShader );
-		m_pixelShader = static_cast<D3D11PixelShader*>( desc.m_piexlShader );
+		m_pixelShader = static_cast<D3D11PixelShader*>( desc.m_pixelShader );
 		m_blendState = static_cast<D3D11BlendState*>( desc.m_blendState );
 		m_rasterizerState = static_cast<D3D11RasterizerState*>( desc.m_rasterizerState );
 		m_depthStencilState = static_cast<D3D11DepthStencilState*>( desc.m_depthStencilState );
@@ -70,6 +70,18 @@ namespace agl
 		m_rasterizerState = nullptr;
 		m_depthStencilState = nullptr;
 		m_inputLayout = nullptr;
+	}
+
+	ShaderBindingsInitializer D3D11ComputePipelineState::GetShaderBindingsInitializer() const
+	{
+		ShaderBindingsInitializer initializer;
+
+		if ( m_computeShader.Get() != nullptr )
+		{
+			initializer[ShaderType::Compute] = &m_computeShader->GetParameterInfo();
+		}
+
+		return initializer;
 	}
 
 	ID3D11ComputeShader* D3D11ComputePipelineState::ComputeShader() const

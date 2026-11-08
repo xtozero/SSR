@@ -218,7 +218,7 @@ namespace rendercore
 
     			commandList.BindPipelineState( pso.Get() );
 
-    			agl::ShaderBindings shaderBindings = CreateShaderBindings( editorOutlineCS );
+    			agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
 				BindResource( shaderBindings, editorOutlineCS.OutlineMask(), passResource.m_outlineMask->Get() );
     			BindResource( shaderBindings, editorOutlineCS.SceneColor(), passResource.m_sceneColor->Get() );
 

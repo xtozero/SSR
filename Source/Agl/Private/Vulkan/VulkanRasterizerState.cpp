@@ -3,7 +3,7 @@
 #include "VulkanFlagConverter.h"
 
 using ::agl::RasterizerStateDesc;
-using ::agl::VulkanFlagConvertor;
+using ::agl::VulkanFlagConverter;
 
 namespace
 {
@@ -16,8 +16,8 @@ namespace
             .sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO,
             .depthClampEnable = VK_FALSE,
             .rasterizerDiscardEnable = VK_FALSE,
-            .polygonMode = VulkanFlagConvertor::ConvertToPolygonMode( desc.m_fillMode ),
-            .cullMode = VulkanFlagConvertor::ConvertToCullMode( desc.m_cullMode ),
+            .polygonMode = VulkanFlagConverter::ConvertToPolygonMode( desc.m_fillMode ),
+            .cullMode = VulkanFlagConverter::ConvertToCullMode( desc.m_cullMode ),
             .frontFace = desc.m_frontCounterClockwise ? VK_FRONT_FACE_COUNTER_CLOCKWISE : VK_FRONT_FACE_CLOCKWISE,
             .depthBiasEnable = depthBiasEnable,
             .depthBiasConstantFactor = static_cast<float>( desc.m_depthBias ),

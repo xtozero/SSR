@@ -54,6 +54,8 @@ namespace agl
 	class D3D12ComputePipelineState final : public ComputePipelineState
 	{
 	public:
+		virtual ShaderBindingsInitializer GetShaderBindingsInitializer() const override;
+
 		D3D12RootSignature* GetRootSignature() const;
 		D3D12ComputeShader* GetComputeShader() const;
 

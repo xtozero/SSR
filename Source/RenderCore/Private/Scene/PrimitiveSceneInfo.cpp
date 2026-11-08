@@ -243,12 +243,10 @@ namespace rendercore
 
 			ShadingSnapshot snapshot = {
 				.m_computeShader = computeShader,
-				.m_pso = PrepareComputePipelineState( computeShader )
+				.m_pso = PrepareComputePipelineState( computeShader ),
 			};
 
-			agl::ShaderBindingsInitializer initializer;
-			initializer[agl::ShaderType::Compute] = &computeShader->ParameterInfo();
-			snapshot.m_shaderBindings.Initialize( initializer );
+			snapshot.m_shaderBindings = CreateShaderBindings( snapshot.m_pso.Get() );
 
 			const agl::ShaderParameterMap& shaderParameterMap = computeShader->ParameterMap();
 			agl::SingleShaderBindings singleShaderBindings = snapshot.m_shaderBindings.GetSingleShaderBindings( agl::ShaderType::Compute );

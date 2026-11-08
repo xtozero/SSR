@@ -173,7 +173,7 @@ namespace rendercore
 				RefHandle<agl::ComputePipelineState> ssgiPSO = PrepareComputePipelineState( ssgiPassCS );
 				commandList.BindPipelineState( ssgiPSO.Get() );
 
-				agl::ShaderBindings shaderBindings = CreateShaderBindings( ssgiPassCS );
+				agl::ShaderBindings shaderBindings = CreateShaderBindings( ssgiPSO.Get() );
 
 				BindResource( shaderBindings, ssgiPassCS.SceneViewParameters(), param.m_viewShaderArguments.Get() );
 

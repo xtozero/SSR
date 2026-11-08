@@ -270,7 +270,7 @@ namespace rendercore
 
                     commandList.BindPipelineState( pso.Get() );
 
-                    agl::ShaderBindings shaderBindings = CreateShaderBindings( initCounterCS );
+                    agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
                     BindResource( shaderBindings, initCounterCS.Counter(), counter.Get() );
                     BindResource( shaderBindings, initCounterCS.IndirectArgs(), indirectArgs.Get() );
 
@@ -308,7 +308,7 @@ namespace rendercore
 
                     commandList.BindPipelineState( pso.Get() );
 
-                    agl::ShaderBindings shaderBindings = CreateShaderBindings( countDrawCallIdCS );
+                    agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
                     BindResource( shaderBindings, countDrawCallIdCS.Visibility(), visibility.Get() );
                     BindResource( shaderBindings, countDrawCallIdCS.Counter(), counter.Get() );
 
@@ -393,7 +393,7 @@ namespace rendercore
 
                     commandList.BindPipelineState( pso.Get() );
 
-                    agl::ShaderBindings shaderBindings = CreateShaderBindings( initPrefixSumCS );
+                    agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
                     BindResource( shaderBindings, initPrefixSumCS.BlockId(), blockId );
                     BindResource( shaderBindings, initPrefixSumCS.BlockStatus(), blockStatus );
 
@@ -449,7 +449,7 @@ namespace rendercore
 
                     commandList.BindPipelineState( pso.Get() );
 
-                    agl::ShaderBindings shaderBindings = CreateShaderBindings( prefixSumCS );
+                    agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
                     BindResource( shaderBindings, prefixSumCS.Input(), input );
                     BindResource( shaderBindings, prefixSumCS.BlockId(), blockId );
                     BindResource( shaderBindings, prefixSumCS.BlockStatus(), blockStatus );
@@ -519,7 +519,7 @@ namespace rendercore
 
                     commandList.BindPipelineState( pso.Get() );
 
-                    agl::ShaderBindings shaderBindings = CreateShaderBindings( buildWorkListCS );
+                    agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
                     BindResource( shaderBindings, buildWorkListCS.Visibility(), visibility.Get() );
                     BindResource( shaderBindings, buildWorkListCS.Offset(), offset.Get() );
                     BindResource( shaderBindings, buildWorkListCS.IndirectArgs(), indirectArgs.Get() );
@@ -567,7 +567,7 @@ namespace rendercore
 
                     commandList.BindPipelineState( pso.Get() );
 
-                    agl::ShaderBindings shaderBindings = CreateShaderBindings( finalizeIndirectArgsCS );
+                    agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
                     BindResource( shaderBindings, finalizeIndirectArgsCS.IndirectArgs(), indirectArgs.Get() );
 
                     SetShaderValue( commandList, finalizeIndirectArgsCS.NumDrawCallIds(), numDrawCallIds );
@@ -690,7 +690,7 @@ namespace rendercore
 
                     commandList.BindPipelineState( pso.Get() );
 
-                    agl::ShaderBindings shaderBindings = CreateShaderBindings( initPrefixSumCS );
+                    agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
                     BindResource( shaderBindings, initPrefixSumCS.BlockId(), blockId );
                     BindResource( shaderBindings, initPrefixSumCS.BlockStatus(), blockStatus );
 
@@ -747,7 +747,7 @@ namespace rendercore
 
                     commandList.BindPipelineState( pso.Get() );
 
-                    agl::ShaderBindings shaderBindings = CreateShaderBindings( prefixSumCS );
+                    agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
                     BindResource( shaderBindings, prefixSumCS.Input(), input );
                     BindResource( shaderBindings, prefixSumCS.BlockId(), blockId );
                     BindResource( shaderBindings, prefixSumCS.BlockStatus(), blockStatus );

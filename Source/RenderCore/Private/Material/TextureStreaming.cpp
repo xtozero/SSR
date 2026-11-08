@@ -259,7 +259,7 @@ namespace rendercore::renderthread
 
                 commandList.BindPipelineState( pso.Get() );
 
-                agl::ShaderBindings shaderBindings = CreateShaderBindings( clearTextureFeedbackCS );
+                agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
                 BindResource( shaderBindings, clearTextureFeedbackCS.TextureFeedback(), passResource.m_gpuFeedback->Get() );
 
                 SetShaderValue( commandList, clearTextureFeedbackCS.NumElement(), numElement );

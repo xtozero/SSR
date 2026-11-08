@@ -524,7 +524,7 @@ namespace rendercore
 
 						commandList.BindPipelineState( pso.Get() );
 
-						agl::ShaderBindings shaderBindings = CreateShaderBindings( queryLaneCountCS );
+						agl::ShaderBindings shaderBindings = CreateShaderBindings( pso.Get() );
 						BindResource( shaderBindings, queryLaneCountCS.LaneCount(), queryPassResource.m_laneCount->Get() );
 
 						commandList.BindShaderResources( shaderBindings );

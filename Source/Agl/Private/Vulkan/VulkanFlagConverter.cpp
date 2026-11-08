@@ -2,7 +2,7 @@
 
 namespace agl
 {
-    VkFormat VulkanFlagConvertor::ConvertToFormat( ResourceFormat format )
+    VkFormat VulkanFlagConverter::ConvertToFormat( ResourceFormat format )
     {
         switch ( format )
         {
@@ -213,7 +213,7 @@ namespace agl
         }
     }
 
-    ResourceFormat VulkanFlagConvertor::ConvertToResourceFormat( VkFormat format )
+    ResourceFormat VulkanFlagConverter::ConvertToResourceFormat( VkFormat format )
     {
         switch ( format )
         {
@@ -821,7 +821,7 @@ namespace agl
         }
     }
 
-    VkMemoryPropertyFlags VulkanFlagConvertor::ConvertToMemoryPropertyFlags( ResourceAccess resourceAccess )
+    VkMemoryPropertyFlags VulkanFlagConverter::ConvertToMemoryPropertyFlags( ResourceAccess resourceAccess )
     {
         if ( HasAnyFlags( resourceAccess, ResourceAccess::CpuRead ) )
         {
@@ -839,7 +839,7 @@ namespace agl
         return VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
     }
 
-    VkPipelineStageFlags2 VulkanFlagConvertor::ConvertToPipelineStageFlags2( ResourceState resourceState )
+    VkPipelineStageFlags2 VulkanFlagConverter::ConvertToPipelineStageFlags2( ResourceState resourceState )
     {
         VkPipelineStageFlags2 vkPipelineStageFlags2 = VK_PIPELINE_STAGE_2_NONE;
 
@@ -866,7 +866,7 @@ namespace agl
         return vkPipelineStageFlags2;
     }
 
-    VkAccessFlags2 VulkanFlagConvertor::ConvertToAccessFlags2( ResourceState resourceState )
+    VkAccessFlags2 VulkanFlagConverter::ConvertToAccessFlags2( ResourceState resourceState )
     {
         VkAccessFlags2 vkAccessFlags2 = VK_ACCESS_2_NONE;
 
@@ -893,7 +893,7 @@ namespace agl
         return vkAccessFlags2;
     }
 
-    VkImageLayout VulkanFlagConvertor::ConvertToImageLayout( ResourceState resourceState )
+    VkImageLayout VulkanFlagConverter::ConvertToImageLayout( ResourceState resourceState )
     {
         VkImageLayout vkImageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
 
@@ -925,7 +925,7 @@ namespace agl
         return vkImageLayout;
     }
 
-    VkImageAspectFlags VulkanFlagConvertor::ConvertToImageAspectFlags( ResourceState resourceState )
+    VkImageAspectFlags VulkanFlagConverter::ConvertToImageAspectFlags( ResourceState resourceState )
     {
         VkImageAspectFlags vkImageAspectFlags = VK_IMAGE_ASPECT_COLOR_BIT;
 
@@ -939,7 +939,7 @@ namespace agl
         return vkImageAspectFlags;
     }
 
-    VkPolygonMode VulkanFlagConvertor::ConvertToPolygonMode( FillMode fillMode )
+    VkPolygonMode VulkanFlagConverter::ConvertToPolygonMode( FillMode fillMode )
     {
         switch ( fillMode )
         {
@@ -953,7 +953,7 @@ namespace agl
         }
     }
 
-    VkCullModeFlags VulkanFlagConvertor::ConvertToCullMode( CullMode cullMode )
+    VkCullModeFlags VulkanFlagConverter::ConvertToCullMode( CullMode cullMode )
     {
         switch ( cullMode )
         {
@@ -969,7 +969,7 @@ namespace agl
         }
     }
 
-    VkCompareOp VulkanFlagConvertor::ConvertToCompareOp( ComparisonFunc comparisonFunc )
+    VkCompareOp VulkanFlagConverter::ConvertToCompareOp( ComparisonFunc comparisonFunc )
     {
         switch ( comparisonFunc )
         {
@@ -995,7 +995,7 @@ namespace agl
         }
     }
 
-    VkStencilOp VulkanFlagConvertor::ConvertToStencilOp( StencilOp stencilOp )
+    VkStencilOp VulkanFlagConverter::ConvertToStencilOp( StencilOp stencilOp )
     {
         switch ( stencilOp )
         {
@@ -1021,7 +1021,7 @@ namespace agl
         }
     }
 
-    VkBlendFactor VulkanFlagConvertor::ConvertToBlend( Blend blend )
+    VkBlendFactor VulkanFlagConverter::ConvertToBlend( Blend blend )
     {
         switch ( blend )
         {
@@ -1065,7 +1065,7 @@ namespace agl
         }
     }
 
-    VkBlendOp VulkanFlagConvertor::ConvertToBlendOp( BlendOp blendOp )
+    VkBlendOp VulkanFlagConverter::ConvertToBlendOp( BlendOp blendOp )
     {
         switch ( blendOp )
         {
@@ -1085,7 +1085,7 @@ namespace agl
         }
     }
 
-    VkColorComponentFlags VulkanFlagConvertor::ConvertToColorComponent( ColorWriteEnable colorWriteEnable )
+    VkColorComponentFlags VulkanFlagConverter::ConvertToColorComponent( ColorWriteEnable colorWriteEnable )
     {
         VkColorComponentFlags flags = 0;
 
@@ -1112,7 +1112,7 @@ namespace agl
         return flags;
     }
 
-    VkFilter VulkanFlagConvertor::ConvertToMagFilter( TextureFilter filter )
+    VkFilter VulkanFlagConverter::ConvertToMagFilter( TextureFilter filter )
     {
         if ( HasAnyFlags( filter, TextureFilter::MagLinear ) )
         {
@@ -1122,7 +1122,7 @@ namespace agl
         return VK_FILTER_NEAREST;
     }
 
-    VkFilter VulkanFlagConvertor::ConvertToMinFilter( TextureFilter filter )
+    VkFilter VulkanFlagConverter::ConvertToMinFilter( TextureFilter filter )
     {
         if ( HasAnyFlags( filter, TextureFilter::MinLinear ) )
         {
@@ -1132,7 +1132,7 @@ namespace agl
         return VK_FILTER_NEAREST;
     }
 
-    VkSamplerMipmapMode VulkanFlagConvertor::ConvertToMipmapMode( TextureFilter filter )
+    VkSamplerMipmapMode VulkanFlagConverter::ConvertToMipmapMode( TextureFilter filter )
     {
         if ( HasAnyFlags( filter, TextureFilter::MipLinear ) )
         {
@@ -1142,7 +1142,7 @@ namespace agl
         return VK_SAMPLER_MIPMAP_MODE_NEAREST;
     }
 
-    VkSamplerAddressMode VulkanFlagConvertor::ConvertToAddressMode( TextureAddressMode addressMode )
+    VkSamplerAddressMode VulkanFlagConverter::ConvertToAddressMode( TextureAddressMode addressMode )
     {
         switch ( addressMode )
         {
@@ -1162,7 +1162,7 @@ namespace agl
         }
     }
 
-    VkPrimitiveTopology VulkanFlagConvertor::ConvertToPrimitiveTopology( ResourcePrimitive primitive )
+    VkPrimitiveTopology VulkanFlagConverter::ConvertToPrimitiveTopology( ResourcePrimitive primitive )
     {
         switch ( primitive )
         {
@@ -1254,5 +1254,87 @@ namespace agl
             assert( false );
             return VK_PRIMITIVE_TOPOLOGY_MAX_ENUM;
         }
+    }
+
+    VkShaderStageFlags VulkanFlagConverter::ConvertToShaderStage( ShaderType shaderType )
+    {
+        switch ( shaderType )
+        {
+        case ShaderType::Vertex:
+            return VK_SHADER_STAGE_VERTEX_BIT;
+        case ShaderType::Hull:
+            return VK_SHADER_STAGE_TESSELLATION_CONTROL_BIT;
+        case ShaderType::Domain:
+            return VK_SHADER_STAGE_TESSELLATION_EVALUATION_BIT;
+        case ShaderType::Geometry:
+            return VK_SHADER_STAGE_GEOMETRY_BIT;
+        case ShaderType::Pixel:
+            return VK_SHADER_STAGE_FRAGMENT_BIT;
+        case ShaderType::Compute:
+            return VK_SHADER_STAGE_COMPUTE_BIT;
+        case ShaderType::Mesh:
+            return VK_SHADER_STAGE_MESH_BIT_EXT;
+        case ShaderType::Amplification:
+            return VK_SHADER_STAGE_TASK_BIT_EXT;
+        case ShaderType::RayGen:
+            [[fallthrough]];
+        case ShaderType::Intersection:
+            [[fallthrough]];
+        case ShaderType::AnyHit:
+            [[fallthrough]];
+        case ShaderType::ClosestHit:
+            [[fallthrough]];
+        case ShaderType::Miss:
+            [[fallthrough]];
+        case ShaderType::Callable:
+            return VK_SHADER_STAGE_ALL;
+        default:
+            assert( false );
+            return VK_SHADER_STAGE_ALL;
+        }
+    }
+
+    VkDescriptorType VulkanFlagConverter::ConvertToDescriptorType( ShaderParameterType parameterType, ShaderParameterAccess parameterAccess )
+    {
+        if ( parameterType == ShaderParameterType::ConstantBuffer )
+        {
+            return VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+        }
+        else if ( parameterType == ShaderParameterType::Texture )
+        {
+            if ( parameterAccess == ShaderParameterAccess::ReadOnly )
+            {
+                return VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
+            }
+            else if ( parameterAccess == ShaderParameterAccess::ReadWrite )
+            {
+                return VK_DESCRIPTOR_TYPE_STORAGE_IMAGE;
+            }
+
+            assert( false && "Invalid parameter access" );
+        }
+        else if ( parameterType == ShaderParameterType::Buffer )
+        {
+            return VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+        }
+        else if ( parameterType == ShaderParameterType::TexelBuffer )
+        {
+            if ( parameterAccess == ShaderParameterAccess::ReadOnly )
+            {
+                return VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER;
+            }
+            else if ( parameterAccess == ShaderParameterAccess::ReadWrite )
+            {
+                return VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER;
+            }
+
+            assert( false && "Invalid parameter access" );
+        }
+        else if ( parameterType == ShaderParameterType::Sampler )
+        {
+            return VK_DESCRIPTOR_TYPE_SAMPLER;
+        }
+
+        assert( false && "Invalid parameter type" );
     }
 }
