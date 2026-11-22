@@ -531,7 +531,7 @@ namespace agl
 		{
 			srvDesc.Format = DxgiFlagConvertor::ConvertFormatToDxgiFormat( *overrideFormat );
 		}
-		m_srv = new D3D12ShaderResourceView( this, Resource(), srvDesc );
+		m_srv = new D3D12ShaderResourceView( *this, Resource(), srvDesc );
 		m_srv->Init();
 	}
 
@@ -545,7 +545,7 @@ namespace agl
 			{
 				uavDesc.Format = DxgiFlagConvertor::ConvertFormatToDxgiFormat( *overrideFormat );
 			}
-			m_uav[mipSlice] = new D3D12UnorderedAccessView( this, Resource(), uavDesc );
+			m_uav[mipSlice] = new D3D12UnorderedAccessView( *this, Resource(), uavDesc );
 			m_uav[mipSlice]->Init();
 		}
 	}
@@ -733,7 +733,7 @@ namespace agl
 			clearColor = m_desc.m_clearValue->m_color;
 		}
 
-		m_rtv = new D3D12RenderTargetView( this, static_cast<ID3D12Resource*>( Resource() ), rtvDesc, clearColor );
+		m_rtv = new D3D12RenderTargetView( *this, Resource(), rtvDesc, clearColor );
 		m_rtv->Init();
 	}
 
@@ -753,7 +753,7 @@ namespace agl
 			stencilClearValue = m_desc.m_clearValue->m_depthStencil.m_stencil;
 		}
 
-		m_dsv = new D3D12DepthStencilView( this, static_cast<ID3D12Resource*>( Resource() ), dsvDesc, depthClearValue, stencilClearValue );
+		m_dsv = new D3D12DepthStencilView( *this, Resource(), dsvDesc, depthClearValue, stencilClearValue );
 		m_dsv->Init();
 	}
 
@@ -771,7 +771,7 @@ namespace agl
 			clearColor = m_desc.m_clearValue->m_color;
 		}
 
-		m_rtv = new D3D12RenderTargetView( this, static_cast<ID3D12Resource*>( Resource() ), rtvDesc, clearColor );
+		m_rtv = new D3D12RenderTargetView( *this, Resource(), rtvDesc, clearColor );
 		m_rtv->Init();
 	}
 

@@ -138,14 +138,14 @@ namespace agl
 	void D3D12Buffer::CreateShaderResource()
 	{
 		D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc = ConvertToSRVDesc( m_desc, m_format, *Resource() );
-		m_srv = new D3D12ShaderResourceView( this, Resource(), srvDesc );
+		m_srv = new D3D12ShaderResourceView( *this, Resource(), srvDesc );
 		m_srv->Init();
 	}
 
 	void D3D12Buffer::CreateUnorderedAccess()
 	{
 		D3D12_UNORDERED_ACCESS_VIEW_DESC uavDesc = ConvertToUAVDesc( m_desc, m_format );
-		m_uav = new D3D12UnorderedAccessView( this, Resource(), uavDesc );
+		m_uav = new D3D12UnorderedAccessView( *this, Resource(), uavDesc );
 		m_uav->Init();
 	}
 
@@ -362,7 +362,7 @@ namespace agl
 			.SizeInBytes = alignedSize
 		};
 
-		m_cbv = new D3D12ConstantBufferView( this, Resource(), cbvDesc );
+		m_cbv = new D3D12ConstantBufferView( *this, Resource(), cbvDesc );
 		m_cbv->Init();
 	}
 
@@ -461,7 +461,7 @@ namespace agl
 
 		ID3D12Resource* resource = block.m_resourceInfo.GetResource();
 		assert( resource != nullptr );
-		
+
 		const char* debugName = "Disposable Constant Buffer";
 		auto dataSize = static_cast<uint32>( std::strlen( debugName ) );
 		resource->SetPrivateData( WKPDID_D3DDebugObjectName, dataSize, debugName );

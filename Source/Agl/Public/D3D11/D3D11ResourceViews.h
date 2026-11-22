@@ -16,12 +16,12 @@ namespace agl
 		ViewTypePointer Resource() { return m_resource.Get(); }
 		ViewTypePointer Resource() const { return m_resource.Get(); }
 
-		const IResourceViews* ViewHolder() const { return m_viewHolder; }
+		const IResourceViews* ViewHolder() const { return this->GetOwner(); }
 
-		D3D11ViewBase( IResourceViews* viewHolder, ID3D11Resource* d3d11Resource, const DescType& desc ) :
-			m_viewHolder( viewHolder ),
-			m_d3d11Resource( d3d11Resource ),
-			m_d3dDesc( desc ) {}
+		D3D11ViewBase( const GpuResource& owner, ID3D11Resource* d3d11Resource, const DescType& desc )
+		: BaseClass( owner )
+		, m_d3d11Resource( d3d11Resource )
+		, m_d3dDesc( desc ) {}
 
 		virtual ~D3D11ViewBase() override
 		{
@@ -35,9 +35,10 @@ namespace agl
 
 		D3D11ViewBase& operator=( const D3D11ViewBase& other )
 		{
+			BaseClass::operator=( other );
+
 			if ( this != &other )
 			{
-				m_viewHolder = other.m_viewHolder;
 				m_d3d11Resource = other.m_d3d11Resource;
 				m_resource = other.m_resource;
 				m_d3dDesc = other.m_d3dDesc;
@@ -53,14 +54,14 @@ namespace agl
 
 		D3D11ViewBase& operator=( D3D11ViewBase&& other ) noexcept
 		{
+			BaseClass::operator=( std::move( other ) );
+
 			if ( this != &other )
 			{
-				m_viewHolder = other.m_viewHolder;
 				m_d3d11Resource = other.m_d3d11Resource;
 				m_resource = other.m_resource;
 				m_d3dDesc = other.m_d3dDesc;
 
-				other.m_viewHolder = nullptr;
 				other.m_d3d11Resource = nullptr;
 				other.m_resource = nullptr;
 				other.m_d3dDesc = {};
@@ -72,12 +73,12 @@ namespace agl
 	protected:
 		virtual void FreeResource() override
 		{
-			m_viewHolder = nullptr;
+			BaseClass::FreeResource();
+
 			m_d3d11Resource = nullptr;
 			m_resource = nullptr;
 		}
 
-		IResourceViews* m_viewHolder = nullptr;
 		Microsoft::WRL::ComPtr<ID3D11Resource> m_d3d11Resource = nullptr;
 		Microsoft::WRL::ComPtr<ViewType> m_resource = nullptr;
 		DescType m_d3dDesc = {};
@@ -116,7 +117,7 @@ namespace agl
 	public:
 		using BaseClass::operator=;
 
-		D3D11RenderTargetView( IResourceViews* viewHolder, ID3D11Resource* d3d11Resource, const D3D11_RENDER_TARGET_VIEW_DESC& desc, const ColorF& clearColor );
+		D3D11RenderTargetView( const GpuResource& owner, ID3D11Resource* d3d11Resource, const D3D11_RENDER_TARGET_VIEW_DESC& desc, const ColorF& clearColor );
 
 		ColorF GetClearColor() const;
 
@@ -133,7 +134,7 @@ namespace agl
 	public:
 		using BaseClass::operator=;
 
-		D3D11DepthStencilView( IResourceViews* viewHolder, ID3D11Resource* d3d11Resource, const D3D11_DEPTH_STENCIL_VIEW_DESC& desc, float depthClearValue, uint8 stencilClearValue );
+		D3D11DepthStencilView( const GpuResource& owner, ID3D11Resource* d3d11Resource, const D3D11_DEPTH_STENCIL_VIEW_DESC& desc, float depthClearValue, uint8 stencilClearValue );
 
 		float GetDepthClearValue() const;
 		uint8 GetStencilClearValue() const;

@@ -277,7 +277,7 @@ namespace agl
 		{
 			srvDesc.Format = DxgiFlagConvertor::ConvertFormatToDxgiFormat( *overrideFormat );
 		}
-		m_srv = new D3D11ShaderResourceView( this, m_texture, srvDesc );
+		m_srv = new D3D11ShaderResourceView( *this, m_texture, srvDesc );
 		m_srv->Init();
 	}
 
@@ -292,7 +292,7 @@ namespace agl
 				uavDesc.Format = DxgiFlagConvertor::ConvertFormatToDxgiFormat( *overrideFormat );
 			}
 
-			m_uav[mipSlice] = new D3D11UnorderedAccessView( this, m_texture, uavDesc );
+			m_uav[mipSlice] = new D3D11UnorderedAccessView( *this, m_texture, uavDesc );
 			m_uav[mipSlice]->Init();
 		}
 	}
@@ -311,7 +311,7 @@ namespace agl
 			clearColor = m_desc.m_clearValue->m_color;
 		}
 
-		m_rtv = new D3D11RenderTargetView( this, m_texture, rtvDesc, clearColor );
+		m_rtv = new D3D11RenderTargetView( *this, m_texture, rtvDesc, clearColor );
 		m_rtv->Init();
 	}
 
@@ -331,7 +331,7 @@ namespace agl
 			stencilClearValue = m_desc.m_clearValue->m_depthStencil.m_stencil;
 		}
 
-		m_dsv = new D3D11DepthStencilView( this, m_texture, dsvDesc, depthClearValue, stencilClearValue );
+		m_dsv = new D3D11DepthStencilView( *this, m_texture, dsvDesc, depthClearValue, stencilClearValue );
 		m_dsv->Init();
 	}
 
@@ -401,7 +401,7 @@ namespace agl
 		{
 			srvDesc.Format = DxgiFlagConvertor::ConvertFormatToDxgiFormat( *overrideFormat );
 		}
-		m_srv = new D3D11ShaderResourceView( this, m_texture, srvDesc );
+		m_srv = new D3D11ShaderResourceView( *this, m_texture, srvDesc );
 		m_srv->Init();
 	}
 
@@ -416,7 +416,7 @@ namespace agl
 				uavDesc.Format = DxgiFlagConvertor::ConvertFormatToDxgiFormat( *overrideFormat );
 			}
 
-			m_uav[mipSlice] = new D3D11UnorderedAccessView( this, m_texture, uavDesc );
+			m_uav[mipSlice] = new D3D11UnorderedAccessView( *this, m_texture, uavDesc );
 			m_uav[mipSlice]->Init();
 		}
 	}
@@ -435,7 +435,7 @@ namespace agl
 			clearColor = m_desc.m_clearValue->m_color;
 		}
 
-		m_rtv = new D3D11RenderTargetView( this, m_texture, rtvDesc, clearColor );
+		m_rtv = new D3D11RenderTargetView( *this, m_texture, rtvDesc, clearColor );
 		m_rtv->Init();
 	}
 

@@ -114,12 +114,10 @@ namespace rendercore
 
 					snapshot.m_pipelineState.m_primitive = drawParam.m_primitive;
 
-					auto initializer = CreateShaderBindingsInitializer( snapshot.m_pipelineState.m_shaderState );
-					snapshot.m_shaderBindings.Initialize( initializer );
+					PreparePipelineStateObject( snapshot );
+					snapshot.m_shaderBindings = CreateShaderBindings( snapshot.m_pipelineState.m_pso.Get() );
 
 					snapshot.m_count = drawParam.m_numVertices;
-
-					PreparePipelineStateObject( snapshot );
 
 					resourceBinder.Bind( snapshot.m_pipelineState.m_shaderState, snapshot.m_shaderBindings );
 

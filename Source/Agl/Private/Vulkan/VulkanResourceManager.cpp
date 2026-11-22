@@ -282,11 +282,19 @@ namespace agl
             return found->second;
         }
 
+        static VkPipelineVertexInputStateCreateInfo defaultVertexInputStateCreateInfo = {
+            .sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
+            .vertexBindingDescriptionCount = 0,
+            .pVertexBindingDescriptions = nullptr,
+            .vertexAttributeDescriptionCount = 0,
+            .pVertexAttributeDescriptions = nullptr,
+        };
+
         static VkPipelineViewportStateCreateInfo defaultViewportStateCreateInfo = {
             .sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
-            .viewportCount = 1,
+            .viewportCount = 0,
             .pViewports = nullptr,
-            .scissorCount = 1,
+            .scissorCount = 0,
             .pScissors = nullptr,
         };
 
@@ -325,7 +333,7 @@ namespace agl
             { .blendEnable = VK_FALSE },
         };
 
-        static VkDynamicState dynamicStates[] = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
+        static VkDynamicState dynamicStates[] = { VK_DYNAMIC_STATE_VIEWPORT_WITH_COUNT, VK_DYNAMIC_STATE_SCISSOR_WITH_COUNT };
         static VkPipelineDynamicStateCreateInfo defaultDynamicStateCreateInfo = {
             .sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO,
             .dynamicStateCount = std::extent_v<decltype(dynamicStates)>,
@@ -341,7 +349,6 @@ namespace agl
         };
 
         const VulkanGraphicsPipelineStateDesc& desc = pipelineState->GetDesc();
-        assert( desc.m_vertexLayout.Get() && "A valid vertex input layout is required." );
 
         std::vector<VkPipelineShaderStageCreateInfo, InlineAllocator<VkPipelineShaderStageCreateInfo, NumNonRTShaderTypes<int32>>> stages;
         auto AddShaderStage = [&stages]( const auto& stage )
@@ -381,7 +388,7 @@ namespace agl
             .pNext = &renderingCreateInfo,
             .stageCount = static_cast<uint32>( stages.size() ),
             .pStages = stages.data(),
-            .pVertexInputState = &desc.m_vertexLayout->GetCreateInfo(),
+            .pVertexInputState = desc.m_vertexLayout.Get() ? &desc.m_vertexLayout->GetCreateInfo() : &defaultVertexInputStateCreateInfo,
             .pInputAssemblyState = &inputAssemblyStateCreateInfo,
             .pTessellationState = nullptr,
             .pViewportState = &defaultViewportStateCreateInfo,

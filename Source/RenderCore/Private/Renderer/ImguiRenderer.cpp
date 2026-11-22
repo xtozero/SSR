@@ -351,6 +351,21 @@ namespace rendercore
 			rasterOutput.SetViewport( width, height );
 
 			renderGraph.AddPass(
+				[this, i]( ComputeCommandList& commandList )
+				{
+					const ImguiDrawInfo& imguiDrawInfo = m_imguiDrawInfo[i];
+
+					for ( const ImguiDrawList& drawList : imguiDrawInfo.m_drawLists )
+					{
+						for ( const ImguiDrawCommand& drawCommand : drawList.m_drawCommands )
+						{
+							auto texture = reinterpret_cast<agl::Texture*>( drawCommand.m_textureId );
+							commandList.AddTransition( Transition( *texture, agl::ResourceState::PixelShaderResource ) );
+						}
+					}
+				} );
+
+			renderGraph.AddPass(
 				rasterOutput,
 				[this, i]( CommandList& commandList ) mutable
 				{
@@ -399,7 +414,6 @@ namespace rendercore
 							SetShaderValue( commandList, ProjectionMatrixShaderParam, imguiProjection );
 
 							auto texture = reinterpret_cast<agl::Texture*>( drawCommand.m_textureId );
-							commandList.AddTransition( Transition( *texture, agl::ResourceState::PixelShaderResource ) );
 
 							ResourceBinder resourceBinder;
 							resourceBinder.Add( StaticName( "texture0" ), texture->SRV() );
@@ -417,9 +431,6 @@ namespace rendercore
 					{
 						imguiDrawInfo.m_canvas->OnEndFrameRendering();
 					}
-
-					// Submit the current command list and begin recording a new one for a different swap chain.
-					RenderGraph::Commit();
 				} );
 		}
 	}

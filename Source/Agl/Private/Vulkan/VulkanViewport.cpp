@@ -103,7 +103,7 @@ namespace agl
             .m_mipLevels = 1,
             .m_format = orignalFormat,
             .m_access = ResourceAccess::Default,
-            .m_bindType = ResourceBindType::RenderTarget | ResourceBindType::ShaderResource,
+            .m_bindType = ResourceBindType::RenderTarget | ResourceBindType::ShaderResource | ResourceBindType::CopyDest,
             .m_miscFlag = ResourceMisc::WithoutViews,
             .m_clearValue = ResourceClearValue{
                 .m_format = orignalFormat,

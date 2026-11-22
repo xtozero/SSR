@@ -11,7 +11,7 @@ namespace agl
         case ResourceFormat::R32G32B32A32_TYPELESS:
             break;
         case ResourceFormat::R32G32B32A32_FLOAT:
-            break;
+            return VK_FORMAT_R32G32B32A32_SFLOAT;
         case ResourceFormat::R32G32B32A32_UINT:
             break;
         case ResourceFormat::R32G32B32A32_SINT:
@@ -39,7 +39,7 @@ namespace agl
         case ResourceFormat::R32G32_TYPELESS:
             break;
         case ResourceFormat::R32G32_FLOAT:
-            break;
+            return VK_FORMAT_R32G32_SFLOAT;
         case ResourceFormat::R32G32_UINT:
             break;
         case ResourceFormat::R32G32_SINT:
@@ -900,6 +900,11 @@ namespace agl
         if ( HasAnyFlags( resourceState, ResourceState::RenderTarget ) )
         {
             return VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+        }
+
+        if ( HasAnyFlags( resourceState, ResourceState::UnorderedAccess ) )
+        {
+            return VK_IMAGE_LAYOUT_GENERAL;
         }
 
         if ( HasAnyFlags( resourceState, ResourceState::NonPixelShaderResource | ResourceState::PixelShaderResource ) )

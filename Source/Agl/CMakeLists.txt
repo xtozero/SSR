@@ -148,6 +148,7 @@ set (RENDER_RESOURCE_HEADER
 	Public/RenderResource/Buffer.h
 	Public/RenderResource/Canvas.h
 	Public/RenderResource/GlobalConstantBuffers.h
+	Public/RenderResource/GpuResource.h
 	Public/RenderResource/PipelineState.h
 	Public/RenderResource/Query.h
 	Public/RenderResource/RaytracingPipelineState.h
@@ -191,8 +192,9 @@ set (VULKAN_RENDER_RESOURCE_HEADER
 	Public/Vulkan/VulkanBuffer.h
 	Public/Vulkan/VulkanCommandList.h
 	Public/Vulkan/VulkanDepthStencilState.h
-	Public/Vulkan/VulkanDescriptorAllocator.h
+	Public/Vulkan/VulkanDescriptorPool.h
 	Public/Vulkan/VulkanFrameResourceCollection.h
+	Public/Vulkan/VulkanPipelineCache.h
 	Public/Vulkan/VulkanPipelineLayout.h
 	Public/Vulkan/VulkanPipelineState.h
 	Public/Vulkan/VulkanQuery.h
@@ -213,8 +215,9 @@ set (VULKAN_RENDER_RESOURCE_SOURCE
 	Private/Vulkan/VulkanBuffer.cpp
 	Private/Vulkan/VulkanCommandList.cpp
 	Private/Vulkan/VulkanDepthStencilState.cpp
-	Private/Vulkan/VulkanDescriptorAllocator.cpp
+	Private/Vulkan/VulkanDescriptorPool.cpp
 	Private/Vulkan/VulkanFrameResourceCollection.cpp
+	Private/Vulkan/VulkanPipelineCache.cpp
 	Private/Vulkan/VulkanPipelineLayout.cpp
 	Private/Vulkan/VulkanPipelineState.cpp
 	Private/Vulkan/VulkanQuery.cpp

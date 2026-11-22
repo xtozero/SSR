@@ -2,6 +2,39 @@
 
 namespace agl
 {
+    ShaderBindingsInitializer VulkanGraphicsPipelineState::GetShaderBindingsInitializer() const
+    {
+        // ToDO
+        ShaderBindingsInitializer initializer( m_desc.m_pipelineLayout.Get() );
+
+        if ( m_desc.m_vertexShader.Get() )
+        {
+            initializer[ShaderType::Vertex] = &m_desc.m_vertexShader->GetParameterInfo();
+        }
+
+        if ( m_desc.m_geometryShader.Get() )
+        {
+            initializer[ShaderType::Geometry] = &m_desc.m_geometryShader->GetParameterInfo();
+        }
+
+        if ( m_desc.m_pixelShader.Get() )
+        {
+            initializer[ShaderType::Pixel] = &m_desc.m_pixelShader->GetParameterInfo();
+        }
+
+        if ( m_desc.m_meshShader.Get() )
+        {
+            initializer[ShaderType::Mesh] = &m_desc.m_meshShader->GetParameterInfo();
+        }
+
+        if ( m_desc.m_amplificationShader.Get() )
+        {
+            initializer[ShaderType::Amplification] = &m_desc.m_amplificationShader->GetParameterInfo();
+        }
+
+        return initializer;
+    }
+
     const VulkanGraphicsPipelineStateDesc& VulkanGraphicsPipelineState::GetDesc() const
     {
         return m_desc;
@@ -36,7 +69,7 @@ namespace agl
 
     ShaderBindingsInitializer VulkanComputePipelineState::GetShaderBindingsInitializer() const
     {
-        ShaderBindingsInitializer initializer;
+        ShaderBindingsInitializer initializer( m_pipelineLayout.Get() );
 
         if ( m_computeShader.Get() != nullptr )
         {

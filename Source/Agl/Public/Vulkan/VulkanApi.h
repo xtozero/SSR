@@ -8,6 +8,7 @@
 namespace agl
 {
     class VulkanCommandListResourcePool;
+    class VulkanDescriptorSetAllocator;
     class VulkanFrameResourceCollection;
     class VulkanResourceUploader;
 
@@ -36,6 +37,7 @@ namespace agl
     VkQueue VulkanTransferQueue();
 
     VulkanCommandListResourcePool& VulkanCmdPool( CommandListType type );
+    VulkanDescriptorSetAllocator& VulkanFrameDescriptorSetAllocator();
     VulkanFrameSyncContext VulkanFrameSync();
     VulkanFrameResourceCollection& VulkanFrameResources();
     VulkanResourceUploader& VulkanUploader();

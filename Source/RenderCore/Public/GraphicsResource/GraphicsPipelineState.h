@@ -108,38 +108,6 @@ namespace rendercore
 		AmplificationShader* m_amplificationShader = nullptr;
 	};
 
-	inline agl::ShaderBindingsInitializer CreateShaderBindingsInitializer( const ShaderStates& state )
-	{
-		agl::ShaderBindingsInitializer initializer;
-
-		if ( state.m_vertexShader && state.m_vertexShader->IsValid() )
-		{
-			initializer[agl::ShaderType::Vertex] = &state.m_vertexShader->ParameterInfo();
-		}
-
-		if ( state.m_geometryShader && state.m_geometryShader->IsValid() )
-		{
-			initializer[agl::ShaderType::Geometry] = &state.m_geometryShader->ParameterInfo();
-		}
-
-		if ( state.m_pixelShader && state.m_pixelShader->IsValid() )
-		{
-			initializer[agl::ShaderType::Pixel] = &state.m_pixelShader->ParameterInfo();
-		}
-
-		if ( state.m_meshShader && state.m_meshShader->IsValid() )
-		{
-			initializer[agl::ShaderType::Mesh] = &state.m_meshShader->ParameterInfo();
-		}
-
-		if ( state.m_amplificationShader && state.m_amplificationShader->IsValid() )
-		{
-			initializer[agl::ShaderType::Amplification] = &state.m_amplificationShader->ParameterInfo();
-		}
-
-		return initializer;
-	}
-
 	struct GraphicsPipelineState final
 	{
 		ShaderStates m_shaderState;

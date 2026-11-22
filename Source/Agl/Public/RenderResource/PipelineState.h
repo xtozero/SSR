@@ -85,6 +85,8 @@ namespace agl
 	{
 	public:
 		AGL_DLL static RefHandle<GraphicsPipelineState> Create( const GraphicsPipelineStateDesc& desc );
+
+		virtual ShaderBindingsInitializer GetShaderBindingsInitializer() const = 0;
 	};
 
 	class ComputePipelineState : public GraphicsApiResource
@@ -95,5 +97,6 @@ namespace agl
 		virtual ShaderBindingsInitializer GetShaderBindingsInitializer() const = 0;
 	};
 
-	AGL_FUNC_DLL [[nodiscard]] ShaderBindings CreateShaderBindings( const ComputePipelineState* pipelineState );
+	AGL_DLL [[nodiscard]] ShaderBindings CreateShaderBindings( const GraphicsPipelineState* pipelineState );
+	AGL_DLL [[nodiscard]] ShaderBindings CreateShaderBindings( const ComputePipelineState* pipelineState );
 }

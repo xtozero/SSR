@@ -4,6 +4,28 @@
 
 namespace agl
 {
+	ShaderBindingsInitializer D3D11GraphicsPipelineState::GetShaderBindingsInitializer() const
+	{
+		ShaderBindingsInitializer initializer( nullptr );
+
+		if ( m_vertexShader.Get() )
+		{
+			initializer[ShaderType::Vertex] = &m_vertexShader->GetParameterInfo();
+		}
+
+		if ( m_geometryShader.Get() )
+		{
+			initializer[ShaderType::Geometry] = &m_geometryShader->GetParameterInfo();
+		}
+
+		if ( m_pixelShader.Get() )
+		{
+			initializer[ShaderType::Pixel] = &m_pixelShader->GetParameterInfo();
+		}
+
+		return initializer;
+	}
+
 	ID3D11VertexShader* D3D11GraphicsPipelineState::VertexShader() const
 	{
 		return m_vertexShader.Get() ? m_vertexShader->Resource() : nullptr;
@@ -74,7 +96,7 @@ namespace agl
 
 	ShaderBindingsInitializer D3D11ComputePipelineState::GetShaderBindingsInitializer() const
 	{
-		ShaderBindingsInitializer initializer;
+		ShaderBindingsInitializer initializer( nullptr );
 
 		if ( m_computeShader.Get() != nullptr )
 		{

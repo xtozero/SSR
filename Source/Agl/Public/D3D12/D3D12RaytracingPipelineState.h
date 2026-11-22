@@ -34,7 +34,8 @@ namespace agl
     class D3D12RaytracingPipelineState : public RaytracingPipelineState
     {
     public:
-        virtual const ShaderParameterInfo& ParameterInfo() const override;
+        virtual ShaderBindingsInitializer GetShaderBindingsInitializer() const override;
+
         D3D12_DISPATCH_RAYS_DESC GetDispatchRaysDesc( uint32 width, uint32 height, uint32 depth ) const;
         D3D12RootSignature* GetRootSignature() const;
 

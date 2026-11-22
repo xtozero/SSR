@@ -13,11 +13,14 @@ namespace agl
     class VulkanImageViewBase : public BaseClass
     {
     public:
-        VulkanTexture* GetOwner() const { return m_owner; }
         VkImageView GetImageView() const { return m_view; }
+        VkFormat GetFormat() const { return m_format; }
 
-        explicit VulkanImageViewBase( VulkanTexture* owner ) noexcept
-            : m_owner( owner ) {}
+        explicit VulkanImageViewBase( const VulkanTexture& owner ) noexcept
+            : BaseClass( owner )
+        {
+            m_format = VulkanFlagConverter::ConvertToFormat( owner.GetDesc().m_format );
+        }
 
         VulkanImageViewBase( const VulkanImageViewBase& other )
         {
@@ -26,9 +29,10 @@ namespace agl
 
         VulkanImageViewBase& operator=( const VulkanImageViewBase& other )
         {
+            BaseClass::operator=( other );
+
             if ( this != &other )
             {
-                m_owner = other.m_owner;
                 m_view = other.m_view;
             }
 
@@ -42,12 +46,12 @@ namespace agl
 
         VulkanImageViewBase& operator=( VulkanImageViewBase&& other ) noexcept
         {
+            BaseClass::operator=( std::move( other ) );
+
             if ( this != &other )
             {
-                m_owner = other.m_owner;
                 m_view = other.m_view;
 
-                other.m_owner = nullptr;
                 other.m_view = VK_NULL_HANDLE;
             }
 
@@ -55,13 +59,13 @@ namespace agl
         }
 
     protected:
-        VulkanTexture* m_owner = nullptr;
         VkImageView m_view = VK_NULL_HANDLE;
 
     private:
         virtual void InitResource() override
         {
-            const TextureDesc& desc = m_owner->GetDesc();
+            auto vulkanTexture = static_cast<const VulkanTexture*>( this->GetOwner() );
+            const TextureDesc& desc = vulkanTexture->GetDesc();
 
             VkImageViewType viewType = VK_IMAGE_VIEW_TYPE_3D;
             if ( IsTexture2D( desc ) )
@@ -82,9 +86,9 @@ namespace agl
 
             VkImageViewCreateInfo imageViewCreateInfo = {
                 .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
-                .image = static_cast<VkImage>( m_owner->Resource() ),
+                .image = static_cast<VkImage>( vulkanTexture->Resource() ),
                 .viewType = viewType,
-                .format = VulkanFlagConverter::ConvertToFormat( desc.m_format ),
+                .format = m_format,
                 .components = {
                     .r = VK_COMPONENT_SWIZZLE_IDENTITY,
                     .g = VK_COMPONENT_SWIZZLE_IDENTITY,
@@ -106,12 +110,16 @@ namespace agl
 
         virtual void FreeResource() override
         {
+            BaseClass::FreeResource();
+
             if ( m_view != VK_NULL_HANDLE )
             {
                 vkDestroyImageView( VulkanDevice(), m_view, nullptr );
                 m_view = VK_NULL_HANDLE;
             }
         }
+
+        VkFormat m_format = VK_FORMAT_UNDEFINED;
     };
 
     class VulkanImageShaderResourceView final : public VulkanImageViewBase<ShaderResourceView>
@@ -139,7 +147,7 @@ namespace agl
     public:
         using BaseClass::operator=;
 
-        VulkanImageRenderTargetView( VulkanTexture* owner, const ColorF& clearColor ) noexcept;
+        VulkanImageRenderTargetView( const VulkanTexture& owner, const ColorF& clearColor ) noexcept;
 
         ColorF GetClearColor() const;
 
@@ -154,7 +162,7 @@ namespace agl
     public:
         using BaseClass::operator=;
 
-        VulkanImageDepthStencilView( VulkanTexture* owner, float depthValue, uint8 stencilValue ) noexcept;
+        VulkanImageDepthStencilView( const VulkanTexture& owner, float depthValue, uint8 stencilValue ) noexcept;
 
         float GetDepthClearValue() const;
         uint8 GetStencilClearValue() const;
@@ -168,10 +176,8 @@ namespace agl
     class VulkanBufferViewBase : public BaseClass
     {
     public:
-        GraphicsApiResource* GetOwner() const { return m_owner; }
-
-        explicit VulkanBufferViewBase( VulkanBuffer* owner ) noexcept
-            : m_owner( owner ) {}
+        explicit VulkanBufferViewBase( const VulkanBuffer& owner ) noexcept
+            : BaseClass( owner ) {}
 
         VulkanBufferViewBase( const VulkanBufferViewBase& other )
         {
@@ -180,9 +186,10 @@ namespace agl
 
         VulkanBufferViewBase& operator=( const VulkanBufferViewBase& other )
         {
+            BaseClass::operator=( other );
+
             if ( this != &other )
             {
-                m_owner = other.m_owner;
                 m_view = other.m_view;
             }
 
@@ -196,12 +203,12 @@ namespace agl
 
         VulkanBufferViewBase& operator=( VulkanBufferViewBase&& other ) noexcept
         {
+            BaseClass::operator=( std::move( other ) );
+
             if ( this != &other )
             {
-                m_owner = other.m_owner;
                 m_view = other.m_view;
 
-                other.m_owner = nullptr;
                 other.m_view = VK_NULL_HANDLE;
             }
 
@@ -209,7 +216,6 @@ namespace agl
         }
 
     protected:
-        VulkanBuffer* m_owner = nullptr;
         VkBufferView m_view = VK_NULL_HANDLE;
 
     private:
@@ -220,6 +226,8 @@ namespace agl
 
         virtual void FreeResource() override
         {
+            BaseClass::FreeResource();
+
             if ( m_view != VK_NULL_HANDLE )
             {
                 vkDestroyBufferView( VulkanDevice(), m_view, nullptr );

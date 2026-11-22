@@ -14,6 +14,8 @@ namespace agl
 	class D3D11GraphicsPipelineState final : public GraphicsPipelineState
 	{
 	public:
+		virtual ShaderBindingsInitializer GetShaderBindingsInitializer() const override;
+
 		ID3D11VertexShader* VertexShader() const;
 
 		ID3D11GeometryShader* GeometryShader() const;

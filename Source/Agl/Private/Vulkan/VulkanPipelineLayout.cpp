@@ -4,38 +4,59 @@
 
 namespace agl
 {
+    VkDescriptorSetLayout VulkanPipelineLayout::GetDescriptorSetLayout() const
+    {
+        return m_descriptorSetLayout;
+    }
+
+    VkShaderStageFlags VulkanPipelineLayout::GetStageFlags() const
+    {
+        return m_stageFlags;
+    }
+
     VkPipelineLayout VulkanPipelineLayout::GetLayout() const
     {
         return m_layout;
     }
 
+    const std::vector<VkDescriptorPoolSize>& VulkanPipelineLayout::GetRequiredDescriptorCounts() const
+    {
+        return m_requiredDescriptorCounts;
+    }
+
     VulkanPipelineLayout::VulkanPipelineLayout( const GraphicsPipelineStateDesc& desc )
     {
+        m_stageFlags = 0;
         ShaderParameterInfoArray paramInfoArray;
 
         if ( desc.m_vertexShader )
         {
             paramInfoArray.emplace_back( ShaderType::Vertex, &desc.m_vertexShader->GetParameterInfo() );
+            m_stageFlags |= VK_SHADER_STAGE_VERTEX_BIT;
         }
 
         if ( desc.m_geometryShader )
         {
             paramInfoArray.emplace_back( ShaderType::Geometry, &desc.m_geometryShader->GetParameterInfo() );
+            m_stageFlags |= VK_SHADER_STAGE_GEOMETRY_BIT;
         }
 
         if ( desc.m_pixelShader )
         {
             paramInfoArray.emplace_back( ShaderType::Pixel, &desc.m_pixelShader->GetParameterInfo() );
+            m_stageFlags |= VK_SHADER_STAGE_FRAGMENT_BIT;
         }
 
         if ( desc.m_meshShader )
         {
             paramInfoArray.emplace_back( ShaderType::Mesh, &desc.m_meshShader->GetParameterInfo() );
+            m_stageFlags |= VK_SHADER_STAGE_MESH_BIT_EXT;
         }
 
         if ( desc.m_amplificationShader )
         {
             paramInfoArray.emplace_back( ShaderType::Amplification, &desc.m_amplificationShader->GetParameterInfo() );
+            m_stageFlags |= VK_SHADER_STAGE_TASK_BIT_EXT;
         }
 
         ShaderResourceStatistics statistics = ShaderResourceStatistics::SurveyPipeline( desc );
@@ -64,6 +85,8 @@ namespace agl
         {
             InitializeSampler( type, *paramInfo );
         }
+
+        CalcRequiredDescriptorCounts();
     }
 
     VulkanPipelineLayout::VulkanPipelineLayout( const ComputePipelineStateDesc& desc )
@@ -73,6 +96,8 @@ namespace agl
         {
             return;
         }
+
+        m_stageFlags = VK_SHADER_STAGE_COMPUTE_BIT;
 
         ShaderResourceStatistics statistics = ShaderResourceStatistics::SurveyPipeline( desc );
 
@@ -86,6 +111,8 @@ namespace agl
         InitializeUAV( ShaderType::Compute, paramInfo );
         InitializeCB( ShaderType::Compute, paramInfo );
         InitializeSampler( ShaderType::Compute, paramInfo );
+
+        CalcRequiredDescriptorCounts();
     }
 
     void VulkanPipelineLayout::InitResource()
@@ -193,6 +220,22 @@ namespace agl
                     .stageFlags = VulkanFlagConverter::ConvertToShaderStage( shaderType ),
                     .pImmutableSamplers = nullptr,
                 });
+        }
+    }
+
+    void VulkanPipelineLayout::CalcRequiredDescriptorCounts()
+    {
+        RenderFrameMap<VkDescriptorType, uint32> descriptorCounts;
+
+        for ( const VkDescriptorSetLayoutBinding& binding : m_descriptorSetLayoutBindings )
+        {
+            descriptorCounts[binding.descriptorType] += binding.descriptorCount;
+        }
+
+        m_requiredDescriptorCounts.reserve( descriptorCounts.size() );
+        for ( const auto& [descriptorType, maxSize] : descriptorCounts )
+        {
+            m_requiredDescriptorCounts.emplace_back( descriptorType, maxSize );
         }
     }
 }

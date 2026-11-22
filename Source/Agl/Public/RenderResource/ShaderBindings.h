@@ -309,6 +309,8 @@ namespace agl
 		unsigned char* m_data = nullptr;
 	};
 
+	class BindingLayoutObject : public GraphicsApiResource {};
+
 	class ShaderBindingsInitializer final
 	{
 	public:
@@ -320,6 +322,11 @@ namespace agl
 			};
 
 			return std::ranges::count_if( m_shaderParameterInfos, pred );
+		}
+
+		BindingLayoutObject* GetBindingLayoutObject() const
+		{
+			return m_bindingLayoutObject;
 		}
 
 		const ShaderParameterInfo*& operator[]( ShaderType type )
@@ -334,34 +341,12 @@ namespace agl
 			return m_shaderParameterInfos[static_cast<uint32>( type )];
 		}
 
-		size_t GetHash() const
-		{
-			size_t typeHash = typeid( ShaderBindingsInitializer ).hash_code();
-			size_t hash = typeHash;
-
-			constexpr int32 NumParamInfo = std::extent_v<decltype( m_shaderParameterInfos )>;
-			for ( int32 i = 0; i < NumParamInfo; ++i )
-			{
-				const ShaderParameterInfo* paramInfo = m_shaderParameterInfos[i];
-
-				HashCombine( hash, i );
-				HashCombine( hash, paramInfo ? paramInfo->GetHash() : 0 );
-			}
-
-			return hash;
-		}
+		explicit ShaderBindingsInitializer( BindingLayoutObject* bindingLayoutObject )
+			: m_bindingLayoutObject( bindingLayoutObject ) {}
 
 	private:
 		const ShaderParameterInfo* m_shaderParameterInfos[NumNonRTShaderTypes<uint32>] = {};
-	};
-
-	class BindingLayoutObject : public GraphicsApiResource
-	{
-	public:
-		static BindingLayoutObject* Create( const ShaderBindingsInitializer& initializer )
-		{
-			return nullptr;
-		}
+		BindingLayoutObject* m_bindingLayoutObject = nullptr;
 	};
 
 	class ShaderBindings final
@@ -369,7 +354,7 @@ namespace agl
 	public:
 		void Initialize( const ShaderBindingsInitializer& initializer )
 		{
-			m_bindingLayoutObject = BindingLayoutObject::Create( initializer );
+			m_bindingLayoutObject = initializer.GetBindingLayoutObject();
 
 			size_t shaderBindsDataSize = 0;
 			m_shaderLayouts = new ShaderBindingLayout[NumNonRTShaderTypes<uint32>];
@@ -455,6 +440,7 @@ namespace agl
 			{
 				Free();
 
+				m_bindingLayoutObject = other.m_bindingLayoutObject;
 				m_shaderLayouts = new ShaderBindingLayout[NumNonRTShaderTypes<uint32>];
 				m_dataOffsets = new size_t[NumNonRTShaderTypes<uint32>];
 				m_numSRV = other.m_numSRV;
@@ -491,6 +477,7 @@ namespace agl
 			{
 				Free();
 
+				m_bindingLayoutObject = std::move( other.m_bindingLayoutObject );
 				m_shaderLayouts = other.m_shaderLayouts;
 				m_dataOffsets = other.m_dataOffsets;
 				m_numSRV = other.m_numSRV;
@@ -590,6 +577,8 @@ namespace agl
 
 		void Free()
 		{
+			m_bindingLayoutObject = nullptr;
+
 			delete[] m_shaderLayouts;
 			m_shaderLayouts = nullptr;
 			delete[] m_dataOffsets;

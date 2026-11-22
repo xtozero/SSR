@@ -114,7 +114,7 @@ namespace agl
 		void BindShaderResources( const ShaderBindings& shaderBindings );
 		void SetShaderValue( const ShaderParameter& parameter, const void* value );
 
-		void Dispatch( uint32 x, uint32 y, uint32 z = 1 );
+		void Dispatch( uint32 x, uint32 y, uint32 z );
 		void DispatchRays( const RaytracingPipelineState* pipelineState, const ShaderBindings& shaderBindings, uint32 width, uint32 height, uint32 depth );
 
 		void ExecuteIndirect( IndirectCommandType type, Buffer* argument, uint64 argumentOffset = 0 );
@@ -143,10 +143,10 @@ namespace agl
 
 		void DrawInstanced( uint32 vertexCount, uint32 numInstance, uint32 baseVertexLocation );
 		void DrawIndexedInstanced( uint32 indexCount, uint32 numInstance, uint32 startIndexLocation, uint32 baseVertexLocation );
-		void DispatchMesh( uint32 x, uint32 y, uint32 z = 1 );
+		void DispatchMesh( uint32 x, uint32 y, uint32 z );
 
-		void SetViewports( uint32 count, const CubeArea<float>* area );
-		void SetScissorRects( uint32 count, const RectangleArea<int32>* area );
+		void SetViewports( uint32 count, const CubeArea<float>* areas );
+		void SetScissorRects( uint32 count, const RectangleArea<int32>* areas );
 
 		void ClearRenderTarget( RenderTargetView* renderTarget );
 		void ClearDepthStencil( DepthStencilView* depthStencil );

@@ -2,6 +2,7 @@
 
 #include "ICommandList.h"
 #include "VulkanBarrierBatcher.h"
+#include "VulkanPipelineCache.h"
 
 #include <vulkan/vulkan.h>
 
@@ -66,6 +67,10 @@ namespace agl
     class VulkanCopyCommandListImpl : public VulkanBaseCommandListImpl
     {
     public:
+        void CopyResource( Texture* dest, Texture* src, bool bAsync );
+        void CopyResource( Buffer* dest, Buffer* src, bool bAsync, uint32 numByte );
+
+        void UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource );
         void UpdateSubresource( Buffer* dest, const void* src, bool bAsync, uint32 destOffset, uint32 numByte );
 
         void AddTransition( const ResourceTransition& transition );
@@ -88,7 +93,15 @@ namespace agl
     class VulkanComputeCommandListImpl : public VulkanCopyCommandListImpl
     {
     public:
-        void BindPipelineState( const ComputePipelineState* pipelineState );
+        void Initialize();
+
+        void Prepare();
+
+        void BindComputePipelineState( const ComputePipelineState* pipelineState );
+        void BindShaderResources( const ShaderBindings& shaderBindings );
+        void SetShaderValue( const ShaderParameter& parameter, const void* value );
+
+        void Dispatch( uint32 x, uint32 y, uint32 z );
 
         void OnCommited();
 
@@ -96,11 +109,26 @@ namespace agl
 
     protected:
         explicit VulkanComputeCommandListImpl( CommandListType type ) : VulkanCopyCommandListImpl( type ) {}
+
+        VulkanPipelineCache m_stateCache;
+
+        GlobalAsyncConstantBuffers m_globalConstantBuffers;
     };
 
     class VulkanCommandListImpl : public VulkanComputeCommandListImpl
     {
     public:
+        void BindVertexBuffer( Buffer* const* vertexBuffers, uint32 startSlot, uint32 numBuffers, const uint32* strides, const uint32* pOffsets );
+        void BindIndexBuffer( Buffer* indexBuffer, uint32 indexOffset );
+        void BindGraphicsPipelineState( const GraphicsPipelineState* pipelineState );
+
+        void DrawInstanced( uint32 vertexCount, uint32 numInstance, uint32 baseVertexLocation );
+        void DrawIndexedInstanced( uint32 indexCount, uint32 numInstance, uint32 startIndexLocation, uint32 baseVertexLocation );
+        void DispatchMesh( uint32 x, uint32 y, uint32 z = 1 );
+
+        void SetViewports( uint32 count, const CubeArea<float>* areas );
+        void SetScissorRects( uint32 count, const RectangleArea<int32>* areas );
+
         void ClearRenderTarget( RenderTargetView* renderTarget );
 
         void BeginRenderPass( const RasterOutputAttachments& attachments );

@@ -97,9 +97,16 @@ namespace agl
         return reinterpret_cast<wchar_t*>( m_transientAllocator.allocate( sizeof( wchar_t ) * size ) );
     }
 
-    const ShaderParameterInfo& D3D12RaytracingPipelineState::ParameterInfo() const
+    ShaderBindingsInitializer D3D12RaytracingPipelineState::GetShaderBindingsInitializer() const
     {
-        return m_shaderTable->GetParameterInfo();
+        ShaderBindingsInitializer initializer( GetRootSignature() );
+
+        if ( m_shaderTable.Get() )
+        {
+            initializer[ShaderType::Compute] = &m_shaderTable->GetParameterInfo();
+        }
+
+        return initializer;
     }
 
     D3D12_DISPATCH_RAYS_DESC D3D12RaytracingPipelineState::GetDispatchRaysDesc( uint32 width, uint32 height, uint32 depth ) const

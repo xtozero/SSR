@@ -52,8 +52,8 @@ namespace agl
 		assert( SUCCEEDED( hr ) );
 	}
 
-	D3D11RenderTargetView::D3D11RenderTargetView( IResourceViews* viewHolder, ID3D11Resource* d3d11Resource, const D3D11_RENDER_TARGET_VIEW_DESC& desc, const ColorF& clearColor )
-		: BaseClass( viewHolder, d3d11Resource, desc )
+	D3D11RenderTargetView::D3D11RenderTargetView( const GpuResource& owner, ID3D11Resource* d3d11Resource, const D3D11_RENDER_TARGET_VIEW_DESC& desc, const ColorF& clearColor )
+		: BaseClass( owner, d3d11Resource, desc )
 		, m_clearColor( clearColor )
 	{
 	}
@@ -69,8 +69,8 @@ namespace agl
 		assert( SUCCEEDED( hr ) );
 	}
 
-	D3D11DepthStencilView::D3D11DepthStencilView( IResourceViews* viewHolder, ID3D11Resource* d3d11Resource, const D3D11_DEPTH_STENCIL_VIEW_DESC& desc, float depthClearValue, uint8 stencilClearValue )
-		: BaseClass( viewHolder, d3d11Resource, desc )
+	D3D11DepthStencilView::D3D11DepthStencilView( const GpuResource& owner, ID3D11Resource* d3d11Resource, const D3D11_DEPTH_STENCIL_VIEW_DESC& desc, float depthClearValue, uint8 stencilClearValue )
+		: BaseClass( owner, d3d11Resource, desc )
 		, m_depthClearValue( depthClearValue )
 		, m_stencilClearValue( stencilClearValue )
 	{

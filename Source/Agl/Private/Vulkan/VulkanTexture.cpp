@@ -79,7 +79,7 @@ namespace agl
 
     void VulkanTexture::CreateShaderResource( std::optional<ResourceFormat> overrideFormat )
     {
-        m_srv = new VulkanImageShaderResourceView( this );
+        m_srv = new VulkanImageShaderResourceView( *this );
         m_srv->Init();
     }
 
@@ -88,7 +88,7 @@ namespace agl
         m_uav.resize( m_desc.m_mipLevels );
         for ( uint32 mipSlice = 0; mipSlice < m_desc.m_mipLevels; ++mipSlice )
         {
-            m_uav[mipSlice] = new VulkanImageUnorderedAccessView( this );
+            m_uav[mipSlice] = new VulkanImageUnorderedAccessView( *this );
             m_uav[mipSlice]->Init();
         }
     }
@@ -207,7 +207,7 @@ namespace agl
             clearColor = m_desc.m_clearValue->m_color;
         }
 
-        m_rtv = new VulkanImageRenderTargetView( this, clearColor );
+        m_rtv = new VulkanImageRenderTargetView( *this, clearColor );
         m_rtv->Init();
     }
 
@@ -221,7 +221,7 @@ namespace agl
             stencilClearValue = m_desc.m_clearValue->m_depthStencil.m_stencil;
         }
 
-        m_dsv = new VulkanImageDepthStencilView( this, depthClearValue, stencilClearValue );
+        m_dsv = new VulkanImageDepthStencilView( *this, depthClearValue, stencilClearValue );
         m_dsv->Init();
     }
 

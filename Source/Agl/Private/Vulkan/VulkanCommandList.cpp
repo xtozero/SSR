@@ -171,6 +171,21 @@ namespace agl
         ++m_numCommands;
     }
 
+    void VulkanCopyCommandListImpl::CopyResource( Texture* dest, Texture* src, bool bAsync )
+    {
+        m_barrierBatcher.Commit( *this );
+    }
+
+    void VulkanCopyCommandListImpl::CopyResource( Buffer* dest, Buffer* src, bool bAsync, uint32 numByte )
+    {
+        m_barrierBatcher.Commit( *this );
+    }
+
+    void VulkanCopyCommandListImpl::UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
+    {
+        m_barrierBatcher.Commit( *this );
+    }
+
     void VulkanCopyCommandListImpl::UpdateSubresource( Buffer* dest, const void* src, bool bAsync, uint32 destOffset, uint32 numByte )
     {
         auto vulkanBuffer = static_cast<VulkanBuffer*>( dest );
@@ -273,14 +288,299 @@ namespace agl
         InitializeCommandList();
     }
 
-    void VulkanComputeCommandListImpl::BindPipelineState( const ComputePipelineState* pipelineState )
+    void VulkanComputeCommandListImpl::Initialize()
     {
+        VulkanCopyCommandListImpl::Initialize();
+        m_globalConstantBuffers.Initialize();
+    }
 
+    void VulkanComputeCommandListImpl::Prepare()
+    {
+        assert( m_cmdListResource.m_fence != VK_NULL_HANDLE );
+        if ( vkGetFenceStatus( VulkanDevice(), m_cmdListResource.m_fence ) == VK_SUCCESS )
+        {
+            m_stateCache.Prepare();
+        }
+
+        VulkanCopyCommandListImpl::Prepare();
+
+        m_globalConstantBuffers.Prepare();
+    }
+
+    void VulkanComputeCommandListImpl::BindComputePipelineState( const ComputePipelineState* pipelineState )
+    {
+        m_stateCache.BindPipelineState( m_cmdListResource.m_commandBuffer, pipelineState );
+    }
+
+    void VulkanComputeCommandListImpl::BindShaderResources( const ShaderBindings& shaderBindings )
+    {
+        m_globalConstantBuffers.AddGlobalConstantBuffers( shaderBindings );
+
+        const auto& pipelineLayout = *static_cast<VulkanPipelineLayout*>( shaderBindings.GetBindingLayoutObject() );
+        auto descriptorSet = VulkanFrameDescriptorSetAllocator().Alloc( pipelineLayout );
+
+        uint32 numBindings = shaderBindings.NumSRV() + shaderBindings.NumUAV() + shaderBindings.NumCBV() + shaderBindings.NumSampler();
+
+        RenderFrameArray<VkWriteDescriptorSet> writeDescriptorSets;
+        RenderFrameArray<VkDescriptorImageInfo> imageInfos;
+        RenderFrameArray<VkDescriptorBufferInfo> bufferInfos;
+
+        writeDescriptorSets.reserve( numBindings );
+        imageInfos.reserve( numBindings );
+        bufferInfos.reserve( numBindings );
+
+        auto AddWriteDescriptorSet = [&writeDescriptorSets, &descriptorSet](
+            uint32 bindPoint,
+            VkDescriptorType descriptorType,
+            const VkDescriptorImageInfo* imageInfo,
+            const VkDescriptorBufferInfo* bufferInfo,
+            const VkBufferView* bufferView )
+        {
+            VkWriteDescriptorSet& writeDescriptorSet = writeDescriptorSets.emplace_back();
+            writeDescriptorSet.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+            writeDescriptorSet.dstSet = descriptorSet.m_descriptorSet;
+            writeDescriptorSet.dstBinding = bindPoint;
+            writeDescriptorSet.dstArrayElement = 0;
+            writeDescriptorSet.descriptorCount = 1;
+            writeDescriptorSet.descriptorType = descriptorType;
+            writeDescriptorSet.pImageInfo = imageInfo;
+            writeDescriptorSet.pBufferInfo = bufferInfo;
+            writeDescriptorSet.pTexelBufferView = bufferView;
+        };
+
+        for ( uint32 shaderType = 0; shaderType < NumNonRTShaderTypes<uint32>; ++shaderType )
+        {
+            SingleShaderBindings binding = shaderBindings.GetSingleShaderBindings( static_cast<ShaderType>( shaderType ) );
+            if ( binding.GetShaderType() == ShaderType::None )
+            {
+                continue;
+            }
+
+            const ShaderParameterInfo& parameterInfo = binding.ParameterInfo();
+
+            for ( uint32 i = 0; i < binding.NumSRV(); ++i )
+            {
+                RefHandle<ShaderResourceView>& srv = binding.GetSRVStart()[i];
+
+                VulkanFrameResources().RegisterResource( srv->GetOwner() );
+                if ( srv->IsBuffer() )
+                {
+                    assert( parameterInfo.m_srvs[i].m_type == ShaderParameterType::Buffer );
+                    auto vulkanBuffer = static_cast<const VulkanBuffer*>( srv->GetOwner() );
+
+                    auto& info = bufferInfos.emplace_back();
+                    info.buffer = static_cast<VkBuffer>( vulkanBuffer->Resource() );
+                    info.offset = 0;
+                    info.range = vulkanBuffer->Size();
+
+                    AddWriteDescriptorSet( parameterInfo.m_srvs[i].m_bindPoint, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, nullptr, &info, nullptr );
+                }
+                else
+                {
+                    assert( parameterInfo.m_srvs[i].m_type == ShaderParameterType::Texture
+                        && parameterInfo.m_srvs[i].m_access == ShaderParameterAccess::ReadOnly );
+                    auto vulkanSRV = static_cast<VulkanImageShaderResourceView*>( srv.Get() );
+
+                    auto& info = imageInfos.emplace_back();
+                    info.imageView = vulkanSRV->GetImageView();
+                    info.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+
+                    AddWriteDescriptorSet( parameterInfo.m_srvs[i].m_bindPoint, VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, &info, nullptr, nullptr );
+                }
+            }
+        }
+
+        for ( uint32 shaderType = 0; shaderType < NumNonRTShaderTypes<uint32>; ++shaderType )
+        {
+            SingleShaderBindings binding = shaderBindings.GetSingleShaderBindings( static_cast<ShaderType>( shaderType ) );
+            if ( binding.GetShaderType() == ShaderType::None )
+            {
+                continue;
+            }
+
+            const ShaderParameterInfo& parameterInfo = binding.ParameterInfo();
+
+            for ( uint32 i = 0; i < binding.NumUAV(); ++i )
+            {
+                RefHandle<UnorderedAccessView>& uav = binding.GetUAVStart()[i];
+
+                VulkanFrameResources().RegisterResource( uav->GetOwner() );
+                if ( uav->IsBuffer() )
+                {
+                    assert( parameterInfo.m_uavs[i].m_type == ShaderParameterType::Buffer );
+                    auto vulkanBuffer = static_cast<const VulkanBuffer*>( uav->GetOwner() );
+
+                    auto& info = bufferInfos.emplace_back();
+                    info.buffer = static_cast<VkBuffer>( vulkanBuffer->Resource() );
+                    info.offset = 0;
+                    info.range = vulkanBuffer->Size();
+
+                    AddWriteDescriptorSet( parameterInfo.m_uavs[i].m_bindPoint, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, nullptr, &info, nullptr );
+                }
+                else
+                {
+                    assert( parameterInfo.m_uavs[i].m_type == ShaderParameterType::Texture
+                        && parameterInfo.m_uavs[i].m_access == ShaderParameterAccess::ReadWrite );
+                    auto vulkanUAV = static_cast<VulkanImageUnorderedAccessView*>( uav.Get() );
+
+                    auto& info = imageInfos.emplace_back();
+                    info.imageView = vulkanUAV->GetImageView();
+                    info.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
+
+                    AddWriteDescriptorSet( parameterInfo.m_uavs[i].m_bindPoint, VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, &info, nullptr, nullptr );
+                }
+            }
+        }
+
+        for ( uint32 shaderType = 0; shaderType < NumNonRTShaderTypes<uint32>; ++shaderType )
+        {
+            SingleShaderBindings binding = shaderBindings.GetSingleShaderBindings( static_cast<ShaderType>( shaderType ) );
+            if ( binding.GetShaderType() == ShaderType::None )
+            {
+                continue;
+            }
+
+            const ShaderParameterInfo& parameterInfo = binding.ParameterInfo();
+
+            for ( uint32 i = 0; i < binding.NumGlobalCB(); ++i )
+            {
+                assert( parameterInfo.m_globalCb[i].m_type == ShaderParameterType::ConstantBuffer );
+                RefHandle<Buffer>& cb = binding.GetGlobalCBStart()[i];
+
+                VulkanFrameResources().RegisterResource( cb.Get() );
+
+                auto& info = bufferInfos.emplace_back();
+                info.buffer = static_cast<VkBuffer>( cb->Resource() );
+                info.offset = 0;
+                info.range = cb->Size();
+
+                AddWriteDescriptorSet( parameterInfo.m_globalCb[i].m_bindPoint, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, nullptr, &info, nullptr );
+            }
+
+            for ( uint32 i = 0; i < binding.NumCBV(); ++i )
+            {
+                assert( parameterInfo.m_cbvs[i].m_type == ShaderParameterType::ConstantBuffer );
+                RefHandle<Buffer>& cb = binding.GetCBVStart()[i];
+
+                VulkanFrameResources().RegisterResource( cb.Get() );
+
+                auto& info = bufferInfos.emplace_back();
+                info.buffer = static_cast<VkBuffer>( cb->Resource() );
+                info.offset = 0;
+                info.range = cb->Size();
+
+                AddWriteDescriptorSet( parameterInfo.m_cbvs[i].m_bindPoint, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, nullptr, &info, nullptr );
+            }
+        }
+
+        for ( uint32 shaderType = 0; shaderType < NumNonRTShaderTypes<uint32>; ++shaderType )
+        {
+            SingleShaderBindings binding = shaderBindings.GetSingleShaderBindings( static_cast<ShaderType>( shaderType ) );
+            if ( binding.GetShaderType() == ShaderType::None )
+            {
+                continue;
+            }
+
+            const ShaderParameterInfo& parameterInfo = binding.ParameterInfo();
+
+            for ( uint32 i = 0; i < binding.NumSampler(); ++i )
+            {
+                RefHandle<SamplerState>& sampler = binding.GetSamplerStart()[i];
+
+                VulkanFrameResources().RegisterResource( sampler.Get() );
+
+                auto& info = imageInfos.emplace_back();
+                info.sampler = static_cast<VulkanSamplerState*>( sampler.Get() )->Resource();
+
+                AddWriteDescriptorSet( parameterInfo.m_samplers[i].m_bindPoint, VK_DESCRIPTOR_TYPE_SAMPLER, &info, nullptr, nullptr );
+            }
+        }
+
+        vkUpdateDescriptorSets( VulkanDevice(), writeDescriptorSets.size(), writeDescriptorSets.data(), 0, nullptr );
+
+        VkBindDescriptorSetsInfo bindDescriptorSetsInfo = {
+            .sType = VK_STRUCTURE_TYPE_BIND_DESCRIPTOR_SETS_INFO,
+            .stageFlags = pipelineLayout.GetStageFlags(),
+            .layout = pipelineLayout.GetLayout(),
+            .firstSet = 0,
+            .descriptorSetCount = 1,
+            .pDescriptorSets = &descriptorSet.m_descriptorSet,
+            .dynamicOffsetCount = 0,
+            .pDynamicOffsets = nullptr,
+        };
+
+        vkCmdBindDescriptorSets2( m_cmdListResource.m_commandBuffer, &bindDescriptorSetsInfo );
+    }
+
+    void VulkanComputeCommandListImpl::SetShaderValue( const ShaderParameter& parameter, const void* value )
+    {
+        m_globalConstantBuffers.SetShaderValue( parameter, value );
+    }
+
+    void VulkanComputeCommandListImpl::Dispatch( uint32 x, uint32 y, uint32 z )
+    {
+        m_barrierBatcher.Commit( *this );
+        m_globalConstantBuffers.CommitShaderValue( true );
+        vkCmdDispatch( m_cmdListResource.m_commandBuffer, x, y, z );
+        m_globalConstantBuffers.Reset( true );
+
+        OnCommandRecorded();
     }
 
     void VulkanComputeCommandListImpl::OnCommited()
     {
         VulkanCopyCommandListImpl::OnCommited();
+        m_stateCache.Prepare();
+    }
+
+    void VulkanCommandListImpl::BindVertexBuffer( Buffer* const* vertexBuffers, uint32 startSlot, uint32 numBuffers, const uint32* strides, const uint32* pOffsets )
+    {
+        m_stateCache.BindVertexBuffer( m_cmdListResource.m_commandBuffer, vertexBuffers, startSlot, numBuffers, strides, pOffsets );
+    }
+
+    void VulkanCommandListImpl::BindIndexBuffer( Buffer* indexBuffer, uint32 indexOffset )
+    {
+        m_stateCache.BindIndexBuffer( m_cmdListResource.m_commandBuffer, indexBuffer, indexOffset );
+    }
+
+    void VulkanCommandListImpl::BindGraphicsPipelineState( const GraphicsPipelineState* pipelineState )
+    {
+        m_stateCache.BindPipelineState( m_cmdListResource.m_commandBuffer, pipelineState );
+    }
+
+    void VulkanCommandListImpl::DrawInstanced( uint32 vertexCount, uint32 numInstance, uint32 baseVertexLocation )
+    {
+        m_barrierBatcher.Commit( *this );
+        m_globalConstantBuffers.CommitShaderValue( false );
+        vkCmdDraw( m_cmdListResource.m_commandBuffer, vertexCount, numInstance, baseVertexLocation, 0 );
+        m_globalConstantBuffers.Reset( false );
+
+        OnCommandRecorded();
+    }
+
+    void VulkanCommandListImpl::DrawIndexedInstanced( uint32 indexCount, uint32 numInstance, uint32 startIndexLocation, uint32 baseVertexLocation )
+    {
+        m_barrierBatcher.Commit( *this );
+        m_globalConstantBuffers.CommitShaderValue( false );
+        vkCmdDrawIndexed( m_cmdListResource.m_commandBuffer, indexCount, numInstance, startIndexLocation, baseVertexLocation, 0 );
+        m_globalConstantBuffers.Reset( false );
+
+        OnCommandRecorded();
+    }
+
+    void VulkanCommandListImpl::DispatchMesh( uint32 x, uint32 y, uint32 z )
+    {
+
+    }
+
+    void VulkanCommandListImpl::SetViewports( uint32 count, const CubeArea<float>* areas )
+    {
+        m_stateCache.SetViewports( m_cmdListResource.m_commandBuffer, count, areas );
+    }
+
+    void VulkanCommandListImpl::SetScissorRects( uint32 count, const RectangleArea<int32>* areas )
+    {
+        m_stateCache.SetScissorRects( m_cmdListResource.m_commandBuffer, count, areas );
     }
 
     void VulkanCommandListImpl::ClearRenderTarget( RenderTargetView* renderTarget )
@@ -311,7 +611,7 @@ namespace agl
             .clearValue = vkClearValue,
         };
 
-        VulkanTexture* owner = vulkanRTV->GetOwner();
+        auto owner = static_cast<const VulkanTexture*>( vulkanRTV->GetOwner() );
         const auto& textureDesc = owner->GetDesc();
 
         VkRenderingInfo renderingInfo = {
@@ -339,6 +639,8 @@ namespace agl
 
     void VulkanCommandListImpl::BeginRenderPass( const RasterOutputAttachments& attachments )
     {
+        m_stateCache.BeginRenderPass( attachments );
+
         m_barrierBatcher.Commit( *this );
 
         auto width = std::numeric_limits<uint32>::max();
@@ -346,9 +648,10 @@ namespace agl
         auto depth = std::numeric_limits<uint32>::max();
         uint32 numAttachments = 0;
 
-        auto CollectRenderArea = [&width, &height, &depth](VulkanTexture* texture)
+        auto CollectRenderArea = [&width, &height, &depth]( const GpuResource* texture )
         {
-            const auto& textureDesc = texture->GetDesc();
+            auto vulkanTexture = static_cast<const VulkanTexture*>( texture );
+            const auto& textureDesc = vulkanTexture->GetDesc();
             width = std::min( width, textureDesc.m_width );
             height = std::min( height, textureDesc.m_height );
             depth = std::min( depth, textureDesc.m_depth );
@@ -501,17 +804,17 @@ namespace agl
 
     void VulkanComputeCommandList::CopyResource( Texture* dest, Texture* src, bool bAsync )
     {
-
+        m_impl.CopyResource( dest, src, bAsync );
     }
 
     void VulkanComputeCommandList::CopyResource( Buffer* dest, Buffer* src, bool bAsync, uint32 numByte )
     {
-
+        m_impl.CopyResource( dest, src, bAsync, numByte );
     }
 
     void VulkanComputeCommandList::UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
     {
-
+        m_impl.UpdateSubresource( dest, src, srcRowSize, bAsync, destArea, subresource );
     }
 
     void VulkanComputeCommandList::UpdateSubresource( Buffer* dest, const void* src, bool bAsync, uint32 destOffset, uint32 numByte )
@@ -521,19 +824,22 @@ namespace agl
 
     void VulkanComputeCommandList::BindPipelineState( const ComputePipelineState* pipelineState )
     {
-        m_impl.BindPipelineState( pipelineState );
+        m_impl.BindComputePipelineState( pipelineState );
     }
 
     void VulkanComputeCommandList::BindShaderResources( const ShaderBindings& shaderBindings )
     {
+        m_impl.BindShaderResources( shaderBindings );
     }
 
     void VulkanComputeCommandList::SetShaderValue( const ShaderParameter& parameter, const void* value )
     {
+        m_impl.SetShaderValue( parameter, value );
     }
 
     void VulkanComputeCommandList::Dispatch( uint32 x, uint32 y, uint32 z )
     {
+        m_impl.Dispatch( x, y, z );
     }
 
     void VulkanComputeCommandList::DispatchRays( const RaytracingPipelineState* pipelineState, const ShaderBindings& shaderBindings, uint32 width, uint32 height, uint32 depth )
@@ -625,14 +931,17 @@ namespace agl
 
     void VulkanCommandList::CopyResource( Texture* dest, Texture* src, bool bAsync )
     {
+        m_impl.CopyResource( dest, src, bAsync );
     }
 
     void VulkanCommandList::CopyResource( Buffer* dest, Buffer* src, bool bAsync, uint32 numByte )
     {
+        m_impl.CopyResource( dest, src, bAsync, numByte );
     }
 
     void VulkanCommandList::UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
     {
+        m_impl.UpdateSubresource( dest, src, srcRowSize, bAsync, destArea, subresource );
     }
 
     void VulkanCommandList::UpdateSubresource( Buffer* dest, const void* src, bool bAsync, uint32 destOffset, uint32 numByte )
@@ -642,18 +951,22 @@ namespace agl
 
     void VulkanCommandList::BindPipelineState( const ComputePipelineState* pipelineState )
     {
+        m_impl.BindComputePipelineState( pipelineState );
     }
 
     void VulkanCommandList::BindShaderResources( const ShaderBindings& shaderBindings )
     {
+        m_impl.BindShaderResources( shaderBindings );
     }
 
     void VulkanCommandList::SetShaderValue( const ShaderParameter& parameter, const void* value )
     {
+        m_impl.SetShaderValue( parameter, value );
     }
 
     void VulkanCommandList::Dispatch( uint32 x, uint32 y, uint32 z )
     {
+        m_impl.Dispatch( x, y, z );
     }
 
     void VulkanCommandList::DispatchRays( const RaytracingPipelineState* pipelineState, const ShaderBindings& shaderBindings, uint32 width, uint32 height, uint32 depth )
@@ -666,34 +979,42 @@ namespace agl
 
     void VulkanCommandList::DrawInstanced( uint32 vertexCount, uint32 numInstance, uint32 baseVertexLocation )
     {
+        m_impl.DrawInstanced( vertexCount, numInstance, baseVertexLocation );
     }
 
     void VulkanCommandList::DrawIndexedInstanced( uint32 indexCount, uint32 numInstance, uint32 startIndexLocation, uint32 baseVertexLocation )
     {
+        m_impl.DrawIndexedInstanced( indexCount, numInstance, startIndexLocation, baseVertexLocation );
     }
 
     void VulkanCommandList::DispatchMesh( uint32 x, uint32 y, uint32 z )
     {
+        m_impl.DispatchMesh( x, y, z );
     }
 
     void VulkanCommandList::SetViewports( uint32 count, const CubeArea<float>* areas )
     {
+        m_impl.SetViewports( count, areas );
     }
 
     void VulkanCommandList::SetScissorRects( uint32 count, const RectangleArea<int32>* areas )
     {
+        m_impl.SetScissorRects( count, areas );
     }
 
     void VulkanCommandList::BindVertexBuffer( Buffer* const* vertexBuffers, uint32 startSlot, uint32 numBuffers, const uint32* strides, const uint32* pOffsets )
     {
+        m_impl.BindVertexBuffer( vertexBuffers, startSlot, numBuffers, strides, pOffsets );
     }
 
     void VulkanCommandList::BindIndexBuffer( Buffer* indexBuffer, uint32 indexOffset )
     {
+        m_impl.BindIndexBuffer( indexBuffer, indexOffset );
     }
 
     void VulkanCommandList::BindPipelineState( const GraphicsPipelineState* pipelineState )
     {
+        m_impl.BindGraphicsPipelineState( pipelineState );
     }
 
     void VulkanCommandList::BindRenderTargets( RenderTargetView** pRenderTargets, uint32 renderTargetCount, DepthStencilView* depthStencil )

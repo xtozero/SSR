@@ -18,18 +18,15 @@ namespace agl
 			return m_descriptor.m_cpuHandle;
 		}
 
-		GraphicsApiResource* GetOwner() const { return m_owner; }
-
 		const DescType& GetD3DDesc() const
 		{
 			return m_d3dDesc;
 		}
 
-		D3D12ViewBase( GraphicsApiResource* owner, ID3D12Resource* d3d12Resource, const DescType& desc ) noexcept :
-			m_owner( owner ),
-			m_d3d12Resource( d3d12Resource ),
-			m_d3dDesc( desc )
-		{}
+		D3D12ViewBase( const GpuResource& owner, ID3D12Resource* d3d12Resource, const DescType& desc ) noexcept
+			: BaseClass( owner )
+			, m_d3d12Resource( d3d12Resource )
+			, m_d3dDesc( desc ) {}
 
 		D3D12ViewBase( const D3D12ViewBase& other )
 		{
@@ -38,9 +35,10 @@ namespace agl
 
 		D3D12ViewBase& operator=( const D3D12ViewBase& other )
 		{
+			BaseClass::operator=( other );
+
 			if ( this != &other )
 			{
-				m_owner = other.m_owner;
 				m_d3d12Resource = other.m_d3d12Resource;
 				m_descriptor = other.m_descriptor;
 				m_d3dDesc = other.m_d3dDesc;
@@ -56,9 +54,10 @@ namespace agl
 
 		D3D12ViewBase& operator=( D3D12ViewBase&& other ) noexcept
 		{
+			BaseClass::operator=( std::move( other ) );
+
 			if ( this != &other )
 			{
-				m_owner = other.m_owner;
 				m_d3d12Resource = other.m_d3d12Resource;
 				m_descriptor = std::move( other.m_descriptor );
 				m_d3dDesc = other.m_d3dDesc;
@@ -75,13 +74,12 @@ namespace agl
 	protected:
 		virtual void FreeResource() override
 		{
-			m_owner = nullptr;
+			BaseClass::FreeResource();
 			m_d3d12Resource = nullptr;
 
 			D3D12DescriptorPoolForView().Release( m_descriptor );
 		}
 
-		GraphicsApiResource* m_owner = nullptr;
 		ID3D12Resource* m_d3d12Resource = nullptr;
 		D3D12ViewDescriptorHandle m_descriptor;
 		DescType m_d3dDesc = {};
@@ -130,7 +128,7 @@ namespace agl
 	public:
 		using BaseClass::operator=;
 
-		D3D12RenderTargetView( GraphicsApiResource* owner, ID3D12Resource* d3d12Resource, const D3D12_RENDER_TARGET_VIEW_DESC& desc, const ColorF& clearColor );
+		D3D12RenderTargetView( const GpuResource& owner, ID3D12Resource* d3d12Resource, const D3D12_RENDER_TARGET_VIEW_DESC& desc, const ColorF& clearColor );
 
 		ColorF GetClearColor() const;
 
@@ -147,7 +145,7 @@ namespace agl
 	public:
 		using BaseClass::operator=;
 
-		D3D12DepthStencilView( GraphicsApiResource* owner, ID3D12Resource* d3d12Resource, const D3D12_DEPTH_STENCIL_VIEW_DESC& desc, float depthValue, uint8 stencilValue );
+		D3D12DepthStencilView( const GpuResource& owner, ID3D12Resource* d3d12Resource, const D3D12_DEPTH_STENCIL_VIEW_DESC& desc, float depthValue, uint8 stencilValue );
 
 		float GetDepthClearValue() const;
 		uint8 GetStencilClearValue() const;
@@ -159,9 +157,9 @@ namespace agl
 		uint8 m_stencilClearValue = 0;
 	};
 
-	class D3D12ConstantBufferView final : public D3D12ViewBase<GraphicsApiResource, D3D12_CONSTANT_BUFFER_VIEW_DESC>
+	class D3D12ConstantBufferView final : public D3D12ViewBase<ResourceViewBase, D3D12_CONSTANT_BUFFER_VIEW_DESC>
 	{
-		using BaseClass = D3D12ViewBase<GraphicsApiResource, D3D12_CONSTANT_BUFFER_VIEW_DESC>;
+		using BaseClass = D3D12ViewBase<ResourceViewBase, D3D12_CONSTANT_BUFFER_VIEW_DESC>;
 
 	public:
 		using BaseClass::BaseClass;

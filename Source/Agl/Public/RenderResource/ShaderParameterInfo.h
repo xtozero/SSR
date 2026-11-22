@@ -107,9 +107,9 @@ namespace agl
 		{
 			return lhs.m_cbvs == rhs.m_cbvs
 				&& lhs.m_globalCb == rhs.m_globalCb
-				&& lhs.m_srvs == rhs.m_srvs 
-				&& lhs.m_uavs == rhs.m_uavs 
-				&& lhs.m_samplers == rhs.m_samplers 
+				&& lhs.m_srvs == rhs.m_srvs
+				&& lhs.m_uavs == rhs.m_uavs
+				&& lhs.m_samplers == rhs.m_samplers
 				&& lhs.m_bindless == rhs.m_bindless;
 		}
 
@@ -170,7 +170,6 @@ namespace agl
 
 	inline void BuildShaderParameterInfo( const std::map<Name, ShaderParameter>& parameterMap, ShaderParameterInfo& parameterInfo )
 	{
-		constexpr auto numShaderParameterType = static_cast<int32>( ShaderParameterType::Count );
 		size_t numCb = 0;
 		size_t numSRV = 0;
 		size_t numUAV = 0;

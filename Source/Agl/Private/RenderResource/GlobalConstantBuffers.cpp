@@ -184,7 +184,7 @@ namespace agl
 			const ShaderParameterInfo& info = binding.ParameterInfo();
 			for ( const ShaderParameter& parameter : info.m_globalCb )
 			{
-				if ( parameter.m_bindPoint != 0 )
+				if ( parameter.IsGlobalCbBindPoint() == false )
 				{
 					continue;
 				}

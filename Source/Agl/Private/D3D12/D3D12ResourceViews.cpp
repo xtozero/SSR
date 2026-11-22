@@ -84,7 +84,7 @@ namespace agl
 		D3D12BindlessMgr().RemoveResourceDescriptor( m_bindlessHandle );
 	}
 
-	D3D12RenderTargetView::D3D12RenderTargetView( GraphicsApiResource* owner, ID3D12Resource* d3d12Resource, const D3D12_RENDER_TARGET_VIEW_DESC& desc, const ColorF& clearColor )
+	D3D12RenderTargetView::D3D12RenderTargetView( const GpuResource& owner, ID3D12Resource* d3d12Resource, const D3D12_RENDER_TARGET_VIEW_DESC& desc, const ColorF& clearColor )
 		: BaseClass( owner, d3d12Resource, desc )
 		, m_clearColor( clearColor )
 	{
@@ -101,7 +101,7 @@ namespace agl
 		D3D12Device().CreateRenderTargetView( m_d3d12Resource, &m_d3dDesc, m_descriptor.m_cpuHandle.At() );
 	}
 
-	D3D12DepthStencilView::D3D12DepthStencilView( GraphicsApiResource* owner, ID3D12Resource* d3d12Resource, const D3D12_DEPTH_STENCIL_VIEW_DESC& desc, float depthValue, uint8 stencilValue )
+	D3D12DepthStencilView::D3D12DepthStencilView( const GpuResource& owner, ID3D12Resource* d3d12Resource, const D3D12_DEPTH_STENCIL_VIEW_DESC& desc, float depthValue, uint8 stencilValue )
 		: BaseClass( owner, d3d12Resource, desc )
 		, m_depthClearValue( depthValue )
 		, m_stencilClearValue( stencilValue )

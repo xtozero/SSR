@@ -30,6 +30,8 @@ namespace agl
     class VulkanGraphicsPipelineState final : public GraphicsPipelineState
     {
     public:
+        virtual ShaderBindingsInitializer GetShaderBindingsInitializer() const override;
+
         const VulkanGraphicsPipelineStateDesc& GetDesc() const;
 
         explicit VulkanGraphicsPipelineState( const GraphicsPipelineStateDesc& desc );

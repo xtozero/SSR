@@ -6,6 +6,7 @@
 #include "ShaderCompiler/ShaderCompiler.h"
 
 #include "VulkanCommandList.h"
+#include "VulkanDescriptorPool.h"
 #include "VulkanFrameResourceCollection.h"
 #include "VulkanResourceUploader.h"
 #include "VulkanSwapchain.h"
@@ -194,6 +195,7 @@ namespace agl
         VkQueue GetVulkanTransferQueue() const;
 
         VulkanCommandListResourcePool& GetVulkanCmdPool( CommandListType type );
+        VulkanDescriptorSetAllocator& GetVulkanFrameDescriptorSetAllocator();
         VulkanFrameSyncContext GetVulkanFrameSyncContext() const;
 
         VulkanFrameResourceCollection& GetFrameResourceCollection();
@@ -232,6 +234,8 @@ namespace agl
         std::vector<VulkanFrameResourceCollection, InlineAllocator<VulkanFrameResourceCollection, 2>> m_frameResources;
 
         VulkanResourceUploader m_uploader;
+
+        std::vector<VulkanDescriptorSetAllocator, InlineAllocator<VulkanDescriptorSetAllocator, 2>> m_frameDescriptorSetAllocator;
     };
 
     AglType Vulkan::GetType() const
@@ -282,6 +286,11 @@ namespace agl
         {
             frameResourceCollection.ReleaseResources();
         }
+
+        for ( auto& descriptorSetAllocator : m_frameDescriptorSetAllocator )
+        {
+            descriptorSetAllocator.Destroy();
+        }
     }
 
     void Vulkan::HandleDeviceLost()
@@ -304,6 +313,7 @@ namespace agl
         GetComputeCommandList()->Prepare();
 
         VulkanFrameResources().ReleaseResources();
+        VulkanFrameDescriptorSetAllocator().Reset();
 
         VkFence fence = GetVulkanFrameSyncContext().m_frameComplete;
         VkResult result = vkResetFences( GetVulkanDevice(), 1, &fence );
@@ -509,6 +519,11 @@ namespace agl
 
         assert( false );
         return m_cmdListResourcePools[0];
+    }
+
+    VulkanDescriptorSetAllocator& Vulkan::GetVulkanFrameDescriptorSetAllocator()
+    {
+        return m_frameDescriptorSetAllocator[m_frameIndex];
     }
 
     VulkanFrameSyncContext Vulkan::GetVulkanFrameSyncContext() const
@@ -765,6 +780,7 @@ namespace agl
         }
 
         m_frameResources.resize( DefaultAgl::GetBufferCount() );
+        m_frameDescriptorSetAllocator.resize( DefaultAgl::GetBufferCount() );
 
         return true;
     }
@@ -892,6 +908,11 @@ namespace agl
     VulkanCommandListResourcePool& VulkanCmdPool( CommandListType type )
     {
         return GetVulkan().GetVulkanCmdPool( type );
+    }
+
+    VulkanDescriptorSetAllocator& VulkanFrameDescriptorSetAllocator()
+    {
+        return GetVulkan().GetVulkanFrameDescriptorSetAllocator();
     }
 
     VulkanFrameSyncContext VulkanFrameSync()

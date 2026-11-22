@@ -2,7 +2,7 @@
 
 namespace agl
 {
-    VulkanImageRenderTargetView::VulkanImageRenderTargetView( VulkanTexture* owner, const ColorF& clearColor ) noexcept
+    VulkanImageRenderTargetView::VulkanImageRenderTargetView( const VulkanTexture& owner, const ColorF& clearColor ) noexcept
         : BaseClass( owner )
         , m_clearColor( clearColor )
     {}
@@ -12,7 +12,7 @@ namespace agl
         return m_clearColor;
     }
 
-    VulkanImageDepthStencilView::VulkanImageDepthStencilView( VulkanTexture* owner, float depthValue, uint8 stencilValue ) noexcept
+    VulkanImageDepthStencilView::VulkanImageDepthStencilView( const VulkanTexture& owner, float depthValue, uint8 stencilValue ) noexcept
         : BaseClass( owner )
         , m_depthClearValue( depthValue )
         , m_stencilClearValue( stencilValue )

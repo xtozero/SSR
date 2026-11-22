@@ -1,13 +1,12 @@
 #pragma once
 
-#include "GraphicsApiResource.h"
+#include "GpuResource.h"
 #include "LibraryTool/Common.h"
 #include "RefHandle.h"
-#include "ResourceViews.h"
 
 namespace agl
 {
-	class Buffer : public GraphicsApiResource, public IResourceViews, public ITransitionable
+	class Buffer : public GpuResource
 	{
 	public:
 		AGL_DLL static RefHandle<Buffer> Create( const BufferDesc& desc, const char* debugName );

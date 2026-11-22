@@ -20,23 +20,10 @@ namespace agl
         return GetInterface<IResourceManager>()->CreateRaytracingPipelineState( desc );
     }
 
-    ShaderBindingsInitializer CreateShaderBindingsInitializer( const RaytracingPipelineState* pipelineState )
-    {
-        ShaderBindingsInitializer initializer;
-
-        if ( pipelineState )
-        {
-            initializer[ShaderType::Compute] = &pipelineState->ParameterInfo();
-        }
-
-        return initializer;
-    }
-
     ShaderBindings CreateShaderBindings( const RaytracingPipelineState* pipelineState )
     {
-        auto initializer = CreateShaderBindingsInitializer( pipelineState );
         ShaderBindings shaderBindings;
-        shaderBindings.Initialize( initializer );
+        shaderBindings.Initialize( pipelineState->GetShaderBindingsInitializer() );
 
         return shaderBindings;
     }

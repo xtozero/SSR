@@ -20,7 +20,7 @@ namespace agl
     public:
         AGL_DLL static RefHandle<RaytracingPipelineState> Create( const RaytracingPipelineStateDesc& desc );
 
-        virtual const ShaderParameterInfo& ParameterInfo() const = 0;
+        virtual ShaderBindingsInitializer GetShaderBindingsInitializer() const = 0;
     };
 
     AGL_DLL [[nodiscard]] ShaderBindings CreateShaderBindings( const RaytracingPipelineState* pipelineState );

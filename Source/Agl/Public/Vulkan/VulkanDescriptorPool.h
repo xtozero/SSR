@@ -10,6 +10,8 @@
 
 namespace agl
 {
+    class VulkanPipelineLayout;
+
     class VulkanDescriptorPool
     {
     public:
@@ -18,9 +20,10 @@ namespace agl
             return m_descriptorPool;
         }
 
-        void Reset() const;
+        void Reset();
+        bool CanAllocateDescriptorSet( const VulkanPipelineLayout& piplineLayout ) const;
 
-        VulkanDescriptorPool( VkDescriptorPool descriptorPool, int32 maxDescriptorSet, const std::map<VkDescriptorType, uint32>& maxDescriptors );
+        VulkanDescriptorPool( VkDescriptorPool descriptorPool, uint32 maxDescriptorSet, const std::span<const VkDescriptorPoolSize>& maxDescriptors );
         VulkanDescriptorPool() = default;
         VulkanDescriptorPool( const VulkanDescriptorPool& ) = delete;
         VulkanDescriptorPool& operator=( const VulkanDescriptorPool& ) = delete;
@@ -29,9 +32,16 @@ namespace agl
         ~VulkanDescriptorPool();
 
     private:
+        struct DescriptorCount
+        {
+            uint32 m_max = 0;
+            uint32 m_remain = 0;
+        };
+
         VkDescriptorPool m_descriptorPool = VK_NULL_HANDLE;
-        int32 m_maxDescriptorSet = 0;
-        std::map<VkDescriptorType, uint32> m_maxDescriptors;
+        uint32 m_maxDescriptorSet = 0;
+        uint32 m_remainDescriptorSet = 0;
+        std::map<VkDescriptorType, DescriptorCount> m_descriptorCounts;
     };
 
     struct VulkanDescriptorPoolBlock
@@ -49,7 +59,9 @@ namespace agl
     class VulkanDescriptorSetAllocator
     {
     public:
-        AllocatedDescriptorSet Alloc();
+        void Destroy();
+
+        AllocatedDescriptorSet Alloc( const VulkanPipelineLayout& piplineLayout );
 
         void Reset() const;
 
@@ -67,6 +79,7 @@ namespace agl
         };
 
         void AllocDescriptorPool();
+        VulkanDescriptorPoolBlock* FindProperDescriptorPool( const VulkanPipelineLayout& piplineLayout ) const;
 
         VulkanDescriptorPoolBlock* m_descriptorPools = nullptr;
 

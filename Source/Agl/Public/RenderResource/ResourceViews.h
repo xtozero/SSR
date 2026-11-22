@@ -1,25 +1,55 @@
 #pragma once
 
-#include "GraphicsApiResource.h"
-
 #include <span>
 
 namespace agl
 {
-	class ShaderResourceView : public GraphicsApiResource
+	class GpuResource;
+
+	class ResourceViewBase : public GraphicsApiResource
 	{
+	public:
+		const GpuResource* GetOwner() const;
+
+		explicit ResourceViewBase( const GpuResource& owner );
+		ResourceViewBase( const ResourceViewBase& other );
+		ResourceViewBase& operator=( const ResourceViewBase& other );
+		ResourceViewBase( ResourceViewBase&& other ) noexcept;
+		ResourceViewBase& operator=( ResourceViewBase&& other ) noexcept;
+
+	protected:
+		virtual void FreeResource() override;
+
+	private:
+		const GpuResource* m_owner = nullptr;
 	};
 
-	class UnorderedAccessView : public GraphicsApiResource
+	class ShaderResourceView : public ResourceViewBase
 	{
+	public:
+		explicit ShaderResourceView( const GpuResource& owner )
+			: ResourceViewBase( owner ) {}
 	};
 
-	class RenderTargetView : public GraphicsApiResource
+	class UnorderedAccessView : public ResourceViewBase
 	{
+	public:
+		explicit UnorderedAccessView( const GpuResource& owner )
+			: ResourceViewBase( owner ) {}
 	};
 
-	class DepthStencilView : public GraphicsApiResource
+	class RenderTargetView : public ResourceViewBase
 	{
+	public:
+		explicit RenderTargetView( const GpuResource& owner )
+			: ResourceViewBase( owner ) {}
+	};
+
+	class DepthStencilView : public ResourceViewBase
+	{
+	public:
+		explicit DepthStencilView( const GpuResource& owner )
+			: ResourceViewBase( owner ) {}
 	};
 
 	template<typename ViewType>

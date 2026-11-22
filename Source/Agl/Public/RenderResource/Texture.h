@@ -1,9 +1,8 @@
 #pragma once
 
-#include "GraphicsApiResource.h"
+#include "GpuResource.h"
 #include "InlineMemoryAllocator.h"
 #include "LibraryTool/Common.h"
-#include "ResourceViews.h"
 #include "SizedTypes.h"
 
 #include <utility>
@@ -12,7 +11,7 @@ namespace agl
 {
 	class ICommandListBase;
 
-	class Texture : public GraphicsApiResource, public IResourceViews, public ITransitionable
+	class Texture : public GpuResource
 	{
 	public:
 		AGL_DLL static RefHandle<Texture> Create( const TextureDesc& desc, const char* debugName );

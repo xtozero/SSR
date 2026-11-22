@@ -5,6 +5,38 @@
 
 namespace agl
 {
+	ShaderBindingsInitializer D3D12GraphicsPipelineState::GetShaderBindingsInitializer() const
+	{
+		ShaderBindingsInitializer initializer( GetRootSignature() );
+
+		if ( m_desc.m_vertexShader.Get() )
+		{
+			initializer[ShaderType::Vertex] = &m_desc.m_vertexShader->GetParameterInfo();
+		}
+
+		if ( m_desc.m_geometryShader.Get() )
+		{
+			initializer[ShaderType::Geometry] = &m_desc.m_geometryShader->GetParameterInfo();
+		}
+
+		if ( m_desc.m_pixelShader.Get() )
+		{
+			initializer[ShaderType::Pixel] = &m_desc.m_pixelShader->GetParameterInfo();
+		}
+
+		if ( m_desc.m_meshShader.Get() )
+		{
+			initializer[ShaderType::Mesh] = &m_desc.m_meshShader->GetParameterInfo();
+		}
+
+		if ( m_desc.m_amplificationShader.Get() )
+		{
+			initializer[ShaderType::Amplification] = &m_desc.m_amplificationShader->GetParameterInfo();
+		}
+
+		return initializer;
+	}
+
 	const D3D12GraphicsPipelineStateDesc& D3D12GraphicsPipelineState::GetDesc() const
 	{
 		return m_desc;
@@ -49,7 +81,7 @@ namespace agl
 
 	ShaderBindingsInitializer D3D12ComputePipelineState::GetShaderBindingsInitializer() const
 	{
-		ShaderBindingsInitializer initializer;
+		ShaderBindingsInitializer initializer( GetRootSignature() );
 
 		if ( m_computeShader.Get() != nullptr )
 		{

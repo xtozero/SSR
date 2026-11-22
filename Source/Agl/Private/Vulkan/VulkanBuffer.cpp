@@ -65,13 +65,13 @@ namespace agl
 {
     void VulkanBuffer::CreateShaderResource()
     {
-        m_srv = new VulkanBufferShaderResourceView( this );
+        m_srv = new VulkanBufferShaderResourceView( *this );
         m_srv->Init();
     }
 
     void VulkanBuffer::CreateUnorderedAccess()
     {
-        m_uav = new VulkanBufferUnorderedAccessView( this );
+        m_uav = new VulkanBufferUnorderedAccessView( *this );
         m_uav->Init();
     }
 

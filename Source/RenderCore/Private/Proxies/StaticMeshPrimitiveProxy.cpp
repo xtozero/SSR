@@ -105,17 +105,12 @@ namespace rendercore
 
 		GraphicsPipelineState& pipelineState = snapshot.m_pipelineState;
 		const StaticMeshSection& section = lodResource.m_sections[sectionIndex];
-		auto materialResource = m_materials[section.m_materialIndex]->GetMaterialResource();
+		MaterialResource* materialResource = m_materials[section.m_materialIndex]->GetMaterialResource();
 		if ( materialResource )
 		{
 			pipelineState.m_shaderState.m_vertexShader = materialResource->GetVertexShader();
 			pipelineState.m_shaderState.m_geometryShader = materialResource->GetGeometryShader();
 			pipelineState.m_shaderState.m_pixelShader = materialResource->GetPixelShader();
-
-			auto initializer = CreateShaderBindingsInitializer( pipelineState.m_shaderState );
-			snapshot.m_shaderBindings.Initialize( initializer );
-
-			materialResource->TakeSnapshot( snapshot );
 		}
 
 		if ( m_pRenderOption->m_blendOption )
@@ -145,6 +140,12 @@ namespace rendercore
 		}
 
 		PreparePipelineStateObject( snapshot );
+
+		snapshot.m_shaderBindings = CreateShaderBindings( pipelineState.m_pso.Get() );
+		if ( materialResource )
+		{
+			materialResource->TakeSnapshot( snapshot );
+		}
 
 		return snapshot;
 	}

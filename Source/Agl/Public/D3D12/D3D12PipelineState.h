@@ -34,6 +34,8 @@ namespace agl
 	class D3D12GraphicsPipelineState final : public GraphicsPipelineState
 	{
 	public:
+		virtual ShaderBindingsInitializer GetShaderBindingsInitializer() const override;
+
 		const D3D12GraphicsPipelineStateDesc& GetDesc() const;
 		D3D12RootSignature* GetRootSignature() const;
 		D3D12_PRIMITIVE_TOPOLOGY GetPrimitiveTopology() const;

@@ -119,6 +119,14 @@ namespace agl
 		return state;
 	}
 
+	ShaderBindings CreateShaderBindings( const GraphicsPipelineState* pipelineState )
+	{
+		ShaderBindings shaderBindings;
+		shaderBindings.Initialize( pipelineState->GetShaderBindingsInitializer() );
+
+		return shaderBindings;
+	}
+
 	ShaderBindings CreateShaderBindings( const ComputePipelineState* pipelineState )
 	{
 		ShaderBindings shaderBindings;

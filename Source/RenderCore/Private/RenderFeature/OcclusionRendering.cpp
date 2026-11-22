@@ -64,12 +64,10 @@ namespace rendercore
 
 		snapshot.m_pipelineState.m_primitive = agl::ResourcePrimitive::Trianglelist;
 
-		auto initializer = CreateShaderBindingsInitializer( snapshot.m_pipelineState.m_shaderState );
-		snapshot.m_shaderBindings.Initialize( initializer );
+		PreparePipelineStateObject( snapshot );
+		snapshot.m_shaderBindings = CreateShaderBindings( snapshot.m_pipelineState.m_pso.Get() );
 
 		snapshot.m_count = NumOcclusionBoxIndex;
-
-		PreparePipelineStateObject( snapshot );
 
 		return snapshot;
 	}

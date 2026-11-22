@@ -964,11 +964,6 @@ namespace rendercore
 					GraphicsPipelineState& pipelineState = snapshot.m_pipelineState;
 					pipelineState.m_shaderState = shaderState;
 
-					auto initializer = CreateShaderBindingsInitializer( pipelineState.m_shaderState );
-					snapshot.m_shaderBindings.Initialize( initializer );
-
-					material->TakeSnapshot( snapshot );
-
 					auto& graphicsInterface = GraphicsInterface();
 					if ( pipelineState.m_shaderState.m_vertexShader )
 					{
@@ -981,12 +976,14 @@ namespace rendercore
 
 					pipelineState.m_primitive = agl::ResourcePrimitive::Trianglelist;
 
+					PreparePipelineStateObject( snapshot );
+					snapshot.m_shaderBindings = CreateShaderBindings( snapshot.m_pipelineState.m_pso.Get() );
+
 					snapshot.m_count = section.m_count;
 					snapshot.m_startIndexLocation = section.m_startLocation;
 					snapshot.m_baseVertexLocation = 0;
 
-					PreparePipelineStateObject( snapshot );
-
+					material->TakeSnapshot( snapshot );
 					m_resourceBinder.Bind( pipelineState.m_shaderState, snapshot.m_shaderBindings );
 
 					AddSingleDrawPass( commandList, snapshot );

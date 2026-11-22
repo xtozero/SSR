@@ -76,43 +76,12 @@ namespace rendercore
 
 		shaderState.m_pixelShader = passShader.m_pixelShader;
 
-		auto initializer = CreateShaderBindingsInitializer( shaderState );
-		snapshot.m_shaderBindings.Initialize( initializer );
-
 		VertexStreamLayout vertexlayout;
 		if ( subMesh.m_vertexCollection )
 		{
 			vertexlayout = subMesh.m_vertexCollection->VertexLayout( layoutType );
 
-			if ( bUseMeshShader )
-			{
-				const agl::ShaderParameterMap& shaderParameterMapForMS = shaderState.m_meshShader->ParameterMap();
-				agl::SingleShaderBindings shaderBindingsForMS = snapshot.m_shaderBindings.GetSingleShaderBindings( agl::ShaderType::Mesh );
-				subMesh.m_vertexCollection->Bind( shaderParameterMapForMS, shaderBindingsForMS );
-
-				assert( subMesh.m_meshlet != nullptr );
-				assert( subMesh.m_meshletVertices != nullptr );
-				assert( subMesh.m_meshletTriangles != nullptr );
-
-				agl::ShaderParameter meshletParameterForMS = shaderParameterMapForMS.GetParameter( StaticName("Meshlets") );
-				agl::ShaderParameter meshletVerticesParameterForMS = shaderParameterMapForMS.GetParameter( StaticName( "VertexIndices" ) );
-				agl::ShaderParameter meshletTrianglesParamterForMS = shaderParameterMapForMS.GetParameter( StaticName( "TriangleIndices" ) );
-
-				shaderBindingsForMS.AddSRV( meshletParameterForMS, subMesh.m_meshlet->SRV() );
-				shaderBindingsForMS.AddSRV( meshletVerticesParameterForMS, subMesh.m_meshletVertices->SRV() );
-				shaderBindingsForMS.AddSRV( meshletTrianglesParamterForMS, subMesh.m_meshletTriangles->SRV() );
-
-				if ( shaderState.m_amplificationShader )
-				{
-					const agl::ShaderParameterMap& shaderParameterForAS = shaderState.m_amplificationShader->ParameterMap();
-					agl::SingleShaderBindings shaderBindingsForAS = snapshot.m_shaderBindings.GetSingleShaderBindings( agl::ShaderType::Amplification );
-
-					agl::ShaderParameter meshletParameterForAS = shaderParameterForAS.GetParameter( StaticName( "Meshlets" ) );
-
-					shaderBindingsForAS.AddSRV( meshletParameterForAS, subMesh.m_meshlet->SRV() );
-				}
-			}
-			else
+			if ( bUseMeshShader == false )
 			{
 				if ( useAutoInstancing )
 				{
@@ -137,12 +106,6 @@ namespace rendercore
 			snapshot.m_indexBuffer = *subMesh.m_indexBuffer;
 		}
 
-		auto materialResource = subMesh.m_material;
-		if ( materialResource )
-		{
-			materialResource->TakeSnapshot( snapshot );
-		}
-
 		auto& graphicsInterface = GraphicsInterface();
 		if ( passRenderOption.m_blendOption )
 		{
@@ -161,16 +124,52 @@ namespace rendercore
 
 		pipelineState.m_primitive = passRenderOption.m_primitive;
 
-		snapshot.m_count = bUseMeshShader ? subMesh.m_numMeshlets : subMesh.m_count;
-		snapshot.m_startIndexLocation = subMesh.m_startLocation;
-		snapshot.m_baseVertexLocation = subMesh.m_baseVertexLocation;
-
 		if ( pipelineState.m_shaderState.m_vertexShader )
 		{
 			pipelineState.m_shaderState.m_vertexLayout = graphicsInterface.FindOrCreate( *pipelineState.m_shaderState.m_vertexShader, vertexlayout );
 		}
 
 		PreparePipelineStateObject( snapshot );
+
+		snapshot.m_shaderBindings = CreateShaderBindings( snapshot.m_pipelineState.m_pso.Get() );
+
+		snapshot.m_count = bUseMeshShader ? subMesh.m_numMeshlets : subMesh.m_count;
+		snapshot.m_startIndexLocation = subMesh.m_startLocation;
+		snapshot.m_baseVertexLocation = subMesh.m_baseVertexLocation;
+
+		if ( MaterialResource* materialResource = subMesh.m_material )
+		{
+			materialResource->TakeSnapshot( snapshot );
+		}
+
+		if ( bUseMeshShader && subMesh.m_vertexCollection )
+		{
+			const agl::ShaderParameterMap& shaderParameterMapForMS = shaderState.m_meshShader->ParameterMap();
+			agl::SingleShaderBindings shaderBindingsForMS = snapshot.m_shaderBindings.GetSingleShaderBindings( agl::ShaderType::Mesh );
+			subMesh.m_vertexCollection->Bind( shaderParameterMapForMS, shaderBindingsForMS );
+
+			assert( subMesh.m_meshlet != nullptr );
+			assert( subMesh.m_meshletVertices != nullptr );
+			assert( subMesh.m_meshletTriangles != nullptr );
+
+			agl::ShaderParameter meshletParameterForMS = shaderParameterMapForMS.GetParameter( StaticName("Meshlets") );
+			agl::ShaderParameter meshletVerticesParameterForMS = shaderParameterMapForMS.GetParameter( StaticName( "VertexIndices" ) );
+			agl::ShaderParameter meshletTrianglesParamterForMS = shaderParameterMapForMS.GetParameter( StaticName( "TriangleIndices" ) );
+
+			shaderBindingsForMS.AddSRV( meshletParameterForMS, subMesh.m_meshlet->SRV() );
+			shaderBindingsForMS.AddSRV( meshletVerticesParameterForMS, subMesh.m_meshletVertices->SRV() );
+			shaderBindingsForMS.AddSRV( meshletTrianglesParamterForMS, subMesh.m_meshletTriangles->SRV() );
+
+			if ( shaderState.m_amplificationShader )
+			{
+				const agl::ShaderParameterMap& shaderParameterForAS = shaderState.m_amplificationShader->ParameterMap();
+				agl::SingleShaderBindings shaderBindingsForAS = snapshot.m_shaderBindings.GetSingleShaderBindings( agl::ShaderType::Amplification );
+
+				agl::ShaderParameter meshletParameterForAS = shaderParameterForAS.GetParameter( StaticName( "Meshlets" ) );
+
+				shaderBindingsForAS.AddSRV( meshletParameterForAS, subMesh.m_meshlet->SRV() );
+			}
+		}
 
 		return snapshot;
 	}

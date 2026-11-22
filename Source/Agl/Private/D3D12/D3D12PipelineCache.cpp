@@ -710,7 +710,7 @@ namespace agl
 		}
 	}
 
-	void D3D12PipelineCache::SetViewports( ID3D12GraphicsCommandList6& commandList, uint32 count, const CubeArea<float>* area )
+	void D3D12PipelineCache::SetViewports( ID3D12GraphicsCommandList6& commandList, uint32 count, const CubeArea<float>* areas )
 	{
 		D3D12_VIEWPORT viewports[D3D12_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE] = {};
 		static_assert( sizeof( viewports ) == sizeof( m_viewports ) );
@@ -718,12 +718,12 @@ namespace agl
 		for ( uint32 i = 0; i < count; ++i )
 		{
 			viewports[i] = {
-				.TopLeftX = area[i].m_left,
-				.TopLeftY = area[i].m_top,
-				.Width = area[i].m_right - area[i].m_left,
-				.Height = area[i].m_bottom - area[i].m_top,
-				.MinDepth = area[i].m_front,
-				.MaxDepth = area[i].m_back
+				.TopLeftX = areas[i].m_left,
+				.TopLeftY = areas[i].m_top,
+				.Width = areas[i].m_right - areas[i].m_left,
+				.Height = areas[i].m_bottom - areas[i].m_top,
+				.MinDepth = areas[i].m_front,
+				.MaxDepth = areas[i].m_back
 			};
 		}
 
@@ -748,7 +748,7 @@ namespace agl
 		commandList.RSSetViewports( count, viewports );
 	}
 
-	void D3D12PipelineCache::SetScissorRects( ID3D12GraphicsCommandList6& commandList, uint32 count, const RectangleArea<int32>* area )
+	void D3D12PipelineCache::SetScissorRects( ID3D12GraphicsCommandList6& commandList, uint32 count, const RectangleArea<int32>* areas )
 	{
 		D3D12_RECT rects[D3D12_VIEWPORT_AND_SCISSORRECT_OBJECT_COUNT_PER_PIPELINE] = {};
 		static_assert( sizeof( rects ) == sizeof( m_scissorRects ) );
@@ -756,10 +756,10 @@ namespace agl
 		for ( uint32 i = 0; i < count; ++i )
 		{
 			rects[i] = {
-				.left = area[i].m_left,
-				.top = area[i].m_top,
-				.right = area[i].m_right,
-				.bottom = area[i].m_bottom
+				.left = areas[i].m_left,
+				.top = areas[i].m_top,
+				.right = areas[i].m_right,
+				.bottom = areas[i].m_bottom
 			};
 		}
 

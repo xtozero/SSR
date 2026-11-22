@@ -581,14 +581,14 @@ namespace agl
 		OnCommandRecorded();
 	}
 
-	void D3D12CommandListImpl::SetViewports( uint32 count, const CubeArea<float>* area )
+	void D3D12CommandListImpl::SetViewports( uint32 count, const CubeArea<float>* areas )
 	{
-		m_stateCache.SetViewports( CommandList(), count, area );
+		m_stateCache.SetViewports( CommandList(), count, areas );
 	}
 
-	void D3D12CommandListImpl::SetScissorRects( uint32 count, const RectangleArea<int32>* area )
+	void D3D12CommandListImpl::SetScissorRects( uint32 count, const RectangleArea<int32>* areas )
 	{
-		m_stateCache.SetScissorRects( CommandList(), count, area );
+		m_stateCache.SetScissorRects( CommandList(), count, areas );
 	}
 
 	void D3D12CommandListImpl::ClearRenderTarget( RenderTargetView* renderTarget )

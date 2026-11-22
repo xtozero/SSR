@@ -35,8 +35,8 @@ namespace agl
 		void BindBindlessResources( ID3D12GraphicsCommandList6& commandList, D3D12GlobalDescriptorHeap& descriptorHeap, GlobalConstantBuffers& globalConstantBuffers, const ShaderBindings& shaderBindings );
 		void BindShaderResources( ID3D12GraphicsCommandList6& commandList, D3D12GlobalDescriptorHeap& descriptorHeap, GlobalConstantBuffers& globalConstantBuffers, const ShaderBindings& shaderBindings );
 
-		void SetViewports( ID3D12GraphicsCommandList6& commandList, uint32 count, const CubeArea<float>* area );
-		void SetScissorRects( ID3D12GraphicsCommandList6& commandList, uint32 count, const RectangleArea<int32>* area );
+		void SetViewports( ID3D12GraphicsCommandList6& commandList, uint32 count, const CubeArea<float>* areas );
+		void SetScissorRects( ID3D12GraphicsCommandList6& commandList, uint32 count, const RectangleArea<int32>* areas );
 		void BindRenderTargets( ID3D12GraphicsCommandList6& commandList, RenderTargetView** pRenderTargets, uint32 renderTargetCount, DepthStencilView* depthStencil );
 
 		D3D12PipelineCache() = default;

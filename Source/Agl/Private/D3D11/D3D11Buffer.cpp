@@ -88,14 +88,14 @@ namespace agl
 	void D3D11Buffer::CreateShaderResource()
 	{
 		D3D11_SHADER_RESOURCE_VIEW_DESC srvDesc = ConvertDescToSRV( m_d3dDesc, m_format );
-		m_srv = new D3D11ShaderResourceView( this, m_buffer, srvDesc );
+		m_srv = new D3D11ShaderResourceView( *this, m_buffer, srvDesc );
 		m_srv->Init();
 	}
 
 	void D3D11Buffer::CreateUnorderedAccess()
 	{
 		D3D11_UNORDERED_ACCESS_VIEW_DESC uavDesc = ConvertDescToUAV( m_d3dDesc, m_format );
-		m_uav = new D3D11UnorderedAccessView( this, m_buffer, uavDesc );
+		m_uav = new D3D11UnorderedAccessView( *this, m_buffer, uavDesc );
 		m_uav->Init();
 	}
 

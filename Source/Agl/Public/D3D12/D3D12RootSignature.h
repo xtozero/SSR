@@ -14,7 +14,7 @@ namespace agl
 	class Shader;
 	class ShaderParameterInfo;
 
-	class D3D12RootSignature final : public GraphicsApiResource
+	class D3D12RootSignature final : public BindingLayoutObject
 	{
 	public:
 		ID3D12RootSignature* Resource() const;
