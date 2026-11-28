@@ -1,6 +1,8 @@
 #include "VulkanTexture.h"
 
 #include "VulkanApi.h"
+
+#include "VulkanResourceUploader.h"
 #include "VulkanResourceVeiws.h"
 
 using ::agl::ResourceBindType;
@@ -94,7 +96,14 @@ namespace agl
     }
 
     VulkanTexture::VulkanTexture( const TextureDesc& desc, const char* debugName, ResourceState initialState, const ResourceInitData* initData )
-        : TextureBase( desc, debugName, initialState, initData ) {}
+        : TextureBase( desc, debugName, initialState, initData )
+    {
+        if ( initData )
+        {
+            SetInitData( *initData );
+            m_desc.m_bindType |= ResourceBindType::CopyDest;
+        }
+    }
 
     void VulkanTexture::CreateTexture()
     {
@@ -144,6 +153,11 @@ namespace agl
 
         result = vkBindImageMemory2( VulkanDevice(), 1, &bindInfo );
         assert( result == VK_SUCCESS );
+
+        for ( size_t i = 0; i < m_initData.size(); ++i )
+        {
+            VulkanUploader().Upload( *this, m_initData[i].m_data, static_cast<uint32>( m_initData[i].m_pitch ), nullptr, static_cast<uint32>( i ) );
+        }
     }
 
     void VulkanTexture::InitResource()
@@ -196,6 +210,21 @@ namespace agl
         {
             vkFreeMemory( VulkanDevice(), m_deviceMemory, nullptr );
             m_deviceMemory = VK_NULL_HANDLE;
+        }
+    }
+
+    void VulkanTexture::SetInitData( const ResourceInitData& initData )
+    {
+        size_t numSections = initData.m_sections.size();
+
+        m_initData.resize( numSections );
+        for ( size_t i = 0; i < numSections; ++i )
+        {
+            const ResourceSectionData& section = initData.m_sections[i];
+
+            m_initData[i].m_data = m_dataStorage + section.m_offset;
+            m_initData[i].m_pitch = section.m_pitch;
+            m_initData[i].m_slicePitch = section.m_slicePitch;
         }
     }
 

@@ -4,6 +4,13 @@
 
 namespace agl
 {
+    struct VulkanTextureInitData
+    {
+        const void* m_data = nullptr;
+        uint64 m_pitch = 0;
+        uint64 m_slicePitch = 0;
+    };
+
     class VulkanTexture : public TextureBase
     {
     public:
@@ -30,6 +37,10 @@ namespace agl
     private:
         virtual void InitResource() override;
         virtual void FreeResource() override;
+
+        void SetInitData( const ResourceInitData& initData );
+
+        std::vector<VulkanTextureInitData> m_initData;
     };
 
     class VulkanTexture2D : public VulkanTexture

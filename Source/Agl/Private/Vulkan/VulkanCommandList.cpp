@@ -173,7 +173,69 @@ namespace agl
 
     void VulkanCopyCommandListImpl::CopyResource( Texture* dest, Texture* src, bool bAsync )
     {
+        auto vulkanDest = static_cast<VulkanTexture*>( dest );
+        auto vulkanSrc = static_cast<VulkanTexture*>( src );
+
+        if ( ( vulkanDest == nullptr ) || ( vulkanSrc == nullptr ) )
+        {
+            return;
+        }
+
         m_barrierBatcher.Commit( *this );
+
+        const TextureDesc& desc = vulkanSrc->GetDesc();
+
+        /*
+        if ( bAsync )
+        {
+
+        }
+        else
+        */
+        {
+            VkImageCopy2 copyRegion = {
+                .sType = VK_STRUCTURE_TYPE_IMAGE_COPY_2,
+                .srcSubresource = {
+                    .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+                    .mipLevel = 0,
+                    .baseArrayLayer = 0,
+                    .layerCount = 1,
+                },
+                .srcOffset = {
+                    .x = 0,
+                    .y = 0,
+                    .z = 0,
+                },
+                .dstSubresource = {
+                    .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+                    .mipLevel = 0,
+                    .baseArrayLayer = 0,
+                    .layerCount = 1,
+                },
+                .dstOffset = {
+                    .x = 0,
+                    .y = 0,
+                    .z = 0,
+                },
+                .extent = {
+                    .width = desc.m_width,
+                    .height = desc.m_height,
+                    .depth = desc.m_depth,
+                },
+            };
+
+            VkCopyImageInfo2 copyInfo = {
+                .sType = VK_STRUCTURE_TYPE_COPY_IMAGE_INFO_2,
+                .srcImage = static_cast<VkImage>( vulkanSrc->Resource() ),
+                .srcImageLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+                .dstImage = static_cast<VkImage>( vulkanDest->Resource() ),
+                .dstImageLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                .regionCount = 1,
+                .pRegions = &copyRegion,
+            };
+
+            vkCmdCopyImage2( m_cmdListResource.m_commandBuffer, &copyInfo );
+        }
     }
 
     void VulkanCopyCommandListImpl::CopyResource( Buffer* dest, Buffer* src, bool bAsync, uint32 numByte )
