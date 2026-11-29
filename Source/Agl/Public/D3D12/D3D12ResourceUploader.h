@@ -84,14 +84,10 @@ namespace agl
 		~D3D12ResourceUploader();
 
 	private:
-		Microsoft::WRL::ComPtr<ID3D12CommandQueue> m_uploadQueue;
-
-		Microsoft::WRL::ComPtr<ID3D12CommandQueue> m_copyQueue;
-
 		Microsoft::WRL::ComPtr<ID3D12Fence> m_uploadFence;
 		uint64 m_uploadFenceValue = 0;
 		HANDLE m_uploadFenceEvent = nullptr;
-		
+
 		Microsoft::WRL::ComPtr<ID3D12Fence> m_copyFence;
 		uint64 m_copyFenceValue = 0;
 		HANDLE m_copyFenceEvent = nullptr;

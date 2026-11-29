@@ -68,7 +68,7 @@ namespace agl
 
 		CommandList()->CopyTextureRegion(
 			&destLocation,
-			intermediate.m_destArea.m_left, 
+			intermediate.m_destArea.m_left,
 			intermediate.m_destArea.m_top,
 			intermediate.m_destArea.m_front,
 			&srcLocation,
@@ -180,26 +180,7 @@ namespace agl
 	{
 		ID3D12Device& device = D3D12Device();
 
-		D3D12_COMMAND_QUEUE_DESC desc{
-			.Type = D3D12_COMMAND_LIST_TYPE_COPY,
-			.Priority = 0,
-			.Flags = D3D12_COMMAND_QUEUE_FLAG_NONE,
-			.NodeMask = 0
-		};
-
-		HRESULT hr = device.CreateCommandQueue( &desc, IID_PPV_ARGS( m_uploadQueue.GetAddressOf() ) );
-		if ( FAILED( hr ) )
-		{
-			return false;
-		}
-
-		hr = device.CreateCommandQueue( &desc, IID_PPV_ARGS( m_copyQueue.GetAddressOf() ) );
-		if ( FAILED( hr ) )
-		{
-			return false;
-		}
-
-		hr = device.CreateFence( m_uploadFenceValue, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS( m_uploadFence.GetAddressOf() ) );
+		HRESULT hr = device.CreateFence( m_uploadFenceValue, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS( m_uploadFence.GetAddressOf() ) );
 		if ( FAILED( hr ) )
 		{
 			return false;
@@ -256,9 +237,9 @@ namespace agl
 			uint64 fenceValue = m_uploadFenceValue;
 			++m_uploadFenceValue;
 
-			[[maybe_unused]] HRESULT hr = m_uploadQueue->Signal( m_uploadFence.Get(), fenceValue );
+			[[maybe_unused]] HRESULT hr = D3D12CopyCommandQueue().Signal( m_uploadFence.Get(), fenceValue );
 			assert( SUCCEEDED( hr ) );
-		
+
 			D3D12DirectCommandQueue().Wait( m_uploadFence.Get(), fenceValue );
 		}
 
@@ -286,7 +267,7 @@ namespace agl
 			uint64 fenceValue = m_copyFenceValue;
 			++m_copyFenceValue;
 
-			[[maybe_unused]] HRESULT hr = m_uploadQueue->Signal( m_copyFence.Get(), fenceValue );
+			[[maybe_unused]] HRESULT hr = D3D12CopyCommandQueue().Signal( m_copyFence.Get(), fenceValue );
 			assert( SUCCEEDED( hr ) );
 
 			D3D12DirectCommandQueue().Wait( m_copyFence.Get(), fenceValue );
@@ -303,8 +284,8 @@ namespace agl
 		context.RecordUploadCommand( dest, data, destOffset, numByte );
 
 		ID3D12CommandList* commandList[] = { context.CommandList() };
-		m_uploadQueue->ExecuteCommandLists( 1, commandList );
-		m_uploadQueue->Signal( context.Fence(), 1 );
+		D3D12CopyCommandQueue().ExecuteCommandLists( 1, commandList );
+		D3D12CopyCommandQueue().Signal( context.Fence(), 1 );
 	}
 
 	void D3D12ResourceUploader::Upload( D3D12Texture& dest, const void* data, uint32 srcRowSize, const CubeArea<uint32>* pDestArea, uint32 subresource )
@@ -317,8 +298,8 @@ namespace agl
 		context.RecordUploadCommand( dest, data, srcRowSize, pDestArea, subresource );
 
 		ID3D12CommandList* commandList[] = { context.CommandList() };
-		m_uploadQueue->ExecuteCommandLists( 1, commandList );
-		m_uploadQueue->Signal( context.Fence(), 1 );
+		D3D12CopyCommandQueue().ExecuteCommandLists( 1, commandList );
+		D3D12CopyCommandQueue().Signal( context.Fence(), 1 );
 	}
 
 	void D3D12ResourceUploader::Copy( D3D12Buffer& dest, D3D12Buffer& src, uint32 numByte )
@@ -331,8 +312,8 @@ namespace agl
 		context.RecordCopyCommand( dest, src, numByte );
 
 		ID3D12CommandList* commandList[] = { context.CommandList() };
-		m_copyQueue->ExecuteCommandLists( 1, commandList );
-		m_copyQueue->Signal( context.Fence(), 1 );
+		D3D12CopyCommandQueue().ExecuteCommandLists( 1, commandList );
+		D3D12CopyCommandQueue().Signal( context.Fence(), 1 );
 
 		if ( HasAnyFlags( dest.GetDesc().m_access, ResourceAccess::CpuRead ) )
 		{
@@ -350,8 +331,8 @@ namespace agl
 		context.RecordCopyCommand( dest, src );
 
 		ID3D12CommandList* commandList[] = { context.CommandList() };
-		m_copyQueue->ExecuteCommandLists( 1, commandList );
-		m_copyQueue->Signal( context.Fence(), 1);
+		D3D12CopyCommandQueue().ExecuteCommandLists( 1, commandList );
+		D3D12CopyCommandQueue().Signal( context.Fence(), 1 );
 
 		if ( HasAnyFlags( dest.GetDesc().m_access, ResourceAccess::CpuRead ) )
 		{
@@ -364,7 +345,7 @@ namespace agl
 		uint64 fenceValue = m_uploadFenceValue;
 		++m_uploadFenceValue;
 
-		[[maybe_unused]] HRESULT hr = m_uploadQueue->Signal( m_uploadFence.Get(), fenceValue );
+		[[maybe_unused]] HRESULT hr = D3D12CopyCommandQueue().Signal( m_uploadFence.Get(), fenceValue );
 		assert( SUCCEEDED( hr ) );
 
 		if ( m_uploadFence->GetCompletedValue() < fenceValue )
@@ -389,7 +370,7 @@ namespace agl
 		uint64 fenceValue = m_copyFenceValue;
 		++m_copyFenceValue;
 
-		[[maybe_unused]] HRESULT hr = m_copyQueue->Signal( m_copyFence.Get(), fenceValue );
+		[[maybe_unused]] HRESULT hr = D3D12CopyCommandQueue().Signal( m_copyFence.Get(), fenceValue );
 		assert( SUCCEEDED( hr ) );
 
 		if ( m_copyFence->GetCompletedValue() < fenceValue )

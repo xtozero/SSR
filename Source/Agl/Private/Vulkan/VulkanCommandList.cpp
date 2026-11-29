@@ -558,7 +558,8 @@ namespace agl
             }
         }
 
-        vkUpdateDescriptorSets( VulkanDevice(), writeDescriptorSets.size(), writeDescriptorSets.data(), 0, nullptr );
+        auto numWriteDescriptorSet = static_cast<uint32>( writeDescriptorSets.size() );
+        vkUpdateDescriptorSets( VulkanDevice(), numWriteDescriptorSet, writeDescriptorSets.data(), 0, nullptr );
 
         VkBindDescriptorSetsInfo bindDescriptorSetsInfo = {
             .sType = VK_STRUCTURE_TYPE_BIND_DESCRIPTOR_SETS_INFO,
@@ -925,8 +926,6 @@ namespace agl
     void VulkanCommandList::Prepare()
     {
         m_impl.Prepare();
-
-        m_isCommitted = false;
     }
 
     void VulkanCommandList::AddTransition( const ResourceTransition& transition )
@@ -964,12 +963,16 @@ namespace agl
 
         m_impl.Close();
 
-        VkSemaphoreSubmitInfo waitInfo = {
-            .sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO,
-            .semaphore = VulkanFrameSync().m_imageAvailable,
-            .stageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
-            .deviceIndex = 0,
-        };
+        RenderFrameArray<VkSemaphoreSubmitInfo> waitInfo;
+        for ( VkSemaphore waitSemaphore : m_waitSemaphores )
+        {
+            waitInfo.emplace_back( VkSemaphoreSubmitInfo{
+                .sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO,
+                .semaphore = waitSemaphore,
+                .stageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT,
+                .deviceIndex = 0,
+            } );
+        }
 
         VkCommandBufferSubmitInfo commandBufferSubmitInfo = {
             .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO,
@@ -979,14 +982,16 @@ namespace agl
 
         VkSubmitInfo2 submitInfo = {
             .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2,
-            .waitSemaphoreInfoCount = m_isCommitted ? 0u : 1u,
-            .pWaitSemaphoreInfos = m_isCommitted ? nullptr : &waitInfo,
+            .waitSemaphoreInfoCount = static_cast<uint32>( waitInfo.size() ),
+            .pWaitSemaphoreInfos = waitInfo.data(),
             .commandBufferInfoCount = 1,
             .pCommandBufferInfos = &commandBufferSubmitInfo
         };
 
         VkResult result = vkQueueSubmit2( m_impl.GetCommandQueue(), 1, &submitInfo, m_impl.GetFence() );
         assert( result == VK_SUCCESS );
+
+        m_waitSemaphores.clear();
 
         OnCommited();
     }
@@ -1107,6 +1112,11 @@ namespace agl
         return false;
     }
 
+    void VulkanCommandList::AddSubmitWaitSemaphore( VkSemaphore waitSemaphore )
+    {
+        m_waitSemaphores.emplace_back( waitSemaphore );
+    }
+
     void VulkanCommandList::Initialize()
     {
         m_impl.Initialize();
@@ -1114,8 +1124,6 @@ namespace agl
 
     void VulkanCommandList::OnCommited()
     {
-        m_isCommitted = true;
-
         m_impl.OnCommited();
     }
 }

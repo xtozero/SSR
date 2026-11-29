@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ICommandList.h"
+#include "InlineMemoryAllocator.h"
 #include "VulkanBarrierBatcher.h"
 #include "VulkanPipelineCache.h"
 
@@ -178,6 +179,8 @@ namespace agl
 
     class IVulkanCommandList : public ICommandList
     {
+    public:
+        virtual void AddSubmitWaitSemaphore( VkSemaphore waitSemaphore ) = 0;
     };
 
     class VulkanCommandList final : public IVulkanCommandList
@@ -231,6 +234,8 @@ namespace agl
 
         virtual bool CaptureTexture( Texture* texture, DirectX::ScratchImage& outResult ) override;
 
+        virtual void AddSubmitWaitSemaphore( VkSemaphore waitSemaphore ) override;
+
         void Initialize();
 
     private:
@@ -238,6 +243,6 @@ namespace agl
 
         VulkanCommandListImpl m_impl;
 
-        bool m_isCommitted = false;
+        std::vector<VkSemaphore, InlineAllocator<VkSemaphore, 2>> m_waitSemaphores;
     };
 }

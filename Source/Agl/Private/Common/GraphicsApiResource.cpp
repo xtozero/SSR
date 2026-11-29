@@ -148,4 +148,10 @@ namespace agl
 
 		return hash;
 	}
+
+	void DecomposeSubresource( uint32 subresource, const TextureDesc& desc, uint32& outMipLevel, uint32& outArrayIndex )
+	{
+		outMipLevel = subresource % desc.m_mipLevels;
+		outArrayIndex = subresource / desc.m_mipLevels;
+	}
 }

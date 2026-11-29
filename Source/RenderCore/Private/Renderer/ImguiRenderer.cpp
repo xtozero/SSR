@@ -335,6 +335,10 @@ namespace rendercore
 			}
 
 			Canvas& canvas = *m_imguiDrawInfo[i].m_canvas;
+			if ( i > 0 )
+			{
+				canvas.OnBeginFrameRendering();
+			}
 
 			agl::Texture* canvasTexture = canvas.Texture();
 			if ( ( canvasTexture == nullptr ) || ( canvasTexture->RTV() == nullptr ) )
@@ -370,10 +374,6 @@ namespace rendercore
 				[this, i]( CommandList& commandList ) mutable
 				{
 					const ImguiDrawInfo& imguiDrawInfo = m_imguiDrawInfo[i];
-					if ( i > 0 )
-					{
-						imguiDrawInfo.m_canvas->OnBeginFrameRendering();
-					}
 
 					float left = imguiDrawInfo.m_displayPos.x;
 					float right = imguiDrawInfo.m_displayPos.x + imguiDrawInfo.m_displaySize.x;

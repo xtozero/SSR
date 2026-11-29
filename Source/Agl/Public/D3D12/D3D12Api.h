@@ -24,6 +24,7 @@ namespace agl
 
 	ID3D12CommandQueue& D3D12DirectCommandQueue();
 	ID3D12CommandQueue& D3D12ComputeCommandQueue();
+	ID3D12CommandQueue& D3D12CopyCommandQueue();
 	ID3D12Device8& D3D12Device();
 	IDXGIFactory7& D3D12Factory();
 

@@ -11,8 +11,10 @@ namespace agl
 {
     void VulkanSwapchain::OnBeginFrameRendering()
     {
+        auto semaphore = m_frameSemaphores[m_bufferIndex].m_imageAvailable;
+
         constexpr uint64 MaxWaitTime = std::numeric_limits<uint64>::max();
-        VkResult result = vkAcquireNextImageKHR( VulkanDevice(), m_swapchain, MaxWaitTime, VulkanFrameSync().m_imageAvailable, VK_NULL_HANDLE, &m_imageIndex );
+        VkResult result = vkAcquireNextImageKHR( VulkanDevice(), m_swapchain, MaxWaitTime, semaphore, VK_NULL_HANDLE, &m_imageIndex );
         // assert( result == VK_SUCCESS );
 
         agl::Texture* backBuffer = Texture();
@@ -30,8 +32,9 @@ namespace agl
             .m_isBuffer = false,
         };
 
-        ICommandList* commandList = GetInterface<IAgl>()->GetCommandList();
+        auto commandList = static_cast<IVulkanCommandList*>( GetInterface<IAgl>()->GetCommandList() );
         commandList->AddTransition( transition );
+        commandList->AddSubmitWaitSemaphore( semaphore );
     }
 
     void VulkanSwapchain::OnEndFrameRendering()
@@ -57,9 +60,11 @@ namespace agl
 
     DeviceError VulkanSwapchain::Present( bool vSync, bool allowTearing )
     {
+        auto semaphore = m_frameSemaphores[m_bufferIndex].m_renderFinished;
+
         VkSemaphoreSubmitInfo signalInfo = {
             .sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO,
-            .semaphore = VulkanFrameSync().m_renderFinished,
+            .semaphore = semaphore,
             .stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,
             .deviceIndex = 0,
         };
@@ -73,7 +78,7 @@ namespace agl
         VkResult result = vkQueueSubmit2( VulkanGraphicsQueue(), 1, &submitInfo, VK_NULL_HANDLE );
         assert( result == VK_SUCCESS );
 
-        VkSemaphore waitSemaphores[] = { VulkanFrameSync().m_renderFinished };
+        VkSemaphore waitSemaphores[] = { semaphore };
 
         VkPresentInfoKHR presentInfo = {
             .sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR,
@@ -244,6 +249,21 @@ namespace agl
         }
 
         m_bufferIndex = 0;
+
+        m_frameSemaphores.resize( numSwapchainImages );
+
+        VkSemaphoreCreateInfo semaphoreCreateInfo = {
+            .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
+        };
+
+        for ( auto& semaphores : m_frameSemaphores )
+        {
+            result = vkCreateSemaphore( VulkanDevice(), &semaphoreCreateInfo, nullptr, &semaphores.m_imageAvailable );
+            assert( result == VK_SUCCESS );
+
+            result = vkCreateSemaphore( VulkanDevice(), &semaphoreCreateInfo, nullptr, &semaphores.m_renderFinished );
+            assert( result == VK_SUCCESS );
+        }
     }
 
     void VulkanSwapchain::FreeResource()
@@ -261,6 +281,20 @@ namespace agl
             vkDestroySurfaceKHR( VulkanInstance(), m_surface, nullptr );
             m_surface = VK_NULL_HANDLE;
         }
+
+        for ( auto& semaphores : m_frameSemaphores )
+        {
+            if ( semaphores.m_imageAvailable != VK_NULL_HANDLE )
+            {
+                vkDestroySemaphore( VulkanDevice(), semaphores.m_imageAvailable, nullptr );
+            }
+
+            if ( semaphores.m_renderFinished != VK_NULL_HANDLE )
+            {
+                vkDestroySemaphore( VulkanDevice(), semaphores.m_renderFinished, nullptr );
+            }
+        }
+        m_frameSemaphores.clear();
     }
 
     VulkanSwapchainSupportDetails VulkanSwapchain::QuerySwapchainSupportDetails() const

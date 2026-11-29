@@ -246,6 +246,7 @@ namespace agl
 		IDXGIFactory7& GetFactory() const;
 		ID3D12CommandQueue& GetDirectCommandQueue() const;
 		ID3D12CommandQueue& GetComputeCommandQueue() const;
+		ID3D12CommandQueue& GetCopyCommandQueue() const;
 
 		D3D12ResourceAllocator& GetAllocator();
 		D3D12QueryAllocator& GetQueryAllocator();
@@ -279,6 +280,7 @@ namespace agl
 		ComPtr<ID3D12Device8> m_device;
 		ComPtr<ID3D12CommandQueue> m_directCommandQueue;
 		ComPtr<ID3D12CommandQueue> m_computeCommandQueue;
+		ComPtr<ID3D12CommandQueue> m_copyCommandQueue;
 
 		ComPtr<ID3D12Fence> m_fence;
 		std::vector<uint64, InlineAllocator<uint64, 2>> m_fenceValues;
@@ -645,6 +647,11 @@ namespace agl
 		return *m_computeCommandQueue.Get();
 	}
 
+	ID3D12CommandQueue& Direct3D12::GetCopyCommandQueue() const
+	{
+		return *m_copyCommandQueue.Get();
+	}
+
 	D3D12ResourceAllocator& Direct3D12::GetAllocator()
 	{
 		return m_allocator;
@@ -794,6 +801,19 @@ namespace agl
 		};
 
 		hr = m_device->CreateCommandQueue( &computeQueueDesc, IID_PPV_ARGS( m_computeCommandQueue.GetAddressOf() ) );
+		if ( FAILED( hr ) )
+		{
+			return false;
+		}
+
+		D3D12_COMMAND_QUEUE_DESC copyQueueDesc{
+			.Type = D3D12_COMMAND_LIST_TYPE_COPY,
+			.Priority = 0,
+			.Flags = D3D12_COMMAND_QUEUE_FLAG_NONE,
+			.NodeMask = 0
+		};
+
+		hr = m_device->CreateCommandQueue( &copyQueueDesc, IID_PPV_ARGS( m_copyCommandQueue.GetAddressOf() ) );
 		if ( FAILED( hr ) )
 		{
 			return false;
@@ -1076,76 +1096,75 @@ namespace agl
 		return L"";
 	}
 
-	ID3D12CommandQueue& D3D12DirectCommandQueue()
+	static Direct3D12& GetD3D12()
 	{
 		auto d3d12Api = static_cast<Direct3D12*>( GetInterface<IAgl>() );
-		return d3d12Api->GetDirectCommandQueue();
+		return *d3d12Api;
+	}
+
+	ID3D12CommandQueue& D3D12DirectCommandQueue()
+	{
+		return GetD3D12().GetDirectCommandQueue();
 	}
 
 	ID3D12CommandQueue& D3D12ComputeCommandQueue()
 	{
-		auto d3d12Api = static_cast<Direct3D12*>( GetInterface<IAgl>() );
-		return d3d12Api->GetComputeCommandQueue();
+		return GetD3D12().GetComputeCommandQueue();
+	}
+
+	ID3D12CommandQueue& D3D12CopyCommandQueue()
+	{
+		return GetD3D12().GetCopyCommandQueue();
 	}
 
 	ID3D12Device8& D3D12Device()
 	{
-		auto d3d12Api = static_cast<Direct3D12*>( GetInterface<IAgl>() );
-		return d3d12Api->GetDevice();
+		return GetD3D12().GetDevice();
 	}
 
 	IDXGIFactory7& D3D12Factory()
 	{
-		auto d3d12Api = static_cast<Direct3D12*>( GetInterface<IAgl>() );
-		return d3d12Api->GetFactory();
+		return GetD3D12().GetFactory();
 	}
 
 	D3D12ResourceAllocator& D3D12Allocator()
 	{
-		auto d3d12Api = static_cast<Direct3D12*>( GetInterface<IAgl>() );
-		return d3d12Api->GetAllocator();
+		return GetD3D12().GetAllocator();
 	}
 
 	D3D12QueryAllocator& D3D12AllocatorForQuery()
 	{
-		auto d3d12Api = static_cast<Direct3D12*>( GetInterface<IAgl>() );
-		return d3d12Api->GetQueryAllocator();
+		return GetD3D12().GetQueryAllocator();
 	}
 
 	D3D12CommnadListResourcePool& D3D12CmdPool( D3D12_COMMAND_LIST_TYPE type )
 	{
-		auto d3d12Api = static_cast<Direct3D12*>( GetInterface<IAgl>() );
-		return d3d12Api->GetCmdPool( type );
+		return GetD3D12().GetCmdPool( type );
 	}
 
 	D3D12ResourceUploader& D3D12Uploader()
 	{
-		auto d3d12Api = static_cast<Direct3D12*>( GetInterface<IAgl>() );
-		return d3d12Api->GetUploader();
+		return GetD3D12().GetUploader();
 	}
 
 	D3D12BindlessManager& D3D12BindlessMgr()
 	{
-		auto d3d12Api = static_cast<Direct3D12*>( GetInterface<IAgl>() );
-		return d3d12Api->GetBindlessManager();
+		return GetD3D12().GetBindlessManager();
 	}
 
 	D3D12FrameResourceCollection& D3D12FrameResources()
 	{
-		auto d3d12Api = static_cast<Direct3D12*>( GetInterface<IAgl>() );
-		return d3d12Api->GetFrameResourceCollection();
+		return GetD3D12().GetFrameResourceCollection();
 	}
 
 	D3D12ViewDescriptorPool& D3D12DescriptorPoolForView()
 	{
-		auto d3d12Api = static_cast<Direct3D12*>( GetInterface<IAgl>() );
-		return d3d12Api->GetViewDescriptorPool();
+		return GetD3D12().GetViewDescriptorPool();
 	}
 
 	D3D12GlobalDescriptorHeap& D3D12GlobalDescHeap()
 	{
-		auto d3d12Api = static_cast<Direct3D12*>( GetInterface<IAgl>() );
-		return d3d12Api->GetGlobalDescriptorHeap();
+		return GetD3D12().GetGlobalDescriptorHeap();
 	}
 
 	Owner<IAgl*> CreateD3D12GraphicsApi()
@@ -1155,7 +1174,6 @@ namespace agl
 
 	uint32 GetFrameIndex()
 	{
-		auto d3d12Api = static_cast<Direct3D12*>( GetInterface<IAgl>() );
-		return d3d12Api->GetFrameIndex();
+		return GetD3D12().GetFrameIndex();
 	}
 }

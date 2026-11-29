@@ -77,11 +77,13 @@ namespace agl
 
                 if ( parameterType == ShaderParameterType::ConstantBuffer )
                 {
-                    parameterSize = compiler.get_declared_struct_size( spirvType );
+                    parameterSize = static_cast<uint32>( compiler.get_declared_struct_size( spirvType ) );
 
                     for ( size_t i = 0; i < spirvType.member_types.size(); ++i )
                     {
-                        std::string_view paramName = compiler.get_member_name( resource.base_type_id, i );
+                        auto memberIndex = static_cast<uint32>( i );
+
+                        std::string_view paramName = compiler.get_member_name( resource.base_type_id, memberIndex );
                         bool isBindlessParam = paramName.starts_with( BindlessIndexTag );
                         if ( isBindlessParam )
                         {
@@ -90,8 +92,8 @@ namespace agl
 
                         ShaderParameterType paramType = isBindlessParam ? ShaderParameterType::Bindless : ShaderParameterType::ConstantBufferValue;
 
-                        uint32 offset = compiler.type_struct_member_offset( spirvType, i );
-                        auto size = static_cast<uint32>( compiler.get_declared_struct_member_size( spirvType, i ) );
+                        uint32 offset = compiler.type_struct_member_offset( spirvType, memberIndex );
+                        auto size = static_cast<uint32>( compiler.get_declared_struct_member_size( spirvType, memberIndex ) );
 
                         outParameterMap.AddParameter( paramName.data(), bindingStage, paramType, parameterAccess, bindPoint, descriptorSet, offset, size );
                     }
@@ -196,8 +198,7 @@ namespace agl
 
         VulkanCommandListResourcePool& GetVulkanCmdPool( CommandListType type );
         VulkanDescriptorSetAllocator& GetVulkanFrameDescriptorSetAllocator();
-        VulkanFrameSyncContext GetVulkanFrameSyncContext() const;
-
+        VkFence GetVulkanFrameFence() const;
         VulkanFrameResourceCollection& GetFrameResourceCollection();
         VulkanResourceUploader& GetUploader();
 
@@ -220,7 +221,7 @@ namespace agl
         VkQueue m_vkComputeQueue = VK_NULL_HANDLE;
         VkQueue m_vkTransferQueue = VK_NULL_HANDLE;
 
-        std::vector<VulkanFrameSyncContext, InlineAllocator<VulkanFrameSyncContext, 2>> m_frameSyncContexts;
+        std::vector<VkFence, InlineAllocator<VkFence, 2>> m_frameFences;
 
         ShaderCompiler m_shaderCompiler;
 
@@ -271,11 +272,14 @@ namespace agl
         }
         m_commandList.clear();
 
-        for ( auto& frameSyncContext : m_frameSyncContexts )
+        for ( VkFence frameFence : m_frameFences )
         {
-            frameSyncContext.Destroy();
+            if ( frameFence != VK_NULL_HANDLE )
+            {
+                vkDestroyFence( GetVulkanDevice(), frameFence, nullptr );
+            }
         }
-        m_frameSyncContexts.clear();
+        m_frameFences.clear();
 
         for ( auto& cmdListResourcePool : m_cmdListResourcePools )
         {
@@ -315,8 +319,8 @@ namespace agl
         VulkanFrameResources().ReleaseResources();
         VulkanFrameDescriptorSetAllocator().Reset();
 
-        VkFence fence = GetVulkanFrameSyncContext().m_frameComplete;
-        VkResult result = vkResetFences( GetVulkanDevice(), 1, &fence );
+        VkFence frameFence = GetVulkanFrameFence();
+        VkResult result = vkResetFences( GetVulkanDevice(), 1, &frameFence );
         assert( result == VK_SUCCESS );
     }
 
@@ -327,14 +331,14 @@ namespace agl
             return;
         }
 
-        VkResult result = vkQueueSubmit2( GetVulkanGraphicsQueue(), 0, nullptr, GetVulkanFrameSyncContext().m_frameComplete );
+        VkFence frameFence = GetVulkanFrameFence();
+        VkResult result = vkQueueSubmit2( GetVulkanGraphicsQueue(), 0, nullptr, frameFence );
         assert( result == VK_SUCCESS );
 
         m_frameIndex = nextFrameIndex;
 
-        VkFence waitFence = GetVulkanFrameSyncContext().m_frameComplete;
         constexpr uint64 MaxWaitTime = std::numeric_limits<uint64>::max();
-        result = vkWaitForFences( GetVulkanDevice(), 1, &waitFence, VK_TRUE, MaxWaitTime );
+        result = vkWaitForFences( GetVulkanDevice(), 1, &frameFence, VK_TRUE, MaxWaitTime );
         assert( result == VK_SUCCESS );
     }
 
@@ -526,9 +530,9 @@ namespace agl
         return m_frameDescriptorSetAllocator[m_frameIndex];
     }
 
-    VulkanFrameSyncContext Vulkan::GetVulkanFrameSyncContext() const
+    VkFence Vulkan::GetVulkanFrameFence() const
     {
-        return m_frameSyncContexts[m_frameIndex];
+        return m_frameFences[m_frameIndex];
     }
 
     VulkanFrameResourceCollection& Vulkan::GetFrameResourceCollection()
@@ -699,10 +703,16 @@ namespace agl
         vkGetDeviceQueue( m_vkDevice, computeFamilyIndex, 0, &m_vkComputeQueue );
         vkGetDeviceQueue( m_vkDevice, transferFamilyIndex, 0, &m_vkTransferQueue );
 
-        m_frameSyncContexts.resize( DefaultAgl::GetBufferCount() );
-        for ( auto& frameSyncContext : m_frameSyncContexts )
+        m_frameFences.resize( DefaultAgl::GetBufferCount() );
+        for ( auto& frameFence : m_frameFences )
         {
-            if ( frameSyncContext.Initialize() == false )
+            VkFenceCreateInfo fenceCreateInfo = {
+                .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
+                .flags = VK_FENCE_CREATE_SIGNALED_BIT,
+            };
+
+            result = vkCreateFence( VulkanDevice(), &fenceCreateInfo, nullptr, &frameFence );
+            if ( result != VK_SUCCESS )
             {
                 return false;
             }
@@ -801,59 +811,6 @@ namespace agl
         return VK_NULL_HANDLE;
     }
 
-    bool VulkanFrameSyncContext::Initialize()
-    {
-        VkSemaphoreCreateInfo semaphoreCreateInfo = {
-            .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
-        };
-
-        VkResult result = vkCreateSemaphore( VulkanDevice(), &semaphoreCreateInfo, nullptr, &m_imageAvailable );
-        if ( result != VK_SUCCESS )
-        {
-            return false;
-        }
-
-        result = vkCreateSemaphore( VulkanDevice(), &semaphoreCreateInfo, nullptr, &m_renderFinished );
-        if ( result != VK_SUCCESS )
-        {
-            return false;
-        }
-
-        VkFenceCreateInfo fenceCreateInfo = {
-            .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
-            .flags = VK_FENCE_CREATE_SIGNALED_BIT,
-        };
-
-        result = vkCreateFence( VulkanDevice(), &fenceCreateInfo, nullptr, &m_frameComplete );
-        if ( result != VK_SUCCESS )
-        {
-            return false;
-        }
-
-        return true;
-    }
-
-    void VulkanFrameSyncContext::Destroy()
-    {
-        if ( m_imageAvailable != VK_NULL_HANDLE )
-        {
-            vkDestroySemaphore( VulkanDevice(), m_imageAvailable, nullptr );
-            m_imageAvailable = VK_NULL_HANDLE;
-        }
-
-        if ( m_renderFinished != VK_NULL_HANDLE )
-        {
-            vkDestroySemaphore( VulkanDevice(), m_renderFinished, nullptr );
-            m_renderFinished = VK_NULL_HANDLE;
-        }
-
-        if ( m_frameComplete != VK_NULL_HANDLE )
-        {
-            vkDestroyFence( VulkanDevice(), m_frameComplete, nullptr );
-            m_frameComplete = VK_NULL_HANDLE;
-        }
-    }
-
     Owner<IAgl*> CreateVulkanGraphicsApi()
     {
         return new Vulkan();
@@ -913,11 +870,6 @@ namespace agl
     VulkanDescriptorSetAllocator& VulkanFrameDescriptorSetAllocator()
     {
         return GetVulkan().GetVulkanFrameDescriptorSetAllocator();
-    }
-
-    VulkanFrameSyncContext VulkanFrameSync()
-    {
-        return GetVulkan().GetVulkanFrameSyncContext();
     }
 
     VulkanFrameResourceCollection& VulkanFrameResources()

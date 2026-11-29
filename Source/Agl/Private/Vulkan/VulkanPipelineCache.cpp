@@ -79,7 +79,9 @@ namespace agl
         std::copy( std::begin( vkStrides ), std::end( vkStrides ), std::begin( m_vertexBufferStrides ) );
         m_numVertexBuffers = numBuffers;
 
-        vkCmdBindVertexBuffers2( commandBuffer, startSlot, numBuffers, vkBuffers, vkOffsets, vkSizes, vkStrides );
+        // Use vkCmdBindVertexBuffers2 if dynamic vertex strides are required.
+        // vkCmdBindVertexBuffers2( commandBuffer, startSlot, numBuffers, vkBuffers, vkOffsets, vkSizes, vkStrides );
+        vkCmdBindVertexBuffers( commandBuffer, startSlot, numBuffers, vkBuffers, vkOffsets );
     }
 
     void VulkanPipelineCache::BindIndexBuffer( VkCommandBuffer commandBuffer, const Buffer* indexBuffer, uint32 indexOffset )

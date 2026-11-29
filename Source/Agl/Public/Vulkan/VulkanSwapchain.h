@@ -69,6 +69,13 @@ namespace agl
         VkSurfaceKHR m_surface = VK_NULL_HANDLE;
         VkSwapchainKHR m_swapchain = VK_NULL_HANDLE;
 
+        struct Semaphores
+        {
+            VkSemaphore m_imageAvailable = VK_NULL_HANDLE;
+            VkSemaphore m_renderFinished = VK_NULL_HANDLE;
+        };
+        std::vector<Semaphores, InlineAllocator<Semaphores, 2>> m_frameSemaphores;
+
         uint32 m_bufferIndex = 0;
         mutable uint32 m_imageIndex = 0;
         std::vector<RefHandle<agl::Texture>, InlineAllocator<RefHandle<agl::Texture>, 2>> m_backBuffers;

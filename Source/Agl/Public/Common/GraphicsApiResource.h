@@ -852,4 +852,6 @@ namespace agl
 			return !( lhs == rhs );
 		}
 	};
+
+	void DecomposeSubresource( uint32 subresource, const TextureDesc& desc, uint32& outMipLevel, uint32& outArrayIndex );
 }
