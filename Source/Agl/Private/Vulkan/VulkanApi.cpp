@@ -113,8 +113,21 @@ namespace agl
             for ( const Resource& resource : shaderResources.storage_buffers )
             {
                 auto parameterType = ShaderParameterType::Buffer;
-                bool isReadOnly = compiler.has_decoration( resource.id, spv::DecorationNonWritable );
+                bool isReadOnly = false;
+
+                const auto& baseType = compiler.get_type( resource.base_type_id );
+                for ( uint32_t i = 0; i < baseType.member_types.size(); ++i )
+                {
+                    if ( compiler.has_member_decoration( resource.base_type_id, i, spv::DecorationNonWritable ) )
+                    {
+                        isReadOnly = true;
+                        break;
+                    }
+                }
+
                 auto parameterAccess = isReadOnly ? ShaderParameterAccess::ReadOnly : ShaderParameterAccess::ReadWrite;
+
+                auto flags = compiler.get_buffer_block_flags(resource.id);
 
                 AddParameter( resource, parameterType, parameterAccess );
             }
@@ -375,11 +388,24 @@ namespace agl
 
     LockedResource Vulkan::Lock( Texture* texture, ResourceLockFlag lockFlag, uint32 subResource )
     {
-        return {};
+        auto vulkanTexture = static_cast<VulkanTexture*>( texture );
+        if ( vulkanTexture == nullptr )
+        {
+            return {};
+        }
+
+        return vulkanTexture->Lock( subResource );
     }
 
     void Vulkan::UnLock( Texture* texture, uint32 subResource )
     {
+        auto vulkanTexture = static_cast<VulkanTexture*>( texture );
+        if ( vulkanTexture == nullptr )
+        {
+            return;
+        }
+
+        vulkanTexture->UnLock( subResource );
     }
 
     void Vulkan::GetRendererMultiSampleOption( MultiSampleOption* option )
@@ -678,6 +704,8 @@ namespace agl
             .features = {
                 .geometryShader = VK_TRUE,
                 .samplerAnisotropy = VK_TRUE,
+                .shaderStorageImageReadWithoutFormat = VK_TRUE,
+                .shaderStorageImageWriteWithoutFormat = VK_TRUE,
             }
         };
 

@@ -65,13 +65,13 @@ namespace agl
 {
     void VulkanBuffer::CreateShaderResource()
     {
-        m_srv = new VulkanBufferShaderResourceView( *this );
+        m_srv = new VulkanBufferShaderResourceView( *this, m_view );
         m_srv->Init();
     }
 
     void VulkanBuffer::CreateUnorderedAccess()
     {
-        m_uav = new VulkanBufferUnorderedAccessView( *this );
+        m_uav = new VulkanBufferUnorderedAccessView( *this, m_view );
         m_uav->Init();
     }
 
@@ -226,6 +226,15 @@ namespace agl
             return;
         }
 
+        bool needSRV = HasAnyFlags( m_desc.m_bindType, ResourceBindType::ShaderResource );
+        bool needUAV = HasAnyFlags( m_desc.m_bindType, ResourceBindType::RandomAccess );
+        bool isTexelBuffer = ( m_desc.m_format != ResourceFormat::Unknown )
+                && ( needSRV || needUAV );
+        if ( isTexelBuffer )
+        {
+            CreateView();
+        }
+
         if ( HasAnyFlags( m_desc.m_bindType, ResourceBindType::ShaderResource ) )
         {
             CreateShaderResource();
@@ -241,6 +250,7 @@ namespace agl
     {
         m_srv = nullptr;
         m_uav = nullptr;
+        m_view = nullptr;
 
         if ( m_buffer != VK_NULL_HANDLE )
         {
@@ -263,5 +273,11 @@ namespace agl
     void VulkanBuffer::FreeResource()
     {
         DestroyBuffer();
+    }
+
+    void VulkanBuffer::CreateView()
+    {
+        m_view = new VulkanBufferView( *this );
+        m_view->Init();
     }
 }

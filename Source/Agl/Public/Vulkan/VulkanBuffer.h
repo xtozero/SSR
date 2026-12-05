@@ -6,6 +6,8 @@
 
 namespace agl
 {
+    class VulkanBufferView;
+
     class VulkanBuffer : public Buffer
     {
     public:
@@ -39,7 +41,11 @@ namespace agl
         virtual void InitResource() override;
         virtual void FreeResource() override;
 
+        void CreateView();
+
         VkBuffer m_buffer = VK_NULL_HANDLE;
         VkDeviceMemory m_deviceMemory = VK_NULL_HANDLE;
+
+        RefHandle<VulkanBufferView> m_view;
     };
 }

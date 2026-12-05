@@ -7,47 +7,47 @@ namespace agl
         switch ( format )
         {
         case ResourceFormat::Unknown:
-            break;
+            return VK_FORMAT_UNDEFINED;
         case ResourceFormat::R32G32B32A32_TYPELESS:
             break;
         case ResourceFormat::R32G32B32A32_FLOAT:
             return VK_FORMAT_R32G32B32A32_SFLOAT;
         case ResourceFormat::R32G32B32A32_UINT:
-            break;
+            return VK_FORMAT_R32G32B32A32_UINT;
         case ResourceFormat::R32G32B32A32_SINT:
-            break;
+            return VK_FORMAT_R32G32B32A32_SINT;
         case ResourceFormat::R32G32B32_TYPELESS:
             break;
         case ResourceFormat::R32G32B32_FLOAT:
-            break;
+            return VK_FORMAT_R32G32B32_SFLOAT;
         case ResourceFormat::R32G32B32_UINT:
-            break;
+            return VK_FORMAT_R32G32B32_UINT;
         case ResourceFormat::R32G32B32_SINT:
-            break;
+            return VK_FORMAT_R32G32B32_SINT;
         case ResourceFormat::R16G16B16A16_TYPELESS:
             break;
         case ResourceFormat::R16G16B16A16_FLOAT:
-            break;
+            return VK_FORMAT_R16G16B16A16_SFLOAT;
         case ResourceFormat::R16G16B16A16_UNORM:
-            break;
+            return VK_FORMAT_R16G16B16A16_UNORM;
         case ResourceFormat::R16G16B16A16_UINT:
-            break;
+            return VK_FORMAT_R16G16B16A16_UINT;
         case ResourceFormat::R16G16B16A16_SNORM:
-            break;
+            return VK_FORMAT_R16G16B16A16_SNORM;
         case ResourceFormat::R16G16B16A16_SINT:
-            break;
+            return VK_FORMAT_R16G16B16A16_SINT;
         case ResourceFormat::R32G32_TYPELESS:
             break;
         case ResourceFormat::R32G32_FLOAT:
             return VK_FORMAT_R32G32_SFLOAT;
         case ResourceFormat::R32G32_UINT:
-            break;
+            return VK_FORMAT_R32G32_UINT;
         case ResourceFormat::R32G32_SINT:
-            break;
+            return VK_FORMAT_R32G32_SINT;
         case ResourceFormat::R32G8X24_TYPELESS:
             break;
         case ResourceFormat::D32_FLOAT_S8X24_UINT:
-            break;
+            return VK_FORMAT_D32_SFLOAT_S8_UINT;
         case ResourceFormat::R32_FLOAT_X8X24_TYPELESS:
             break;
         case ResourceFormat::X32_TYPELESS_G8X24_UINT:
@@ -59,7 +59,7 @@ namespace agl
         case ResourceFormat::R10G10B10A2_UINT:
             return VK_FORMAT_A2B10G10R10_UINT_PACK32;
         case ResourceFormat::R11G11B10_FLOAT:
-            break;
+            return VK_FORMAT_B10G11R11_UFLOAT_PACK32;
         case ResourceFormat::R8G8B8A8_TYPELESS:
             break;
         case ResourceFormat::R8G8B8A8_UNORM:
@@ -67,38 +67,37 @@ namespace agl
         case ResourceFormat::R8G8B8A8_UNORM_SRGB:
             return VK_FORMAT_R8G8B8A8_SRGB;
         case ResourceFormat::R8G8B8A8_UINT:
-            break;
+            return VK_FORMAT_R8G8B8A8_UINT;
         case ResourceFormat::R8G8B8A8_SNORM:
-            break;
+            return VK_FORMAT_R8G8B8A8_SNORM;
         case ResourceFormat::R8G8B8A8_SINT:
-            break;
+            return VK_FORMAT_R8G8B8A8_SINT;
         case ResourceFormat::R16G16_TYPELESS:
             break;
         case ResourceFormat::R16G16_FLOAT:
             return VK_FORMAT_R16G16_SFLOAT;
         case ResourceFormat::R16G16_UNORM:
-            break;
+            return VK_FORMAT_R16G16_UNORM;
         case ResourceFormat::R16G16_UINT:
-            break;
+            return VK_FORMAT_R16G16_UINT;
         case ResourceFormat::R16G16_SNORM:
-            break;
+            return VK_FORMAT_R16G16_SNORM;
         case ResourceFormat::R16G16_SINT:
-            break;
+            return VK_FORMAT_R16G16_SINT;
         case ResourceFormat::R32_TYPELESS:
             break;
         case ResourceFormat::D32_FLOAT:
-            break;
+            return VK_FORMAT_D32_SFLOAT;
         case ResourceFormat::R32_FLOAT:
             return VK_FORMAT_R32_SFLOAT;
         case ResourceFormat::R32_UINT:
-            break;
+            return VK_FORMAT_R32_UINT;
         case ResourceFormat::R32_SINT:
-            break;
+            return VK_FORMAT_R32_SINT;
         case ResourceFormat::R24G8_TYPELESS:
             break;
         case ResourceFormat::D24_UNORM_S8_UINT:
             return VK_FORMAT_D24_UNORM_S8_UINT;
-            break;
         case ResourceFormat::R24_UNORM_X8_TYPELESS:
             break;
         case ResourceFormat::X24_TYPELESS_G8_UINT:
@@ -106,47 +105,47 @@ namespace agl
         case ResourceFormat::R8G8_TYPELESS:
             break;
         case ResourceFormat::R8G8_UNORM:
-            break;
+            return VK_FORMAT_R8G8_UNORM;
         case ResourceFormat::R8G8_UINT:
-            break;
+            return VK_FORMAT_R8G8_UINT;
         case ResourceFormat::R8G8_SNORM:
-            break;
+            return VK_FORMAT_R8G8_SNORM;
         case ResourceFormat::R8G8_SINT:
-            break;
+            return VK_FORMAT_R8G8_SINT;
         case ResourceFormat::R16_TYPELESS:
             break;
         case ResourceFormat::R16_FLOAT:
-            break;
+            return VK_FORMAT_R16_SFLOAT;
         case ResourceFormat::D16_UNORM:
-            break;
+            return VK_FORMAT_D16_UNORM;
         case ResourceFormat::R16_UNORM:
-            break;
+            return VK_FORMAT_R16_UNORM;
         case ResourceFormat::R16_UINT:
-            break;
+            return VK_FORMAT_R16_UINT;
         case ResourceFormat::R16_SNORM:
-            break;
+            return VK_FORMAT_R16_SNORM;
         case ResourceFormat::R16_SINT:
-            break;
+            return VK_FORMAT_R16_SINT;
         case ResourceFormat::R8_TYPELESS:
             break;
         case ResourceFormat::R8_UNORM:
-            break;
+            return VK_FORMAT_R8_UNORM;
         case ResourceFormat::R8_UINT:
-            break;
+            return VK_FORMAT_R8_UINT;
         case ResourceFormat::R8_SNORM:
-            break;
+            return VK_FORMAT_R8_SNORM;
         case ResourceFormat::R8_SINT:
-            break;
+            return VK_FORMAT_R8_SINT;
         case ResourceFormat::A8_UNORM:
-            break;
+            return VK_FORMAT_A8_UNORM;
         case ResourceFormat::R1_UNORM:
             break;
         case ResourceFormat::R9G9B9E5_SHAREDEXP:
-            break;
+            return VK_FORMAT_E5B9G9R9_UFLOAT_PACK32;
         case ResourceFormat::R8G8_B8G8_UNORM:
-            break;
+            return VK_FORMAT_G8B8G8R8_422_UNORM;
         case ResourceFormat::G8R8_G8B8_UNORM:
-            break;
+            return VK_FORMAT_B8G8R8G8_422_UNORM;
         case ResourceFormat::BC1_TYPELESS:
             break;
         case ResourceFormat::BC1_UNORM:
@@ -156,27 +155,27 @@ namespace agl
         case ResourceFormat::BC2_TYPELESS:
             break;
         case ResourceFormat::BC2_UNORM:
-            break;
+            return VK_FORMAT_BC2_UNORM_BLOCK;
         case ResourceFormat::BC2_UNORM_SRGB:
-            break;
+            return VK_FORMAT_BC2_SRGB_BLOCK;
         case ResourceFormat::BC3_TYPELESS:
             break;
         case ResourceFormat::BC3_UNORM:
-            break;
+            return VK_FORMAT_BC3_UNORM_BLOCK;
         case ResourceFormat::BC3_UNORM_SRGB:
-            break;
+            return VK_FORMAT_BC3_SRGB_BLOCK;
         case ResourceFormat::BC4_TYPELESS:
             break;
         case ResourceFormat::BC4_UNORM:
-            break;
+            return VK_FORMAT_BC4_UNORM_BLOCK;
         case ResourceFormat::BC4_SNORM:
-            break;
+            return VK_FORMAT_BC4_SNORM_BLOCK;
         case ResourceFormat::BC5_TYPELESS:
             break;
         case ResourceFormat::BC5_UNORM:
-            break;
+            return VK_FORMAT_BC5_UNORM_BLOCK;
         case ResourceFormat::BC5_SNORM:
-            break;
+            return VK_FORMAT_BC5_SNORM_BLOCK;
         case ResourceFormat::B5G6R5_UNORM:
             break;
         case ResourceFormat::B5G5R5A1_UNORM:
@@ -198,19 +197,19 @@ namespace agl
         case ResourceFormat::BC6H_TYPELESS:
             break;
         case ResourceFormat::BC6H_UF16:
-            break;
+            return VK_FORMAT_BC6H_UFLOAT_BLOCK;
         case ResourceFormat::BC6H_SF16:
-            break;
+            return VK_FORMAT_BC6H_SFLOAT_BLOCK;
         case ResourceFormat::BC7_TYPELESS:
             break;
         case ResourceFormat::BC7_UNORM:
-            break;
+            return VK_FORMAT_BC7_UNORM_BLOCK;
         case ResourceFormat::BC7_UNORM_SRGB:
-            break;
-        default:
-            assert( false );
-            return VK_FORMAT_UNDEFINED;
+            return VK_FORMAT_BC7_SRGB_BLOCK;
         }
+
+        assert( false );
+        return VK_FORMAT_UNDEFINED;
     }
 
     ResourceFormat VulkanFlagConverter::ConvertToResourceFormat( VkFormat format )
@@ -218,7 +217,7 @@ namespace agl
         switch ( format )
         {
         case VK_FORMAT_UNDEFINED:
-            break;
+            return ResourceFormat::Unknown;
         case VK_FORMAT_R4G4_UNORM_PACK8:
             break;
         case VK_FORMAT_R4G4B4A4_UNORM_PACK16:
@@ -236,31 +235,31 @@ namespace agl
         case VK_FORMAT_A1R5G5B5_UNORM_PACK16:
             break;
         case VK_FORMAT_R8_UNORM:
-            break;
+            return ResourceFormat::R8_UNORM;
         case VK_FORMAT_R8_SNORM:
-            break;
+            return ResourceFormat::R8_SNORM;
         case VK_FORMAT_R8_USCALED:
             break;
         case VK_FORMAT_R8_SSCALED:
             break;
         case VK_FORMAT_R8_UINT:
-            break;
+            return ResourceFormat::R8_UINT;
         case VK_FORMAT_R8_SINT:
-            break;
+            return ResourceFormat::R8_SINT;
         case VK_FORMAT_R8_SRGB:
             break;
         case VK_FORMAT_R8G8_UNORM:
-            break;
+            return ResourceFormat::R8G8_UNORM;
         case VK_FORMAT_R8G8_SNORM:
-            break;
+            return ResourceFormat::R8G8_SNORM;
         case VK_FORMAT_R8G8_USCALED:
             break;
         case VK_FORMAT_R8G8_SSCALED:
             break;
         case VK_FORMAT_R8G8_UINT:
-            break;
+            return ResourceFormat::R8G8_UINT;
         case VK_FORMAT_R8G8_SINT:
-            break;
+            return ResourceFormat::R8G8_SINT;
         case VK_FORMAT_R8G8_SRGB:
             break;
         case VK_FORMAT_R8G8B8_UNORM:
@@ -294,17 +293,17 @@ namespace agl
         case VK_FORMAT_R8G8B8A8_UNORM:
             return ResourceFormat::R8G8B8A8_UNORM;
         case VK_FORMAT_R8G8B8A8_SNORM:
-            break;
+            return ResourceFormat::R8G8B8A8_SNORM;
         case VK_FORMAT_R8G8B8A8_USCALED:
             break;
         case VK_FORMAT_R8G8B8A8_SSCALED:
             break;
         case VK_FORMAT_R8G8B8A8_UINT:
-            break;
+            return ResourceFormat::R8G8B8A8_UINT;
         case VK_FORMAT_R8G8B8A8_SINT:
-            break;
+            return ResourceFormat::R8G8B8A8_SINT;
         case VK_FORMAT_R8G8B8A8_SRGB:
-            break;
+            return ResourceFormat::R8G8B8A8_UNORM_SRGB;
         case VK_FORMAT_B8G8R8A8_UNORM:
             break;
         case VK_FORMAT_B8G8R8A8_SNORM:
@@ -346,7 +345,7 @@ namespace agl
         case VK_FORMAT_A2R10G10B10_SINT_PACK32:
             break;
         case VK_FORMAT_A2B10G10R10_UNORM_PACK32:
-            break;
+            return ResourceFormat::R10G10B10A2_UNORM;
         case VK_FORMAT_A2B10G10R10_SNORM_PACK32:
             break;
         case VK_FORMAT_A2B10G10R10_USCALED_PACK32:
@@ -354,37 +353,37 @@ namespace agl
         case VK_FORMAT_A2B10G10R10_SSCALED_PACK32:
             break;
         case VK_FORMAT_A2B10G10R10_UINT_PACK32:
-            break;
+            return ResourceFormat::R10G10B10A2_UINT;
         case VK_FORMAT_A2B10G10R10_SINT_PACK32:
             break;
         case VK_FORMAT_R16_UNORM:
-            break;
+            return ResourceFormat::R16_UNORM;
         case VK_FORMAT_R16_SNORM:
-            break;
+            return ResourceFormat::R16_SNORM;
         case VK_FORMAT_R16_USCALED:
             break;
         case VK_FORMAT_R16_SSCALED:
             break;
         case VK_FORMAT_R16_UINT:
-            break;
+            return ResourceFormat::R16_UINT;
         case VK_FORMAT_R16_SINT:
-            break;
+            return ResourceFormat::R16_SINT;
         case VK_FORMAT_R16_SFLOAT:
-            break;
+            return ResourceFormat::R16_FLOAT;
         case VK_FORMAT_R16G16_UNORM:
-            break;
+            return ResourceFormat::R16G16_UNORM;
         case VK_FORMAT_R16G16_SNORM:
-            break;
+            return ResourceFormat::R16G16_SNORM;
         case VK_FORMAT_R16G16_USCALED:
             break;
         case VK_FORMAT_R16G16_SSCALED:
             break;
         case VK_FORMAT_R16G16_UINT:
-            break;
+            return ResourceFormat::R16G16_UINT;
         case VK_FORMAT_R16G16_SINT:
-            break;
+            return ResourceFormat::R16G16_SINT;
         case VK_FORMAT_R16G16_SFLOAT:
-            break;
+            return ResourceFormat::R16G16_FLOAT;
         case VK_FORMAT_R16G16B16_UNORM:
             break;
         case VK_FORMAT_R16G16B16_SNORM:
@@ -400,43 +399,43 @@ namespace agl
         case VK_FORMAT_R16G16B16_SFLOAT:
             break;
         case VK_FORMAT_R16G16B16A16_UNORM:
-            break;
+            return ResourceFormat::R16G16B16A16_UNORM;
         case VK_FORMAT_R16G16B16A16_SNORM:
-            break;
+            return ResourceFormat::R16G16B16A16_SNORM;
         case VK_FORMAT_R16G16B16A16_USCALED:
             break;
         case VK_FORMAT_R16G16B16A16_SSCALED:
             break;
         case VK_FORMAT_R16G16B16A16_UINT:
-            break;
+            return ResourceFormat::R16G16B16A16_UINT;
         case VK_FORMAT_R16G16B16A16_SINT:
-            break;
+            return ResourceFormat::R16G16B16A16_SINT;
         case VK_FORMAT_R16G16B16A16_SFLOAT:
-            break;
+            return ResourceFormat::R16G16B16A16_FLOAT;
         case VK_FORMAT_R32_UINT:
-            break;
+            return ResourceFormat::R32_UINT;
         case VK_FORMAT_R32_SINT:
-            break;
+            return ResourceFormat::R32_SINT;
         case VK_FORMAT_R32_SFLOAT:
-            break;
+            return ResourceFormat::R32_FLOAT;
         case VK_FORMAT_R32G32_UINT:
-            break;
+            return ResourceFormat::R32G32_UINT;
         case VK_FORMAT_R32G32_SINT:
-            break;
+            return ResourceFormat::R32G32_SINT;
         case VK_FORMAT_R32G32_SFLOAT:
-            break;
+            return ResourceFormat::R32G32_FLOAT;
         case VK_FORMAT_R32G32B32_UINT:
-            break;
+            return ResourceFormat::R32G32B32_UINT;
         case VK_FORMAT_R32G32B32_SINT:
-            break;
+            return ResourceFormat::R32G32B32_SINT;
         case VK_FORMAT_R32G32B32_SFLOAT:
-            break;
+            return ResourceFormat::R32G32B32_FLOAT;
         case VK_FORMAT_R32G32B32A32_UINT:
-            break;
+            return ResourceFormat::R32G32B32A32_UINT;
         case VK_FORMAT_R32G32B32A32_SINT:
-            break;
+            return ResourceFormat::R32G32B32A32_SINT;
         case VK_FORMAT_R32G32B32A32_SFLOAT:
-            break;
+            return ResourceFormat::R32G32B32A32_FLOAT;
         case VK_FORMAT_R64_UINT:
             break;
         case VK_FORMAT_R64_SINT:
@@ -462,23 +461,23 @@ namespace agl
         case VK_FORMAT_R64G64B64A64_SFLOAT:
             break;
         case VK_FORMAT_B10G11R11_UFLOAT_PACK32:
-            break;
+            return ResourceFormat::R11G11B10_FLOAT;
         case VK_FORMAT_E5B9G9R9_UFLOAT_PACK32:
-            break;
+            return ResourceFormat::R9G9B9E5_SHAREDEXP;
         case VK_FORMAT_D16_UNORM:
-            break;
+            return ResourceFormat::D16_UNORM;
         case VK_FORMAT_X8_D24_UNORM_PACK32:
             break;
         case VK_FORMAT_D32_SFLOAT:
-            break;
+            return ResourceFormat::D32_FLOAT;
         case VK_FORMAT_S8_UINT:
             break;
         case VK_FORMAT_D16_UNORM_S8_UINT:
             break;
         case VK_FORMAT_D24_UNORM_S8_UINT:
-            break;
+            return ResourceFormat::D24_UNORM_S8_UINT;
         case VK_FORMAT_D32_SFLOAT_S8_UINT:
-            break;
+            return ResourceFormat::D32_FLOAT_S8X24_UINT;
         case VK_FORMAT_BC1_RGB_UNORM_BLOCK:
             break;
         case VK_FORMAT_BC1_RGB_SRGB_BLOCK:
@@ -488,29 +487,29 @@ namespace agl
         case VK_FORMAT_BC1_RGBA_SRGB_BLOCK:
             break;
         case VK_FORMAT_BC2_UNORM_BLOCK:
-            break;
+            return ResourceFormat::BC2_UNORM;
         case VK_FORMAT_BC2_SRGB_BLOCK:
-            break;
+            return ResourceFormat::BC2_UNORM_SRGB;
         case VK_FORMAT_BC3_UNORM_BLOCK:
-            break;
+            return ResourceFormat::BC3_UNORM;
         case VK_FORMAT_BC3_SRGB_BLOCK:
-            break;
+            return ResourceFormat::BC3_UNORM_SRGB;
         case VK_FORMAT_BC4_UNORM_BLOCK:
-            break;
+            return ResourceFormat::BC4_UNORM;
         case VK_FORMAT_BC4_SNORM_BLOCK:
-            break;
+            return ResourceFormat::BC4_SNORM;
         case VK_FORMAT_BC5_UNORM_BLOCK:
-            break;
+            return ResourceFormat::BC5_UNORM;
         case VK_FORMAT_BC5_SNORM_BLOCK:
-            break;
+            return ResourceFormat::BC5_SNORM;
         case VK_FORMAT_BC6H_UFLOAT_BLOCK:
-            break;
+            return ResourceFormat::BC6H_UF16;
         case VK_FORMAT_BC6H_SFLOAT_BLOCK:
-            break;
+            return ResourceFormat::BC6H_SF16;
         case VK_FORMAT_BC7_UNORM_BLOCK:
-            break;
+            return ResourceFormat::BC7_UNORM;
         case VK_FORMAT_BC7_SRGB_BLOCK:
-            break;
+            return ResourceFormat::BC7_UNORM_SRGB;
         case VK_FORMAT_ETC2_R8G8B8_UNORM_BLOCK:
             break;
         case VK_FORMAT_ETC2_R8G8B8_SRGB_BLOCK:
@@ -588,9 +587,9 @@ namespace agl
         case VK_FORMAT_ASTC_12x12_SRGB_BLOCK:
             break;
         case VK_FORMAT_G8B8G8R8_422_UNORM:
-            break;
+            return ResourceFormat::R8G8_B8G8_UNORM;
         case VK_FORMAT_B8G8R8G8_422_UNORM:
-            break;
+            return ResourceFormat::G8R8_G8B8_UNORM;
         case VK_FORMAT_G8_B8_R8_3PLANE_420_UNORM:
             break;
         case VK_FORMAT_G8_B8R8_2PLANE_420_UNORM:
@@ -698,7 +697,7 @@ namespace agl
         case VK_FORMAT_A1B5G5R5_UNORM_PACK16:
             break;
         case VK_FORMAT_A8_UNORM:
-            break;
+            return ResourceFormat::A8_UNORM;
         case VK_FORMAT_PVRTC1_2BPP_UNORM_BLOCK_IMG:
             break;
         case VK_FORMAT_PVRTC1_4BPP_UNORM_BLOCK_IMG:
@@ -815,10 +814,10 @@ namespace agl
             break;
         case VK_FORMAT_MAX_ENUM:
             break;
-        default:
-            assert( false );
-            return ResourceFormat::Unknown;
         }
+
+        assert( false );
+        return ResourceFormat::Unknown;
     }
 
     VkMemoryPropertyFlags VulkanFlagConverter::ConvertToMemoryPropertyFlags( ResourceAccess resourceAccess )
@@ -848,6 +847,11 @@ namespace agl
             vkPipelineStageFlags2 |= VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
         }
 
+        if ( HasAnyFlags( resourceState, ResourceState::DepthWrite | ResourceState::DepthRead ) )
+        {
+            vkPipelineStageFlags2 |= ( VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT );
+        }
+
         if ( HasAnyFlags( resourceState, ResourceState::CopySource ) )
         {
             vkPipelineStageFlags2 |= VK_PIPELINE_STAGE_2_TRANSFER_BIT;
@@ -873,6 +877,16 @@ namespace agl
         if ( HasAnyFlags( resourceState, ResourceState::RenderTarget ) )
         {
             vkAccessFlags2 |= VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
+        }
+
+        if ( HasAnyFlags( resourceState, ResourceState::DepthWrite ) )
+        {
+            vkAccessFlags2 |= ( VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT );
+        }
+
+        if ( HasAnyFlags( resourceState, ResourceState::DepthRead ) )
+        {
+            vkAccessFlags2 |= VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT;
         }
 
         if ( HasAnyFlags( resourceState, ResourceState::CopySource ) )
@@ -907,6 +921,11 @@ namespace agl
             return VK_IMAGE_LAYOUT_GENERAL;
         }
 
+        if ( HasAnyFlags( resourceState, ResourceState::DepthWrite | ResourceState::DepthRead ) )
+        {
+            return VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+        }
+
         if ( HasAnyFlags( resourceState, ResourceState::NonPixelShaderResource | ResourceState::PixelShaderResource ) )
         {
             return VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
@@ -934,8 +953,7 @@ namespace agl
     {
         VkImageAspectFlags vkImageAspectFlags = VK_IMAGE_ASPECT_COLOR_BIT;
 
-        if ( HasAnyFlags( resourceState, ResourceState::DepthRead )
-            || HasAnyFlags( resourceState, ResourceState::DepthWrite ) )
+        if ( HasAnyFlags( resourceState, ResourceState::DepthRead | ResourceState::DepthWrite ) )
         {
             // TODO
             return VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT;
@@ -1341,5 +1359,6 @@ namespace agl
         }
 
         assert( false && "Invalid parameter type" );
+        return VK_DESCRIPTOR_TYPE_MAX_ENUM;
     }
 }

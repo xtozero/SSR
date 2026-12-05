@@ -28,4 +28,27 @@ namespace agl
     {
         return m_stencilClearValue;
     }
+
+    void VulkanBufferView::InitResource()
+    {
+        VkBufferViewCreateInfo createInfo = {
+            .sType = VK_STRUCTURE_TYPE_BUFFER_VIEW_CREATE_INFO,
+            .buffer = static_cast<VkBuffer>( m_owner->Resource() ),
+            .format = VulkanFlagConverter::ConvertToFormat( m_owner->GetDesc().m_format ),
+            .offset = 0,
+            .range = VK_WHOLE_SIZE,
+        };
+
+        VkResult result = vkCreateBufferView( VulkanDevice(), &createInfo, nullptr, &m_view );
+        assert( result == VK_SUCCESS );
+    }
+
+    void VulkanBufferView::FreeResource()
+    {
+        if ( m_view != VK_NULL_HANDLE )
+        {
+            vkDestroyBufferView( VulkanDevice(), m_view, nullptr );
+            m_view = VK_NULL_HANDLE;
+        }
+    }
 }

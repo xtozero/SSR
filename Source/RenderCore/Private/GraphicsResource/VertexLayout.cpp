@@ -24,6 +24,7 @@ namespace rendercore
 			ar << desc.m_layoutData[i].m_index;
 			ar << desc.m_layoutData[i].m_format;
 			ar << desc.m_layoutData[i].m_slot;
+			ar << desc.m_layoutData[i].m_stride;
 			ar << desc.m_layoutData[i].m_instanceDataStep;
 			ar << desc.m_layoutData[i].m_name;
 		}

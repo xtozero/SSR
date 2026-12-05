@@ -68,7 +68,9 @@ namespace agl
             const TextureDesc& desc = vulkanTexture->GetDesc();
 
             VkImageViewType viewType = VK_IMAGE_VIEW_TYPE_3D;
-            if ( IsTexture2D( desc ) )
+            bool isTexture2D = IsTexture2D( desc );
+            constexpr bool isRTV = std::is_same_v<BaseClass, RenderTargetView>;
+            if ( isTexture2D || isRTV )
             {
                 if ( HasAnyFlags( desc.m_miscFlag, ResourceMisc::TextureCube ) )
                 {
@@ -100,7 +102,7 @@ namespace agl
                     .baseMipLevel = 0,
                     .levelCount = desc.m_mipLevels,
                     .baseArrayLayer = 0,
-                    .layerCount = desc.m_depth,
+                    .layerCount = ( isTexture2D || isRTV ) ? desc.m_depth : 1,
                 }
             };
 
@@ -172,85 +174,105 @@ namespace agl
         uint8 m_stencilClearValue = 0;
     };
 
-    template <typename BaseClass>
-    class VulkanBufferViewBase : public BaseClass
+    class VulkanBufferView : public GraphicsApiResource
     {
     public:
-        explicit VulkanBufferViewBase( const VulkanBuffer& owner ) noexcept
-            : BaseClass( owner ) {}
+        VkBufferView Resource() const
+        {
+            return m_view;
+        }
 
-        VulkanBufferViewBase( const VulkanBufferViewBase& other )
+        explicit VulkanBufferView( const VulkanBuffer& owner ) noexcept
+            : m_owner( &owner ) {}
+
+        VulkanBufferView( const VulkanBufferView& other )
         {
             *this = other;
         }
 
-        VulkanBufferViewBase& operator=( const VulkanBufferViewBase& other )
+        VulkanBufferView& operator=( const VulkanBufferView& other )
         {
-            BaseClass::operator=( other );
-
             if ( this != &other )
             {
+                m_owner = other.m_owner;
                 m_view = other.m_view;
             }
 
             return *this;
         }
 
-        VulkanBufferViewBase( VulkanBufferViewBase&& other ) noexcept
+        VulkanBufferView( VulkanBufferView&& other ) noexcept
         {
             *this = std::move( other );
         }
 
-        VulkanBufferViewBase& operator=( VulkanBufferViewBase&& other ) noexcept
+        VulkanBufferView& operator=( VulkanBufferView&& other ) noexcept
         {
-            BaseClass::operator=( std::move( other ) );
-
             if ( this != &other )
             {
+                m_owner = other.m_owner;
                 m_view = other.m_view;
 
+                other.m_view = nullptr;
                 other.m_view = VK_NULL_HANDLE;
             }
 
             return *this;
         }
 
-    protected:
+    private:
+        virtual void InitResource() override;
+        virtual void FreeResource() override;
+
+        const VulkanBuffer* m_owner = nullptr;
         VkBufferView m_view = VK_NULL_HANDLE;
+    };
+
+    class VulkanBufferShaderResourceView final : public ShaderResourceView
+    {
+    public:
+        VkBufferView Resource() const
+        {
+            return m_view->Resource();
+        }
+
+        VulkanBufferShaderResourceView( const GpuResource& owner, const RefHandle<VulkanBufferView>& view )
+            : ShaderResourceView( owner )
+            , m_view( view ) {};
 
     private:
-        virtual void InitResource() override
-        {
-
-        }
-
+        virtual void InitResource() override {}
         virtual void FreeResource() override
         {
-            BaseClass::FreeResource();
+            ShaderResourceView::FreeResource();
 
-            if ( m_view != VK_NULL_HANDLE )
-            {
-                vkDestroyBufferView( VulkanDevice(), m_view, nullptr );
-                m_view = VK_NULL_HANDLE;
-            }
+            m_view = nullptr;
         }
+
+        RefHandle<VulkanBufferView> m_view;
     };
 
-    class VulkanBufferShaderResourceView final : public VulkanBufferViewBase<ShaderResourceView>
+    class VulkanBufferUnorderedAccessView final : public UnorderedAccessView
     {
-        using BaseClass = VulkanBufferViewBase<ShaderResourceView>;
-
     public:
-        using BaseClass::VulkanBufferViewBase;
-        using BaseClass::operator=;
-    };
+        VkBufferView Resource() const
+        {
+            return m_view->Resource();
+        }
 
-    class VulkanBufferUnorderedAccessView final : public VulkanBufferViewBase<UnorderedAccessView>
-    {
-        using BaseClass = VulkanBufferViewBase<UnorderedAccessView>;
+        VulkanBufferUnorderedAccessView( const GpuResource& owner, const RefHandle<VulkanBufferView>& view )
+            : UnorderedAccessView( owner )
+            , m_view( view ) {};
 
-    public:
-        using BaseClass::VulkanBufferViewBase;
-        using BaseClass::operator=;
+    private:
+        virtual void InitResource() override {}
+        virtual void FreeResource() override
+        {
+            UnorderedAccessView::FreeResource();
+
+            m_view = nullptr;
+        }
+
+        RefHandle<VulkanBufferView> m_view;
     };
 }

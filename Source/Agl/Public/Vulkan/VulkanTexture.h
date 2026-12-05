@@ -19,6 +19,9 @@ namespace agl
         virtual void CreateShaderResource( std::optional<ResourceFormat> overrideFormat = {} ) override;
         virtual void CreateUnorderedAccess( std::optional<ResourceFormat> overrideFormat = {} ) override;
 
+        virtual LockedResource Lock( uint32 subResource = 0 );
+        virtual void UnLock( uint32 subResource = 0 );
+
         VulkanTexture( const TextureDesc& desc, const char* debugName, ResourceState initialState, const ResourceInitData* initData );
         VulkanTexture() = default;
         VulkanTexture( const VulkanTexture& ) = delete;
@@ -51,5 +54,14 @@ namespace agl
 
         VulkanTexture2D( const TextureDesc& desc, const char* debugName, ResourceState initialState, const ResourceInitData* initData );
         VulkanTexture2D( VkImage image, const char* debugName, const TextureDesc& desc );
+    };
+
+    class VulkanTexture3D : public VulkanTexture
+    {
+    public:
+        virtual void CreateRenderTarget( std::optional<ResourceFormat> overrideFormat = {} ) override;
+        virtual void CreateDepthStencil( std::optional<ResourceFormat> overrideFormat = {} ) override {}
+
+        VulkanTexture3D( const TextureDesc& desc, const char* debugName, ResourceState initialState, const ResourceInitData* initData );
     };
 }

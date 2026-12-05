@@ -62,6 +62,8 @@ namespace agl
 		uint32 m_numScissorRects = 0;
 
 		RenderTargetView* m_rtvs[D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT] = {};
+		uint32 m_numRenderTargets = 0;
+
 		DepthStencilView* m_dsv = nullptr;
 
 		ID3D12DescriptorHeap* m_descriptorHeaps[2] = {};

@@ -227,6 +227,7 @@ namespace agl
 
     void VulkanPipelineCache::BeginRenderPass( const RasterOutputAttachments& attachments )
     {
+        std::memset( m_rtvs, 0, sizeof( m_rtvs ) );
         for ( size_t i = 0; i < attachments.m_rtAttachments.size(); ++i )
         {
             m_rtvs[i] = static_cast<VulkanImageRenderTargetView*>( attachments.m_rtAttachments[i].m_view );

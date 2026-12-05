@@ -24,7 +24,7 @@ namespace
 {
     bool IsMouseClick( const UserInput& input )
     {
-        return ( input.m_code == UserInputCode::UIC_MOUSE_LEFT ) 
+        return ( input.m_code == UserInputCode::UIC_MOUSE_LEFT )
             || ( input.m_code == UserInputCode::UIC_MOUSE_RIGHT )
             || ( input.m_code == UserInputCode::UIC_MOUSE_MIDDLE );
     }

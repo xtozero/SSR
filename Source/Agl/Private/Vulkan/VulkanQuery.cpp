@@ -41,7 +41,8 @@ namespace agl
 
     uint64 VulkanOcclusionTest::GetNumSamplePassed()
     {
-        return 0;
+        // TODO
+        return 1;
     }
 
     bool VulkanOcclusionTest::IsDataReady() const

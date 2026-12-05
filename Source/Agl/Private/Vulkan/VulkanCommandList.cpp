@@ -386,10 +386,12 @@ namespace agl
         RenderFrameArray<VkWriteDescriptorSet> writeDescriptorSets;
         RenderFrameArray<VkDescriptorImageInfo> imageInfos;
         RenderFrameArray<VkDescriptorBufferInfo> bufferInfos;
+        RenderFrameArray<VkBufferView> bufferViews;
 
         writeDescriptorSets.reserve( numBindings );
         imageInfos.reserve( numBindings );
         bufferInfos.reserve( numBindings );
+        bufferViews.reserve( numBindings );
 
         auto AddWriteDescriptorSet = [&writeDescriptorSets, &descriptorSet](
             uint32 bindPoint,
@@ -427,15 +429,26 @@ namespace agl
                 VulkanFrameResources().RegisterResource( srv->GetOwner() );
                 if ( srv->IsBuffer() )
                 {
-                    assert( parameterInfo.m_srvs[i].m_type == ShaderParameterType::Buffer );
+                    ShaderParameterType paramType = parameterInfo.m_srvs[i].m_type;
+                    assert( ( paramType == ShaderParameterType::Buffer ) || ( paramType == ShaderParameterType::TexelBuffer ) );
                     auto vulkanBuffer = static_cast<const VulkanBuffer*>( srv->GetOwner() );
 
-                    auto& info = bufferInfos.emplace_back();
-                    info.buffer = static_cast<VkBuffer>( vulkanBuffer->Resource() );
-                    info.offset = 0;
-                    info.range = vulkanBuffer->Size();
+                    if ( paramType == ShaderParameterType::Buffer )
+                    {
+                        auto& info = bufferInfos.emplace_back();
+                        info.buffer = static_cast<VkBuffer>( vulkanBuffer->Resource() );
+                        info.offset = 0;
+                        info.range = vulkanBuffer->Size();
 
-                    AddWriteDescriptorSet( parameterInfo.m_srvs[i].m_bindPoint, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, nullptr, &info, nullptr );
+                        AddWriteDescriptorSet( parameterInfo.m_srvs[i].m_bindPoint, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, nullptr, &info, nullptr );
+                    }
+                    else
+                    {
+                        auto vulkanSRV = static_cast<VulkanBufferShaderResourceView*>( srv.Get() );
+                        bufferViews.emplace_back( vulkanSRV->Resource() );
+
+                        AddWriteDescriptorSet( parameterInfo.m_srvs[i].m_bindPoint, VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER, nullptr, nullptr, &bufferViews.back() );
+                    }
                 }
                 else
                 {
@@ -469,15 +482,26 @@ namespace agl
                 VulkanFrameResources().RegisterResource( uav->GetOwner() );
                 if ( uav->IsBuffer() )
                 {
-                    assert( parameterInfo.m_uavs[i].m_type == ShaderParameterType::Buffer );
+                    ShaderParameterType paramType = parameterInfo.m_uavs[i].m_type;
+                    assert( ( paramType == ShaderParameterType::Buffer ) || ( paramType == ShaderParameterType::TexelBuffer ) );
                     auto vulkanBuffer = static_cast<const VulkanBuffer*>( uav->GetOwner() );
 
-                    auto& info = bufferInfos.emplace_back();
-                    info.buffer = static_cast<VkBuffer>( vulkanBuffer->Resource() );
-                    info.offset = 0;
-                    info.range = vulkanBuffer->Size();
+                    if ( paramType == ShaderParameterType::Buffer )
+                    {
+                        auto& info = bufferInfos.emplace_back();
+                        info.buffer = static_cast<VkBuffer>( vulkanBuffer->Resource() );
+                        info.offset = 0;
+                        info.range = vulkanBuffer->Size();
 
-                    AddWriteDescriptorSet( parameterInfo.m_uavs[i].m_bindPoint, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, nullptr, &info, nullptr );
+                        AddWriteDescriptorSet( parameterInfo.m_uavs[i].m_bindPoint, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, nullptr, &info, nullptr );
+                    }
+                    else
+                    {
+                        auto vulkanUAV = static_cast<VulkanBufferUnorderedAccessView*>( uav.Get() );
+                        bufferViews.emplace_back( vulkanUAV->Resource() );
+
+                        AddWriteDescriptorSet( parameterInfo.m_srvs[i].m_bindPoint, VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER, nullptr, nullptr, &bufferViews.back() );
+                    }
                 }
                 else
                 {
@@ -742,7 +766,7 @@ namespace agl
                 .resolveMode = VK_RESOLVE_MODE_NONE,
                 .resolveImageView = VK_NULL_HANDLE,
                 .resolveImageLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-                .loadOp = ( rtAttachment.m_loadAction == RasterOutputLoadAction::Clear ) ? VK_ATTACHMENT_LOAD_OP_CLEAR : VK_ATTACHMENT_LOAD_OP_DONT_CARE,
+                .loadOp = ( rtAttachment.m_loadAction == RasterOutputLoadAction::Clear ) ? VK_ATTACHMENT_LOAD_OP_CLEAR : VK_ATTACHMENT_LOAD_OP_LOAD,
                 .storeOp = VK_ATTACHMENT_STORE_OP_STORE,
                 .clearValue = vkClearValue,
             };
@@ -768,7 +792,7 @@ namespace agl
                 .sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO,
                 .imageView = vulkanDSV->GetImageView(),
                 .imageLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL,
-                .loadOp = ( attachments.m_dsAttachment.m_loadAction == RasterOutputLoadAction::Clear ) ? VK_ATTACHMENT_LOAD_OP_CLEAR : VK_ATTACHMENT_LOAD_OP_DONT_CARE,
+                .loadOp = ( attachments.m_dsAttachment.m_loadAction == RasterOutputLoadAction::Clear ) ? VK_ATTACHMENT_LOAD_OP_CLEAR : VK_ATTACHMENT_LOAD_OP_LOAD,
                 .storeOp = VK_ATTACHMENT_STORE_OP_STORE,
                 .clearValue = vkClearValue,
             };

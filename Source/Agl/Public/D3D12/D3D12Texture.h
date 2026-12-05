@@ -104,8 +104,6 @@ namespace agl
 
 		D3D12Texture2D( const TextureDesc& desc, const char* debugName, ResourceState initialState, const ResourceInitData* initData );
 		D3D12Texture2D( ID3D12Resource* texture, const char* debugName, const float4& clearColor, const D3D12_RESOURCE_DESC* desc = nullptr );
-
-	private:
 	};
 
 	class D3D12Texture3D final : public D3D12Texture
@@ -115,7 +113,5 @@ namespace agl
 		virtual void CreateDepthStencil( [[maybe_unused]] std::optional<ResourceFormat> overrideFormat = {} ) override {};
 
 		D3D12Texture3D( const TextureDesc& desc, const char* debugName, ResourceState initialState, const ResourceInitData* initData );
-
-	private:
 	};
 }

@@ -56,7 +56,7 @@ namespace rendercore
 	{
 		agl::ResourceState beforState = resource.GetResourceState();
 
-		if ( beforState == agl::ResourceState::UnorderedAccess 
+		if ( beforState == agl::ResourceState::UnorderedAccess
 			&& afterState == agl::ResourceState::UnorderedAccess )
 		{
 			commandList.AddUavBarrier( UavBarrier( resource ) );
@@ -75,7 +75,7 @@ namespace rendercore
 
 			for ( const PassResource& resource : resourceSet )
 			{
-				if (resource.m_ptr->m_isForUpload)
+				if ( resource.m_ptr->m_isForUpload )
 				{
 					// Do not transition the resource state from GenericRead if it is in the UploadHeap.
 					continue;
@@ -204,7 +204,7 @@ namespace rendercore
 					m_resourceWrites.emplace( renderTargetTex, RenderGraphResourceFlag::Texture | RenderGraphResourceFlag::RTV );
 				}
 			}
-			
+
 			if ( auto depthStencilTex = m_rasterOutput->m_depthStencil.m_texture )
 			{
 				if ( m_rasterOutput->m_depthStencilReadOnly )

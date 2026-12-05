@@ -5,6 +5,14 @@
 #include <queue>
 #include <stack>
 
+namespace
+{
+	bool IsForUpload( agl::ResourceAccess access )
+	{
+		return ( access != agl::ResourceAccess::Readback ) && HasAnyFlags( access, agl::ResourceAccess::CpuWrite );
+	}
+}
+
 namespace rendercore
 {
 	void RenderGraph::Execute()
@@ -22,7 +30,7 @@ namespace rendercore
 			pass->Execute( commandList );
 
 			ExecutePassEpilogue( *pass );
-			
+
 			std::destroy_at( pass );
 		}
 
@@ -51,7 +59,7 @@ namespace rendercore
 		rgTexture->m_ref = texture;
 		rgTexture->m_desc = texture->GetDesc();
 		rgTexture->m_isExternal = true;
-		rgTexture->m_isForUpload = HasAnyFlags( rgTexture->m_desc.m_access, agl::ResourceAccess::CpuWrite );
+		rgTexture->m_isForUpload = IsForUpload( rgTexture->m_desc.m_access );
 
 		m_textures.emplace_back( rgTexture );
 		m_externalTextures.emplace( texture, rgTexture );
@@ -75,7 +83,7 @@ namespace rendercore
 		rgBuffer->m_ref = buffer;
 		rgBuffer->m_desc = buffer->GetDesc();
 		rgBuffer->m_isExternal = true;
-		rgBuffer->m_isForUpload = HasAnyFlags( rgBuffer->m_desc.m_access, agl::ResourceAccess::CpuWrite );
+		rgBuffer->m_isForUpload = IsForUpload( rgBuffer->m_desc.m_access );
 
 		m_buffers.emplace_back( rgBuffer );
 		m_externalBuffers.emplace( buffer, rgBuffer );
@@ -126,7 +134,7 @@ namespace rendercore
 
 		rgTexture->m_name = name;
 		rgTexture->m_desc = desc;
-		rgTexture->m_isForUpload = HasAnyFlags( desc.m_access, agl::ResourceAccess::CpuWrite );
+		rgTexture->m_isForUpload = IsForUpload( desc.m_access );
 
 		m_textures.emplace_back( rgTexture );
 
@@ -140,7 +148,7 @@ namespace rendercore
 
 		rgBuffer->m_name = name;
 		rgBuffer->m_desc = desc;
-		rgBuffer->m_isForUpload = HasAnyFlags( desc.m_access, agl::ResourceAccess::CpuWrite );
+		rgBuffer->m_isForUpload = IsForUpload( desc.m_access );
 
 		m_buffers.emplace_back( rgBuffer );
 

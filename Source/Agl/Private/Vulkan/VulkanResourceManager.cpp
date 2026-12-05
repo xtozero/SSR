@@ -322,15 +322,19 @@ namespace agl
             .alphaToOneEnable = VK_FALSE,
         };
 
+        constexpr VkColorComponentFlags allWriteMask = VK_COLOR_COMPONENT_R_BIT
+                | VK_COLOR_COMPONENT_G_BIT
+                | VK_COLOR_COMPONENT_B_BIT
+                | VK_COLOR_COMPONENT_A_BIT;
         static VkPipelineColorBlendAttachmentState defaultColorBlendAttachmentState[MaxRendertagets] = {
-            { .blendEnable = VK_FALSE },
-            { .blendEnable = VK_FALSE },
-            { .blendEnable = VK_FALSE },
-            { .blendEnable = VK_FALSE },
-            { .blendEnable = VK_FALSE },
-            { .blendEnable = VK_FALSE },
-            { .blendEnable = VK_FALSE },
-            { .blendEnable = VK_FALSE },
+            { .blendEnable = VK_FALSE, .colorWriteMask = allWriteMask },
+            { .blendEnable = VK_FALSE, .colorWriteMask = allWriteMask },
+            { .blendEnable = VK_FALSE, .colorWriteMask = allWriteMask },
+            { .blendEnable = VK_FALSE, .colorWriteMask = allWriteMask },
+            { .blendEnable = VK_FALSE, .colorWriteMask = allWriteMask },
+            { .blendEnable = VK_FALSE, .colorWriteMask = allWriteMask },
+            { .blendEnable = VK_FALSE, .colorWriteMask = allWriteMask },
+            { .blendEnable = VK_FALSE, .colorWriteMask = allWriteMask },
         };
 
         static VkDynamicState dynamicStates[] = { VK_DYNAMIC_STATE_VIEWPORT_WITH_COUNT, VK_DYNAMIC_STATE_SCISSOR_WITH_COUNT };

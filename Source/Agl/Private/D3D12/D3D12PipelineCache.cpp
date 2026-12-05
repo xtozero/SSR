@@ -41,6 +41,8 @@ namespace agl
 		m_numScissorRects = 0;
 
 		std::memset( m_rtvs, 0, sizeof( m_rtvs ) );
+		m_numRenderTargets = 0;
+
 		m_dsv = nullptr;
 
 		std::memset( m_descriptorHeaps, 0, sizeof( m_descriptorHeaps ) );
@@ -134,7 +136,7 @@ namespace agl
 
 		DXGI_FORMAT rtvFormats[MaxRendertagets] = {};
 		size_t numRTV = 0;
-		for ( uint32 i = 0; i < MaxRendertagets; ++i )
+		for ( uint32 i = 0; i < m_numRenderTargets; ++i )
 		{
 			if ( auto d3d12RTV = static_cast<D3D12RenderTargetView*>( m_rtvs[i] ) )
 			{
@@ -786,6 +788,7 @@ namespace agl
 	{
 		assert( pRenderTargets != nullptr );
 		if ( m_dsv == depthStencil
+			&& m_numRenderTargets == renderTargetCount
 			&& std::equal( pRenderTargets, pRenderTargets + renderTargetCount, std::begin( m_rtvs ) ) )
 		{
 			return;
@@ -815,7 +818,9 @@ namespace agl
 		}
 
 		std::copy_n( pRenderTargets, renderTargetCount, std::begin( m_rtvs ) );
+		m_numRenderTargets = renderTargetCount;
 		m_dsv = depthStencil;
+
 		commandList.OMSetRenderTargets( renderTargetCount, rtvs, false, depthStencil ? &dsv : nullptr );
 	}
 }

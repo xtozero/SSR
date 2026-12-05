@@ -74,6 +74,7 @@ namespace agl
 		if ( aglType == AglType::Vulkan )
 		{
 			args.push_back( L"-spirv" );
+			args.push_back( L"-fspv-use-unknown-image-format" );
 			args.push_back( L"-fvk-auto-shift-bindings" );
 			args.insert( std::end( args ), { L"-fvk-bind-globals", m_vulkanBindMapping[static_cast<int32>( type )][0].c_str(), L"0" } );
 			args.insert( std::end( args ), { L"-fvk-b-shift", m_vulkanBindMapping[static_cast<int32>( type )][0].c_str(), L"0" } );

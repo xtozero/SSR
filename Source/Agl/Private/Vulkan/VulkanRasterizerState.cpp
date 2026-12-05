@@ -18,8 +18,7 @@ namespace
             .rasterizerDiscardEnable = VK_FALSE,
             .polygonMode = VulkanFlagConverter::ConvertToPolygonMode( desc.m_fillMode ),
             .cullMode = VulkanFlagConverter::ConvertToCullMode( desc.m_cullMode ),
-            // Invert front-face winding to compensate for negative viewport height.
-            .frontFace = desc.m_frontCounterClockwise ? VK_FRONT_FACE_CLOCKWISE : VK_FRONT_FACE_COUNTER_CLOCKWISE,
+            .frontFace = desc.m_frontCounterClockwise ? VK_FRONT_FACE_COUNTER_CLOCKWISE : VK_FRONT_FACE_CLOCKWISE,
             .depthBiasEnable = depthBiasEnable,
             .depthBiasConstantFactor = static_cast<float>( desc.m_depthBias ),
             .depthBiasClamp = desc.m_depthBiasClamp,

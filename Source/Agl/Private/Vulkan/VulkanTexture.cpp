@@ -13,12 +13,20 @@ namespace
 {
     VkImageCreateFlags ConvertToVkImageCreateFlags( const TextureDesc& desc )
     {
+        VkImageCreateFlags flags = 0;
+
         if ( HasAnyFlags( desc.m_miscFlag, ResourceMisc::TextureCube ) )
         {
-            return VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT;
+            flags |= VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT;
         }
 
-        return 0;
+        if ( HasAnyFlags( desc.m_miscFlag, ResourceMisc::Texture3D )
+            && HasAnyFlags( desc.m_bindType, ResourceBindType::RenderTarget ) )
+        {
+            flags |= VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT;
+        }
+
+        return flags;
     }
 
     VkImageType ConvertToVkImageType( const TextureDesc& desc )
@@ -95,6 +103,60 @@ namespace agl
         }
     }
 
+    LockedResource VulkanTexture::Lock( uint32 subResource )
+    {
+        assert( HasAnyFlags( GetDesc().m_access, ResourceAccess::CpuRead ) );
+
+        VkMemoryMapInfo mapInfo = {
+            .sType = VK_STRUCTURE_TYPE_MEMORY_MAP_INFO,
+            .memory = m_deviceMemory,
+            .size = VK_WHOLE_SIZE,
+        };
+
+        void* data = nullptr;
+        if ( vkMapMemory2( VulkanDevice(), &mapInfo, &data ) != VK_SUCCESS )
+        {
+            return {};
+        }
+
+        uint32 mipLevel = 0;
+        uint32 arrayIndex = 0;
+        DecomposeSubresource( subResource, m_desc, mipLevel, arrayIndex );
+
+        VkImageSubresource subresource =
+        {
+            .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+            .mipLevel = mipLevel,
+            .arrayLayer = arrayIndex,
+        };
+
+        VkSubresourceLayout layout = {};
+
+        vkGetImageSubresourceLayout( VulkanDevice(), m_image, &subresource, &layout );
+
+        LockedResource result = {
+            .m_data = static_cast<uint8*>( data ) + layout.offset,
+            .m_rowPitch = layout.rowPitch,
+            .m_depthPitch = layout.depthPitch
+        };
+
+        return result;
+    }
+
+    void VulkanTexture::UnLock( uint32 subResource )
+    {
+        if ( m_deviceMemory == VK_NULL_HANDLE )
+        {
+            return;
+        }
+
+        VkMemoryUnmapInfo unmapInfo = {
+            .sType = VK_STRUCTURE_TYPE_MEMORY_UNMAP_INFO,
+            .memory = m_deviceMemory,
+        };
+        vkUnmapMemory2( VulkanDevice(), &unmapInfo );
+    }
+
     VulkanTexture::VulkanTexture( const TextureDesc& desc, const char* debugName, ResourceState initialState, const ResourceInitData* initData )
         : TextureBase( desc, debugName, initialState, initData )
     {
@@ -123,7 +185,7 @@ namespace agl
             .mipLevels = m_desc.m_mipLevels,
             .arrayLayers = isTexture3D ? 1 : m_desc.m_depth,
             .samples = VK_SAMPLE_COUNT_1_BIT,
-            .tiling = VK_IMAGE_TILING_OPTIMAL,
+            .tiling = HasAllFlags( m_desc.m_access, ResourceAccess::Readback ) ? VK_IMAGE_TILING_LINEAR : VK_IMAGE_TILING_OPTIMAL,
             .usage = ConvertToVkImageUsage( m_desc ),
             .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
             .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
@@ -269,5 +331,21 @@ namespace agl
 
         Rename( Name( debugName ) );
         m_desc = desc;
+    }
+
+    void VulkanTexture3D::CreateRenderTarget( std::optional<ResourceFormat> overrideFormat )
+    {
+        ColorF clearColor = ColorF::Black;
+        if ( m_desc.m_clearValue )
+        {
+            clearColor = m_desc.m_clearValue->m_color;
+        }
+
+        m_rtv = new VulkanImageRenderTargetView( *this, clearColor );
+        m_rtv->Init();
+    }
+
+    VulkanTexture3D::VulkanTexture3D( const TextureDesc& desc, const char* debugName, ResourceState initialState, const ResourceInitData* initData )
+    {
     }
 }
