@@ -11,6 +11,13 @@ namespace agl
 {
 	class ICommandListBase;
 
+	struct TextureInitData
+	{
+		std::span<const uint8> m_data;
+		uint64 m_pitch = 0;
+		uint64 m_slicePitch = 0;
+	};
+
 	class Texture : public GpuResource
 	{
 	public:
@@ -27,7 +34,6 @@ namespace agl
 		virtual void UpdateTextureMips( uint32 width, uint32 height, int32 mipLevels, const ResourceInitData& initData ) = 0;
 
 		virtual std::pair<uint32, uint32> Size() const = 0;
-		virtual void* Resource() const = 0;
 
 		virtual ShaderResourceView* SRV() override { return m_srv.Get(); }
 		virtual const ShaderResourceView* SRV() const override { return m_srv.Get(); }
@@ -40,9 +46,6 @@ namespace agl
 
 		virtual DepthStencilView* DSV() override { return m_dsv.Get(); }
 		virtual const DepthStencilView* DSV() const override { return m_dsv.Get(); }
-
-		virtual ResourceState GetResourceState() const override;
-		virtual void SetResourceState( ResourceState state ) override;
 
 		AGL_DLL const TextureDesc& GetDesc() const;
 		AGL_DLL bool IsCubeMap() const;
@@ -57,9 +60,6 @@ namespace agl
 		std::vector<RefHandle<UnorderedAccessView>, InlineAllocator<RefHandle<UnorderedAccessView>, 1>> m_uav;
 		RefHandle<RenderTargetView> m_rtv;
 		RefHandle<DepthStencilView> m_dsv;
-
-	private:
-		ResourceState m_state = ResourceState::Common;
 	};
 
 	class TextureBase : public Texture
@@ -105,7 +105,10 @@ namespace agl
 
 		virtual void CreateTexture() = 0;
 
+		void SetInitData( const ResourceInitData& initData );
+
 		uint8* m_dataStorage = nullptr;
+		std::vector<TextureInitData> m_initData;
 	};
 
 	bool IsTexture2D( const TextureDesc& desc );

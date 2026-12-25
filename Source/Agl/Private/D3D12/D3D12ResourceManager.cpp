@@ -44,10 +44,6 @@ namespace agl
 		{
 			newTexture = new D3D12Texture3D( desc, debugName, initialState, initData );
 		}
-		else
-		{
-			return nullptr;
-		}
 
 		return newTexture;
 	}
@@ -73,7 +69,7 @@ namespace agl
 		else if ( HasAnyFlags( desc.m_bindType, ResourceBindType::VertexBuffer ) )
 		{
 			newBuffer = new D3D12VertexBuffer( desc, debugName, initialState, initData );
-		} 
+		}
 		else
 		{
 			newBuffer = new D3D12Buffer( desc, debugName, initialState, initData );

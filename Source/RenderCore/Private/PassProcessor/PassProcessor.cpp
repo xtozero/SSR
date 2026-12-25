@@ -14,12 +14,15 @@ namespace rendercore
 		assert( IsInRenderThread() );
 
 		static MaterialResource dummyMaterial;
-		PassShader passShader = CollectPassShader( ( subMesh.m_material != nullptr ) ? *subMesh.m_material : dummyMaterial );
+		static VertexCollection dummyVertexCollection;
+		PassShader passShader = CollectPassShader(
+			subMesh.m_vertexCollection ? *subMesh.m_vertexCollection : dummyVertexCollection,
+			subMesh.m_material ? *subMesh.m_material : dummyMaterial );
 
 		return ProcessInternal( subMesh, passShader );
 	}
 
-	PassShader IPassProcessor::CollectPassShader( MaterialResource& material ) const
+	PassShader IPassProcessor::CollectPassShader( const VertexCollection& vertexCollection, MaterialResource& material ) const
 	{
 		IShaderPermutation& vsPermutation = material.GetShaderPermutation( agl::ShaderType::Vertex );
 		IShaderPermutation& gsPermutation = material.GetShaderPermutation( agl::ShaderType::Geometry );
@@ -28,6 +31,7 @@ namespace rendercore
 		IShaderPermutation& asPermutation = material.GetShaderPermutation( agl::ShaderType::Amplification );
 
 		vsPermutation.SetValueByName( ShaderDefineNameHash( "TAA" ), DefaultRenderCore::IsTaaEnabled() );
+		vsPermutation.SetValueByName( ShaderDefineNameHash( "HasTexCoord" ), vertexCollection.HasTexCoord() );
 		msPermutation.SetValueByName( ShaderDefineNameHash( "TAA" ), DefaultRenderCore::IsTaaEnabled() );
 
 		psPermutation.SetValueByName( ShaderDefineNameHash( "EnableRSMs" ), DefaultRenderCore::IsRSMsEnabled() );

@@ -4,6 +4,8 @@
 #include "GraphicsApiResource.h"
 #include "SizedTypes.h"
 
+#include <span>
+
 namespace DirectX
 {
 	class ScratchImage;
@@ -70,8 +72,8 @@ namespace agl
 		virtual void CopyResource( Texture* dest, Texture* src, bool bAsync = true ) = 0;
 		virtual void CopyResource( Buffer* dest, Buffer* src, bool bAsync = true, uint32 numByte = 0 ) = 0;
 
-		virtual void UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, bool bAsync = true, const CubeArea<uint32>* destArea = nullptr, uint32 subresource = 0 ) = 0;
-		virtual void UpdateSubresource( Buffer* dest, const void* src, bool bAsync = true, uint32 destOffset = 0, uint32 numByte = 0 ) = 0;
+		virtual void UpdateSubresource( Texture* dest, const std::span<const uint8>& src, uint32 srcRowSize, bool bAsync = true, const CubeArea<uint32>* destArea = nullptr, uint32 subresource = 0 ) = 0;
+		virtual void UpdateSubresource( Buffer* dest, const std::span<const uint8>& src, bool bAsync = true, uint32 destOffset = 0, uint32 numByte = 0 ) = 0;
 	};
 
 	class IComputeCommandList : public ICopyCommandList

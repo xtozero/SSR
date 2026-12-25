@@ -78,7 +78,7 @@ namespace rendercore
 			return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::PositionOnly );
 		}
 
-		virtual PassShader CollectPassShader( [[maybe_unused]] MaterialResource& material ) const override
+		virtual PassShader CollectPassShader( [[maybe_unused]] const VertexCollection& vertexCollection, [[maybe_unused]] MaterialResource& material ) const override
 		{
 			EditorOutlineMaskingVS::PermutationType vsPermutation;
 			vsPermutation.SetValue<TAADim>( DefaultRenderCore::IsTaaEnabled() );

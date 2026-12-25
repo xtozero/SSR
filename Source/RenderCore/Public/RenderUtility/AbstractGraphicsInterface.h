@@ -20,13 +20,13 @@ namespace rendercore
 		void Shutdown();
 
 		template <typename T>
-		T* Lock( agl::Buffer* buffer, agl::ResourceLockFlag lockFlag = agl::ResourceLockFlag::WriteDiscard, uint32 subResource = 0 )
+		T* Lock( agl::Buffer* buffer, agl::ResourceLockFlag lockFlag = agl::ResourceLockFlag::WriteDiscard )
 		{
-			return static_cast<T*>( Lock( buffer, lockFlag, subResource ).m_data );
+			return static_cast<T*>( Lock( buffer, lockFlag ).m_data );
 		}
 
-		agl::LockedResource Lock( agl::Buffer* buffer, agl::ResourceLockFlag lockFlag = agl::ResourceLockFlag::WriteDiscard, uint32 subResource = 0 );
-		void UnLock( agl::Buffer* buffer, uint32 subResource = 0 );
+		agl::LockedResource Lock( agl::Buffer* buffer, agl::ResourceLockFlag lockFlag = agl::ResourceLockFlag::WriteDiscard );
+		void UnLock( agl::Buffer* buffer );
 
 		agl::LockedResource Lock( agl::Texture* texture, agl::ResourceLockFlag lockFlag = agl::ResourceLockFlag::WriteDiscard, uint32 subResource = 0 );
 		void UnLock( agl::Texture* texture, uint32 subResource = 0 );

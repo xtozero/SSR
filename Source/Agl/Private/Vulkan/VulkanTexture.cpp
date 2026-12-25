@@ -98,7 +98,7 @@ namespace agl
         m_uav.resize( m_desc.m_mipLevels );
         for ( uint32 mipSlice = 0; mipSlice < m_desc.m_mipLevels; ++mipSlice )
         {
-            m_uav[mipSlice] = new VulkanImageUnorderedAccessView( *this );
+            m_uav[mipSlice] = new VulkanImageUnorderedAccessView( *this, mipSlice );
             m_uav[mipSlice]->Init();
         }
     }
@@ -167,6 +167,11 @@ namespace agl
         }
     }
 
+    void VulkanTexture::SetDebugObjectName()
+    {
+        SetVulkanObjectDebugName( m_image, VK_OBJECT_TYPE_IMAGE, m_debugName.CStr() );
+    }
+
     void VulkanTexture::CreateTexture()
     {
         VkImageType vkImageType = ConvertToVkImageType( m_desc );
@@ -216,9 +221,18 @@ namespace agl
         result = vkBindImageMemory2( VulkanDevice(), 1, &bindInfo );
         assert( result == VK_SUCCESS );
 
-        for ( size_t i = 0; i < m_initData.size(); ++i )
+        SetDebugObjectName();
+
+        SetResourceState( ResourceState::Common );
+
+        if ( m_initData.empty() == false )
         {
-            VulkanUploader().Upload( *this, m_initData[i].m_data, static_cast<uint32>( m_initData[i].m_pitch ), nullptr, static_cast<uint32>( i ) );
+            VulkanUploader().Begin( *this, GetInitialState() );
+            for ( size_t i = 0; i < m_initData.size(); ++i )
+            {
+                VulkanUploader().UploadTexture( m_initData[i].m_data, static_cast<uint32>( m_initData[i].m_pitch ), nullptr, static_cast<uint32>( i ) );
+            }
+            VulkanUploader().End();
         }
     }
 
@@ -275,21 +289,6 @@ namespace agl
         }
     }
 
-    void VulkanTexture::SetInitData( const ResourceInitData& initData )
-    {
-        size_t numSections = initData.m_sections.size();
-
-        m_initData.resize( numSections );
-        for ( size_t i = 0; i < numSections; ++i )
-        {
-            const ResourceSectionData& section = initData.m_sections[i];
-
-            m_initData[i].m_data = m_dataStorage + section.m_offset;
-            m_initData[i].m_pitch = section.m_pitch;
-            m_initData[i].m_slicePitch = section.m_slicePitch;
-        }
-    }
-
     void VulkanTexture2D::CreateRenderTarget( std::optional<ResourceFormat> overrideFormat )
     {
         ColorF clearColor = ColorF::Black;
@@ -333,7 +332,7 @@ namespace agl
         m_desc = desc;
     }
 
-    void VulkanTexture3D::CreateRenderTarget( std::optional<ResourceFormat> overrideFormat )
+    void VulkanTexture3D::CreateRenderTarget( [[maybe_unused]] std::optional<ResourceFormat> overrideFormat )
     {
         ColorF clearColor = ColorF::Black;
         if ( m_desc.m_clearValue )
@@ -345,7 +344,11 @@ namespace agl
         m_rtv->Init();
     }
 
-    VulkanTexture3D::VulkanTexture3D( const TextureDesc& desc, const char* debugName, ResourceState initialState, const ResourceInitData* initData )
+    void VulkanTexture3D::CreateDepthStencil( [[maybe_unused]] std::optional<ResourceFormat> overrideFormat )
     {
+        assert( false && "Not Implemented" );
     }
+
+    VulkanTexture3D::VulkanTexture3D( const TextureDesc& desc, const char* debugName, ResourceState initialState, const ResourceInitData* initData )
+        : VulkanTexture( desc, debugName, initialState, initData ) {}
 }

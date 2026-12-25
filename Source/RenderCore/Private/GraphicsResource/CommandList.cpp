@@ -17,12 +17,12 @@ namespace rendercore
 		GetImpl().CopyResource( dest, src, bAsync, numByte );
 	}
 
-	void CopyCommandList::UpdateSubresource( agl::Texture* dest, const void* src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource ) const
+	void CopyCommandList::UpdateSubresource( agl::Texture* dest, const std::span<const uint8>& src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource ) const
 	{
 		GetImpl().UpdateSubresource( dest, src, srcRowSize, bAsync, destArea, subresource );
 	}
 
-	void CopyCommandList::UpdateSubresource( agl::Buffer* dest, const void* src, bool bAsync, uint32 destOffset, uint32 numByte ) const
+	void CopyCommandList::UpdateSubresource( agl::Buffer* dest, const std::span<const uint8>& src, bool bAsync, uint32 destOffset, uint32 numByte ) const
 	{
 		GetImpl().UpdateSubresource( dest, src, bAsync, destOffset, numByte );
 	}

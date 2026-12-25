@@ -115,6 +115,8 @@ namespace rendercore
 		void Bind( VertexBufferBundle& bundle, VertexStreamLayoutType layoutType ) const;
 		void Bind( const agl::ShaderParameterMap& shaderParameterMap, agl::SingleShaderBindings& singleShaderBinding );
 
+		bool HasTexCoord() const;
+
 		friend Archive& operator<<( Archive& ar, VertexCollection& collection );
 
 	private:
@@ -127,6 +129,8 @@ namespace rendercore
 		VertexStreamLayout m_positionLayout;
 		VertexStreamLayout m_positionNormalLayout;
 		VertexStreamLayout m_defaultLayout;
+
+		bool m_hasTexcoord = false;
 	};
 
 	VertexCollection BuildFromMeshDescription( const MeshDescription& desc );

@@ -86,10 +86,10 @@ namespace rendercore
 		passRenderOption.m_depthStencilOption = &shadowDepthPassDepthStencilOption;
 
 		bool bIsRSMsEnabled = DefaultRenderCore::IsRSMsEnabled();
-		return BuildDrawSnapshot( subMesh, passShader, passRenderOption, bIsRSMsEnabled ? VertexStreamLayoutType::Default : VertexStreamLayoutType::PositionOnly );
+		return BuildDrawSnapshot( subMesh, passShader, passRenderOption, bIsRSMsEnabled ? VertexStreamLayoutType::PositionNormal : VertexStreamLayoutType::PositionOnly );
 	}
 
-	PassShader CascadeShadowDepthPassProcessor::CollectPassShader( MaterialResource& material ) const
+	PassShader CascadeShadowDepthPassProcessor::CollectPassShader( [[maybe_unused]] const VertexCollection& vertexCollection, MaterialResource& material ) const
 	{
 		bool bIsRSMsEnabled = DefaultRenderCore::IsRSMsEnabled();
 
@@ -161,7 +161,7 @@ namespace rendercore
 		return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::PositionOnly );
 	}
 
-	PassShader PointShadowDepthPassProcessor::CollectPassShader( MaterialResource& material ) const
+	PassShader PointShadowDepthPassProcessor::CollectPassShader( [[maybe_unused]] const VertexCollection& vertexCollection, MaterialResource& material ) const
 	{
 		bool bUseMeshShader = material.UseMeshShader();
 

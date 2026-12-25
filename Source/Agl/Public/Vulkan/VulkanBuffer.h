@@ -16,8 +16,8 @@ namespace agl
 
         virtual void* Resource() const override;
 
-        virtual LockedResource Lock( uint32 subResource = 0, ResourceLockFlag lockFlag = ResourceLockFlag::WriteDiscard );
-        virtual void UnLock( uint32 subResource = 0 );
+        virtual LockedResource Lock( ResourceLockFlag lockFlag = ResourceLockFlag::WriteDiscard );
+        virtual void UnLock();
 
         VkBuffer Resource();
 
@@ -29,6 +29,7 @@ namespace agl
         VulkanBuffer& operator=( VulkanBuffer&& ) = delete;
 
     protected:
+        virtual void SetDebugObjectName() override;
         virtual void CreateBuffer();
         virtual void DestroyBuffer();
 

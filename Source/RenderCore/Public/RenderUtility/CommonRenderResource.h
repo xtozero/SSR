@@ -12,6 +12,7 @@ namespace rendercore
 	class RenderGraphTexture;
 
 	class TAADim : DEFINE_BOOL_DIMENSION( "TAA" );
+	class HasTexCoord : DEFINE_BOOL_DIMENSION( "HasTexCoord" );
 
 	class FullScreenQuadVS final : public GlobalShaderBase<VertexShader, FullScreenQuadVS>
 	{

@@ -235,20 +235,69 @@ namespace agl
             };
 
             vkCmdCopyImage2( m_cmdListResource.m_commandBuffer, &copyInfo );
+
+            VulkanFrameResources().RegisterResource( dest );
+            VulkanFrameResources().RegisterResource( src );
+
+            OnCommandRecorded();
         }
     }
 
     void VulkanCopyCommandListImpl::CopyResource( Buffer* dest, Buffer* src, bool bAsync, uint32 numByte )
     {
+        auto vulkanDest = static_cast<VulkanBuffer*>( dest );
+        auto vulkanSrc = static_cast<VulkanBuffer*>( src );
+
+        if ( ( vulkanDest == nullptr ) || ( vulkanSrc == nullptr ) )
+        {
+            return;
+        }
+
         m_barrierBatcher.Commit( *this );
+
+        if ( numByte == 0 )
+        {
+            numByte = std::min( src->Size(), dest->Size() );
+        }
+
+        /* TODO
+        if ( bAsync )
+        {
+
+        }
+        else
+        */
+        {
+            VkBufferCopy2 copyRegion = {
+                .sType = VK_STRUCTURE_TYPE_BUFFER_COPY_2,
+                .srcOffset = 0,
+                .dstOffset = 0,
+                .size = numByte,
+            };
+
+            VkCopyBufferInfo2 copyInfo = {
+                .sType = VK_STRUCTURE_TYPE_COPY_BUFFER_INFO_2,
+                .srcBuffer = vulkanSrc->Resource(),
+                .dstBuffer = vulkanDest->Resource(),
+                .regionCount = 1,
+                .pRegions = &copyRegion,
+            };
+
+            vkCmdCopyBuffer2( m_cmdListResource.m_commandBuffer, &copyInfo );
+
+            VulkanFrameResources().RegisterResource( dest );
+            VulkanFrameResources().RegisterResource( src );
+
+            OnCommandRecorded();
+        }
     }
 
-    void VulkanCopyCommandListImpl::UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
+    void VulkanCopyCommandListImpl::UpdateSubresource( Texture* dest, const std::span<const uint8>& src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
     {
         m_barrierBatcher.Commit( *this );
     }
 
-    void VulkanCopyCommandListImpl::UpdateSubresource( Buffer* dest, const void* src, bool bAsync, uint32 destOffset, uint32 numByte )
+    void VulkanCopyCommandListImpl::UpdateSubresource( Buffer* dest, const std::span<const uint8>& src, bool bAsync, uint32 destOffset, uint32 numByte )
     {
         auto vulkanBuffer = static_cast<VulkanBuffer*>( dest );
         if ( vulkanBuffer == nullptr )
@@ -258,7 +307,12 @@ namespace agl
 
         m_barrierBatcher.Commit( *this );
 
-        /*
+        if ( numByte == 0 )
+        {
+            numByte = std::min( static_cast<uint32>( src.size() ), dest->Size() );
+        }
+
+        /* TODO
         if ( bAsync )
         {
 
@@ -266,11 +320,6 @@ namespace agl
         else
         */
         {
-            if ( numByte == 0 )
-            {
-                numByte = dest->Size();
-            }
-
             BufferDesc desc = {
                 .m_stride = numByte,
                 .m_count = 1,
@@ -284,7 +333,7 @@ namespace agl
 
             void* mappedData = intermediate->Lock().m_data;
 
-            std::memcpy( mappedData, src, numByte );
+            std::memcpy( mappedData, src.data(), numByte );
 
             intermediate->UnLock();
 
@@ -305,7 +354,7 @@ namespace agl
 
             vkCmdCopyBuffer2( GetBuffer(), &copyInfo );
 
-            VulkanFrameResources().RegisterResource( vulkanBuffer );
+            VulkanFrameResources().RegisterResource( dest );
             VulkanFrameResources().RegisterResource( intermediate.Get() );
 
             OnCommandRecorded();
@@ -426,6 +475,7 @@ namespace agl
             {
                 RefHandle<ShaderResourceView>& srv = binding.GetSRVStart()[i];
 
+                VulkanFrameResources().RegisterResource( srv.Get() );
                 VulkanFrameResources().RegisterResource( srv->GetOwner() );
                 if ( srv->IsBuffer() )
                 {
@@ -479,6 +529,7 @@ namespace agl
             {
                 RefHandle<UnorderedAccessView>& uav = binding.GetUAVStart()[i];
 
+                VulkanFrameResources().RegisterResource( uav.Get() );
                 VulkanFrameResources().RegisterResource( uav->GetOwner() );
                 if ( uav->IsBuffer() )
                 {
@@ -899,12 +950,12 @@ namespace agl
         m_impl.CopyResource( dest, src, bAsync, numByte );
     }
 
-    void VulkanComputeCommandList::UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
+    void VulkanComputeCommandList::UpdateSubresource( Texture* dest, const std::span<const uint8>& src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
     {
         m_impl.UpdateSubresource( dest, src, srcRowSize, bAsync, destArea, subresource );
     }
 
-    void VulkanComputeCommandList::UpdateSubresource( Buffer* dest, const void* src, bool bAsync, uint32 destOffset, uint32 numByte )
+    void VulkanComputeCommandList::UpdateSubresource( Buffer* dest, const std::span<const uint8>& src, bool bAsync, uint32 destOffset, uint32 numByte )
     {
         m_impl.UpdateSubresource( dest, src, bAsync, destOffset, numByte );
     }
@@ -1030,12 +1081,12 @@ namespace agl
         m_impl.CopyResource( dest, src, bAsync, numByte );
     }
 
-    void VulkanCommandList::UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
+    void VulkanCommandList::UpdateSubresource( Texture* dest, const std::span<const uint8>& src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
     {
         m_impl.UpdateSubresource( dest, src, srcRowSize, bAsync, destArea, subresource );
     }
 
-    void VulkanCommandList::UpdateSubresource( Buffer* dest, const void* src, bool bAsync, uint32 destOffset, uint32 numByte )
+    void VulkanCommandList::UpdateSubresource( Buffer* dest, const std::span<const uint8>& src, bool bAsync, uint32 destOffset, uint32 numByte )
     {
         m_impl.UpdateSubresource( dest, src, bAsync, destOffset, numByte );
     }

@@ -74,7 +74,7 @@ namespace rendercore
 		return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::PositionNormal );
 	}
 
-	PassShader DepthWritePassProcessor::CollectPassShader( MaterialResource& material ) const
+	PassShader DepthWritePassProcessor::CollectPassShader( [[maybe_unused]] const VertexCollection& vertexCollection, MaterialResource& material ) const
 	{
 		DepthWriteVS::PermutationType vsPermutation;
 		DepthWriteMS::PermutationType msPermutation;

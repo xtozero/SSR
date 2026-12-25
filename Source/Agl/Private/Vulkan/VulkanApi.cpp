@@ -172,8 +172,8 @@ namespace agl
         virtual void WaitGPU() override;
         virtual void WaitQueue( QueueType type ) override;
 
-        virtual LockedResource Lock( Buffer* buffer, ResourceLockFlag lockFlag, uint32 subResource ) override;
-        virtual void UnLock( Buffer* buffer, uint32 subResource ) override;
+        virtual LockedResource Lock( Buffer* buffer, ResourceLockFlag lockFlag ) override;
+        virtual void UnLock( Buffer* buffer ) override;
 
         virtual LockedResource Lock( Texture* texture, ResourceLockFlag lockFlag, uint32 subResource ) override;
         virtual void UnLock( Texture* texture, uint32 subResource ) override;
@@ -325,19 +325,17 @@ namespace agl
             cmdPool.Prepare();
         }
 
-        m_uploader.Prepare();
         GetCommandList()->Prepare();
         GetComputeCommandList()->Prepare();
 
-        VulkanFrameResources().ReleaseResources();
-        VulkanFrameDescriptorSetAllocator().Reset();
+        m_uploader.Prepare();
 
         VkFence frameFence = GetVulkanFrameFence();
         VkResult result = vkResetFences( GetVulkanDevice(), 1, &frameFence );
         assert( result == VK_SUCCESS );
     }
 
-    void Vulkan::OnEndFrameRendering( uint32 oldFrameIndex, uint32 nextFrameIndex )
+    void Vulkan::OnEndFrameRendering( [[maybe_unused]] uint32 oldFrameIndex, uint32 nextFrameIndex )
     {
         if ( m_frameIndex == nextFrameIndex )
         {
@@ -345,14 +343,18 @@ namespace agl
         }
 
         VkFence frameFence = GetVulkanFrameFence();
-        VkResult result = vkQueueSubmit2( GetVulkanGraphicsQueue(), 0, nullptr, frameFence );
+        VkResult result = vkQueueSubmit2( VulkanGraphicsQueue(), 0, nullptr, frameFence );
         assert( result == VK_SUCCESS );
 
         m_frameIndex = nextFrameIndex;
+        frameFence = GetVulkanFrameFence();
 
         constexpr uint64 MaxWaitTime = std::numeric_limits<uint64>::max();
         result = vkWaitForFences( GetVulkanDevice(), 1, &frameFence, VK_TRUE, MaxWaitTime );
         assert( result == VK_SUCCESS );
+
+        VulkanFrameResources().ReleaseResources();
+        VulkanFrameDescriptorSetAllocator().Reset();
     }
 
     void Vulkan::WaitGPU()
@@ -364,7 +366,7 @@ namespace agl
     {
     }
 
-    LockedResource Vulkan::Lock( Buffer* buffer, ResourceLockFlag lockFlag, uint32 subResource )
+    LockedResource Vulkan::Lock( Buffer* buffer, ResourceLockFlag lockFlag )
     {
         auto vulkanBuffer = static_cast<VulkanBuffer*>( buffer );
         if ( vulkanBuffer == nullptr )
@@ -372,10 +374,10 @@ namespace agl
             return {};
         }
 
-        return vulkanBuffer->Lock( subResource, lockFlag );
+        return vulkanBuffer->Lock( lockFlag );
     }
 
-    void Vulkan::UnLock( Buffer* buffer, uint32 subResource )
+    void Vulkan::UnLock( Buffer* buffer )
     {
         auto vulkanBuffer = static_cast<VulkanBuffer*>( buffer );
         if ( vulkanBuffer == nullptr )
@@ -383,7 +385,7 @@ namespace agl
             return;
         }
 
-        return vulkanBuffer->UnLock( subResource );
+        return vulkanBuffer->UnLock();
     }
 
     LockedResource Vulkan::Lock( Texture* texture, ResourceLockFlag lockFlag, uint32 subResource )
@@ -704,6 +706,7 @@ namespace agl
             .features = {
                 .geometryShader = VK_TRUE,
                 .samplerAnisotropy = VK_TRUE,
+                .fragmentStoresAndAtomics = VK_TRUE,
                 .shaderStorageImageReadWithoutFormat = VK_TRUE,
                 .shaderStorageImageWriteWithoutFormat = VK_TRUE,
             }
@@ -775,6 +778,10 @@ namespace agl
         instanceExtensions.emplace_back( VK_KHR_WIN32_SURFACE_EXTENSION_NAME );
 #endif
 
+#ifdef _DEBUG
+        instanceExtensions.emplace_back( VK_EXT_DEBUG_UTILS_EXTENSION_NAME );
+#endif
+
         VkApplicationInfo appInfo = {
             .sType = VK_STRUCTURE_TYPE_APPLICATION_INFO,
             .pApplicationName = "Vulkan",
@@ -819,6 +826,13 @@ namespace agl
 
         m_frameResources.resize( DefaultAgl::GetBufferCount() );
         m_frameDescriptorSetAllocator.resize( DefaultAgl::GetBufferCount() );
+
+        vkSetDebugUtilsObjectNameEXT = reinterpret_cast<PFN_vkSetDebugUtilsObjectNameEXT>(
+            vkGetInstanceProcAddr(
+                m_vkInstance,
+                "vkSetDebugUtilsObjectNameEXT"
+            )
+        );
 
         return true;
     }
@@ -908,5 +922,25 @@ namespace agl
     VulkanResourceUploader& VulkanUploader()
     {
         return GetVulkan().GetUploader();
+    }
+
+    PFN_vkSetDebugUtilsObjectNameEXT vkSetDebugUtilsObjectNameEXT;
+
+    void SetVulkanObjectDebugName( void* object, VkObjectType objectType, const char* name )
+    {
+#ifdef _DEBUG
+        if ( object == nullptr )
+        {
+            return;
+        }
+
+        VkDebugUtilsObjectNameInfoEXT nameInfo = {
+            .sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_OBJECT_NAME_INFO_EXT,
+            .objectType = objectType,
+            .objectHandle = reinterpret_cast<uint64>( object ),
+            .pObjectName = name,
+        };
+        vkSetDebugUtilsObjectNameEXT( VulkanDevice(), &nameInfo );
+#endif
     }
 }

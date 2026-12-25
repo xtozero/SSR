@@ -31,7 +31,7 @@ namespace rendercore
 	{
 	protected:
 		virtual std::optional<DrawSnapshot> ProcessInternal( const PrimitiveSubMesh& subMesh, const PassShader& passShader ) override;
-		virtual PassShader CollectPassShader( MaterialResource& material ) const override;
+		virtual PassShader CollectPassShader( const VertexCollection& vertexCollection, MaterialResource& material ) const override;
 	};
 
 	std::optional<DrawSnapshot> RSMsDrawPassProcessor::ProcessInternal( const PrimitiveSubMesh& subMesh, const PassShader& passShader )
@@ -47,7 +47,7 @@ namespace rendercore
 		return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::Default );
 	}
 
-	PassShader RSMsDrawPassProcessor::CollectPassShader( [[maybe_unused]] MaterialResource& material ) const
+	PassShader RSMsDrawPassProcessor::CollectPassShader( [[maybe_unused]] const VertexCollection& vertexCollection, [[maybe_unused]] MaterialResource& material ) const
 	{
 		PassShader passShader = {
 			.m_vertexShader = FullScreenQuadVS(),

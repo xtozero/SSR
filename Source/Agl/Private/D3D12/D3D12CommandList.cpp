@@ -273,7 +273,7 @@ namespace agl
 		}
 	}
 
-	void D3D12CopyCommandListImpl::UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
+	void D3D12CopyCommandListImpl::UpdateSubresource( Texture* dest, const std::span<const uint8>& src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
 	{
 		auto d3d12Texture = static_cast<D3D12Texture*>( dest );
 		if ( d3d12Texture == nullptr )
@@ -319,7 +319,7 @@ namespace agl
 		}
 	}
 
-	void D3D12CopyCommandListImpl::UpdateSubresource( Buffer* dest, const void* src, bool bAsync, uint32 destOffset, uint32 numByte )
+	void D3D12CopyCommandListImpl::UpdateSubresource( Buffer* dest, const std::span<const uint8>& src, bool bAsync, uint32 destOffset, uint32 numByte )
 	{
 		auto d3d12Buffer = static_cast<D3D12Buffer*>( dest );
 		if ( d3d12Buffer == nullptr )
@@ -337,7 +337,7 @@ namespace agl
 		{
 			if ( numByte == 0 )
 			{
-				numByte = dest->Size();
+				numByte = std::min( static_cast<uint32>( src.size() ), dest->Size() );
 			}
 
 			BufferDesc desc = {
@@ -356,7 +356,7 @@ namespace agl
 			[[maybe_unused]] HRESULT hr = resource->Map( 0, nullptr, &mappedData );
 			assert( SUCCEEDED( hr ) );
 
-			std::memcpy( mappedData, src, numByte );
+			std::memcpy( mappedData, src.data(), numByte );
 
 			resource->Unmap( 0, nullptr );
 
@@ -748,12 +748,12 @@ namespace agl
 		m_impl.CopyResource( dest, src, bAsync, numByte );
 	}
 
-	void D3D12ComputeCommandList::UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
+	void D3D12ComputeCommandList::UpdateSubresource( Texture* dest, const std::span<const uint8>& src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
 	{
 		m_impl.UpdateSubresource( dest, src, srcRowSize, bAsync, destArea, subresource );
 	}
 
-	void D3D12ComputeCommandList::UpdateSubresource( Buffer* dest, const void* src, bool bAsync, uint32 destOffset, uint32 numByte )
+	void D3D12ComputeCommandList::UpdateSubresource( Buffer* dest, const std::span<const uint8>& src, bool bAsync, uint32 destOffset, uint32 numByte )
 	{
 		m_impl.UpdateSubresource( dest, src, bAsync, destOffset, numByte );
 	}
@@ -909,12 +909,12 @@ namespace agl
 		m_impl.CopyResource( dest, src, bAsync, numByte );
 	}
 
-	void D3D12CommandList::UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
+	void D3D12CommandList::UpdateSubresource( Texture* dest, const std::span<const uint8>& src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
 	{
 		m_impl.UpdateSubresource( dest, src, srcRowSize, bAsync, destArea, subresource );
 	}
 
-	void D3D12CommandList::UpdateSubresource( Buffer* dest, const void* src, bool bAsync, uint32 destOffset, uint32 numByte )
+	void D3D12CommandList::UpdateSubresource( Buffer* dest, const std::span<const uint8>& src, bool bAsync, uint32 destOffset, uint32 numByte )
 	{
 		m_impl.UpdateSubresource( dest, src, bAsync, destOffset, numByte );
 	}
@@ -1123,12 +1123,12 @@ namespace agl
 		m_impl.CopyResource( dest, src, bAsync, numByte );
 	}
 
-	void D3D12ParallelCommandList::UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
+	void D3D12ParallelCommandList::UpdateSubresource( Texture* dest, const std::span<const uint8>& src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
 	{
 		m_impl.UpdateSubresource( dest, src, srcRowSize, bAsync, destArea, subresource );
 	}
 
-	void D3D12ParallelCommandList::UpdateSubresource( Buffer* dest, const void* src, bool bAsync, uint32 destOffset, uint32 numByte )
+	void D3D12ParallelCommandList::UpdateSubresource( Buffer* dest, const std::span<const uint8>& src, bool bAsync, uint32 destOffset, uint32 numByte )
 	{
 		m_impl.UpdateSubresource( dest, src, bAsync, destOffset, numByte );
 	}

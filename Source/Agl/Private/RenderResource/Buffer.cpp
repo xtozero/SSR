@@ -53,16 +53,6 @@ namespace agl
 		return newBuffer;
 	}
 
-	ResourceState Buffer::GetResourceState() const
-	{
-		return m_state;
-	}
-
-	void Buffer::SetResourceState( ResourceState state )
-	{
-		m_state = state;
-	}
-
 	const BufferDesc& Buffer::GetDesc() const
 	{
 		return m_desc;
@@ -83,9 +73,9 @@ namespace agl
 		return HasAnyFlags( m_desc.m_access, ResourceAccess::CpuRead )
 			|| HasAnyFlags( m_desc.m_access, ResourceAccess::CpuWrite );
 	}
-	
+
 	Buffer::Buffer( ResourceState initialState ) noexcept
-		: m_state( initialState )
+		: GpuResource( initialState )
 	{
 		m_isBuffer = true;
 	}

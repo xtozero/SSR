@@ -16,15 +16,11 @@ namespace agl
         assert( result == VK_SUCCESS );
     }
 
-    void VulkanUploadContext::RecordUploadCommand( VulkanBuffer& dest, const void* data, uint32 destOffset, uint32 numByte )
+    void VulkanUploadContext::RecordUploadCommand( VulkanBuffer& dest, const std::span<const uint8>& data, uint32 destOffset, uint32 numByte )
     {
-        assert( m_destResource.Get() == nullptr );
-
-        m_destResource = &dest;
-
         if ( numByte == 0 )
         {
-            numByte = dest.Size();
+            numByte = std::min( static_cast<uint32>( data.size() ), dest.Size() );
         }
 
         BufferDesc desc = {
@@ -36,12 +32,13 @@ namespace agl
             .m_format = ResourceFormat::Unknown
         };
 
-        m_intermediateResource = Buffer::Create( desc, "Uploader.Buffer.Intermediate" );
+        auto intermediateResource = Buffer::Create( desc, "Uploader.Buffer.Intermediate" );
+        m_intermediateResources.emplace_back( intermediateResource );
 
-        auto intermediate = RefStaticCast<VulkanBuffer>( m_intermediateResource );
+        auto intermediate = RefStaticCast<VulkanBuffer>( intermediateResource );
         void* mappedData = intermediate->Lock().m_data;
 
-        std::memcpy( mappedData, data, numByte );
+        std::memcpy( mappedData, data.data(), numByte );
 
         intermediate->UnLock();
 
@@ -61,15 +58,156 @@ namespace agl
         };
 
         vkCmdCopyBuffer2( m_cmdListResource.m_commandBuffer, &copyInfo );
-
-        vkEndCommandBuffer( m_cmdListResource.m_commandBuffer );
     }
 
-    void VulkanUploadContext::RecordUploadCommand( VulkanTexture& dest, const void* data, uint32 srcRowSize, const CubeArea<uint32>* pDestArea, uint32 subresource )
+    void VulkanUploadContext::RecordUploadCommand( VulkanTexture& dest, const std::span<const uint8>& data, uint32 srcRowSize, const CubeArea<uint32>* pDestArea, uint32 subresource )
     {
-        assert( m_destResource.Get() == nullptr );
+        const TextureDesc& texDesc = dest.GetDesc();
 
-        m_destResource = &dest;
+        VkOffset3D offset = {
+            .x =0,
+            .y = 0,
+            .z = 0,
+        };
+
+        VkExtent3D extent = {
+            .width = texDesc.m_width,
+            .height = texDesc.m_height,
+            .depth = IsTexture2D( texDesc ) ? 1 : texDesc.m_depth,
+        };
+
+        if ( pDestArea )
+        {
+            offset.x = pDestArea->m_left;
+            offset.y = pDestArea->m_top;
+            offset.z = pDestArea->m_front;
+
+            extent.width = pDestArea->m_right - pDestArea->m_left;
+            extent.height = pDestArea->m_bottom - pDestArea->m_top;
+            extent.depth = pDestArea->m_back - pDestArea->m_front;
+        }
+
+        auto numByte = static_cast<uint32>( data.size_bytes() );
+
+        BufferDesc desc = {
+            .m_stride = numByte,
+            .m_count = 1,
+            .m_access = ResourceAccess::Upload,
+            .m_bindType = ResourceBindType::CopySource,
+            .m_miscFlag = ResourceMisc::Intermediate,
+            .m_format = ResourceFormat::Unknown
+        };
+
+        auto intermediateResource = Buffer::Create( desc, "Uploader.Buffer.Intermediate" );
+        m_intermediateResources.emplace_back( intermediateResource );
+
+        auto intermediate = RefStaticCast<VulkanBuffer>( intermediateResource );
+        void* mappedData = intermediate->Lock().m_data;
+
+        std::memcpy( mappedData, data.data(), numByte );
+
+        intermediate->UnLock();
+
+        const uint32 bytesPerPixel = ( BitPerPixel( texDesc.m_format ) + 7 ) / 8;
+        uint32 mipLevel = 0;
+        uint32 arrayIndex = 0;
+        DecomposeSubresource( subresource, texDesc, mipLevel, arrayIndex );
+
+        VkBufferImageCopy2 copyRegion = {
+            .sType = VK_STRUCTURE_TYPE_BUFFER_IMAGE_COPY_2,
+            .bufferOffset = 0,
+            .bufferRowLength = 0, // TODO: srcRowSize / bytesPerPixel,
+            .bufferImageHeight = 0,
+            .imageSubresource = {
+                .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+                .mipLevel = mipLevel,
+                .baseArrayLayer = arrayIndex,
+                .layerCount = 1
+            },
+            .imageOffset = offset,
+            .imageExtent = extent,
+        };
+
+        VkCopyBufferToImageInfo2 copyInfo = {
+            .sType = VK_STRUCTURE_TYPE_COPY_BUFFER_TO_IMAGE_INFO_2,
+            .srcBuffer = intermediate->Resource(),
+            .dstImage = static_cast<VkImage>( dest.Resource() ),
+            .dstImageLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+            .regionCount = 1,
+            .pRegions = &copyRegion,
+        };
+
+        vkCmdCopyBufferToImage2( m_cmdListResource.m_commandBuffer, &copyInfo );
+    }
+
+    bool VulkanUploadContext::IsFinished() const
+    {
+        return vkGetFenceStatus( VulkanDevice(), m_cmdListResource.m_fence ) == VK_SUCCESS;
+    }
+
+    void VulkanUploadContext::OnUploadFinished() const
+    {
+        if ( m_initialState != ResourceState::Common )
+        {
+            ResourceTransition transition = {
+                .m_pResource = m_destResource->Resource(),
+                .m_pTransitionable = m_destResource.Get(),
+                .m_subResource = 0,
+                .m_state = m_initialState,
+                .m_isBuffer = m_destResource->IsBuffer(),
+            };
+
+            ICommandList* commandList = GetInterface<IAgl>()->GetCommandList();
+            commandList->AddTransition( transition );
+        }
+    }
+
+    VkCommandBuffer VulkanUploadContext::CommandBuffer() const
+    {
+        return m_cmdListResource.m_commandBuffer;
+    }
+
+    VkFence VulkanUploadContext::Fence() const
+    {
+        return m_cmdListResource.m_fence;
+    }
+
+    void VulkanResourceUploader::Prepare()
+    {
+        VulkanUploadContext* uploadContext = m_pendingListForUpload;
+        while ( uploadContext != nullptr )
+        {
+            if ( uploadContext->IsFinished() )
+            {
+                uploadContext->OnUploadFinished();
+
+                VulkanUploadContext* deleteTarget = uploadContext;
+                uploadContext = uploadContext->m_next;
+
+                SLinkedList::Remove( m_pendingListForUpload, deleteTarget );
+
+                std::destroy_at( deleteTarget );
+                m_uploadContextPool.Deallocate( deleteTarget );
+            }
+            else
+            {
+                uploadContext = uploadContext->m_next;
+            }
+        }
+    }
+
+    void VulkanResourceUploader::Begin( VulkanBuffer& dest, ResourceState initialState )
+    {
+        assert( m_curUploadContext == nullptr );
+
+        AcquireUploadContext( dest, initialState );
+    }
+
+    void VulkanResourceUploader::Begin( VulkanTexture& dest, ResourceState initialState )
+    {
+        assert( m_curUploadContext == nullptr );
+
+        AcquireUploadContext( dest, initialState );
 
         auto vulkanImage = static_cast<VkImage>( dest.Resource() );
         ResourceState beforeState = dest.GetResourceState();
@@ -102,137 +240,21 @@ namespace agl
                 .pImageMemoryBarriers = &barrier,
             };
 
-            vkCmdPipelineBarrier2(  m_cmdListResource.m_commandBuffer, &dependencyInfo );
-        }
+            vkCmdPipelineBarrier2( m_curUploadContext->m_cmdListResource.m_commandBuffer, &dependencyInfo );
 
-        const TextureDesc& texDesc = dest.GetDesc();
-
-        VkOffset3D offset = {
-            .x =0,
-            .y = 0,
-            .z = 0,
-        };
-
-        VkExtent3D extent = {
-            .width = texDesc.m_width,
-            .height = texDesc.m_height,
-            .depth = IsTexture2D( texDesc ) ? 1 : texDesc.m_depth,
-        };
-
-        if ( pDestArea )
-        {
-            offset.x = pDestArea->m_left;
-            offset.y = pDestArea->m_top;
-            offset.z = pDestArea->m_front;
-
-            extent.width = pDestArea->m_right - pDestArea->m_left;
-            extent.height = pDestArea->m_bottom - pDestArea->m_top;
-            extent.depth = pDestArea->m_back - pDestArea->m_front;
-        }
-
-        uint32 numByte = srcRowSize * extent.height * extent.depth;
-
-        BufferDesc desc = {
-            .m_stride = numByte,
-            .m_count = 1,
-            .m_access = ResourceAccess::Upload,
-            .m_bindType = ResourceBindType::CopySource,
-            .m_miscFlag = ResourceMisc::Intermediate,
-            .m_format = ResourceFormat::Unknown
-        };
-
-        m_intermediateResource = Buffer::Create( desc, "Uploader.Buffer.Intermediate" );
-
-        auto intermediate = RefStaticCast<VulkanBuffer>( m_intermediateResource );
-        void* mappedData = intermediate->Lock().m_data;
-
-        std::memcpy( mappedData, data, numByte );
-
-        intermediate->UnLock();
-
-        const uint32 bytesPerPixel = ( BitPerPixel( texDesc.m_format ) + 7 ) / 8;
-        uint32 mipLevel = 0;
-        uint32 arrayIndex = 0;
-        DecomposeSubresource( subresource, texDesc, mipLevel, arrayIndex );
-
-        VkBufferImageCopy2 copyRegion = {
-            .sType = VK_STRUCTURE_TYPE_BUFFER_IMAGE_COPY_2,
-            .bufferOffset = 0,
-            .bufferRowLength = srcRowSize / bytesPerPixel,
-            .bufferImageHeight = 0,
-            .imageSubresource = {
-                .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-                .mipLevel = mipLevel,
-                .baseArrayLayer = arrayIndex,
-                .layerCount = 1
-            },
-            .imageOffset = offset,
-            .imageExtent = extent,
-        };
-
-        VkCopyBufferToImageInfo2 copyInfo = {
-            .sType = VK_STRUCTURE_TYPE_COPY_BUFFER_TO_IMAGE_INFO_2,
-            .srcBuffer = intermediate->Resource(),
-            .dstImage = vulkanImage,
-            .dstImageLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-            .regionCount = 1,
-            .pRegions = &copyRegion,
-        };
-
-        vkCmdCopyBufferToImage2( m_cmdListResource.m_commandBuffer, &copyInfo );
-
-        vkEndCommandBuffer( m_cmdListResource.m_commandBuffer );
-    }
-
-    bool VulkanUploadContext::IsFinished() const
-    {
-        return vkGetFenceStatus( VulkanDevice(), m_cmdListResource.m_fence ) == VK_SUCCESS;
-    }
-
-    VkCommandBuffer VulkanUploadContext::CommandBuffer() const
-    {
-        return m_cmdListResource.m_commandBuffer;
-    }
-
-    VkFence VulkanUploadContext::Fence() const
-    {
-        return m_cmdListResource.m_fence;
-    }
-
-    void VulkanResourceUploader::Prepare()
-    {
-        VulkanUploadContext* uploadContext = m_pendingListForUpload;
-        while ( uploadContext != nullptr )
-        {
-            if ( uploadContext->IsFinished() )
-            {
-                VulkanUploadContext* deleteTarget = uploadContext;
-                uploadContext = uploadContext->m_next;
-
-                SLinkedList::Remove( m_pendingListForUpload, deleteTarget );
-
-                std::destroy_at( deleteTarget );
-                m_uploadContextPool.Deallocate( deleteTarget );
-            }
-            else
-            {
-                uploadContext = uploadContext->m_next;
-            }
+            dest.SetResourceState( ResourceState::CopyDest );
         }
     }
 
-    void VulkanResourceUploader::Upload( VulkanBuffer& dest, const void* data, uint32 destOffset, uint32 numByte )
+    void VulkanResourceUploader::End()
     {
-        VulkanUploadContext& context = *m_uploadContextPool.Allocate();
-        std::construct_at( &context );
+        assert( m_curUploadContext != nullptr );
 
-        SLinkedList::AddToHead( m_pendingListForUpload, &context );
-        context.Prepare();
-        context.RecordUploadCommand( dest, data, destOffset, numByte );
+        vkEndCommandBuffer( m_curUploadContext->CommandBuffer() );
 
         VkCommandBufferSubmitInfo commandBufferSubmitInfo = {
             .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO,
-            .commandBuffer = context.CommandBuffer(),
+            .commandBuffer = m_curUploadContext->CommandBuffer(),
             .deviceMask = 0,
         };
 
@@ -242,32 +264,40 @@ namespace agl
             .pCommandBufferInfos = &commandBufferSubmitInfo,
         };
 
-        VkResult result = vkQueueSubmit2( VulkanTransferQueue(), 1, &submitInfo, context.Fence() );
+        VkResult result = vkQueueSubmit2( VulkanTransferQueue(), 1, &submitInfo, m_curUploadContext->Fence() );
         assert( result == VK_SUCCESS );
+
+        m_curUploadContext = nullptr;
     }
 
-    void VulkanResourceUploader::Upload( VulkanTexture& dest, const void* data, uint32 srcRowSize, const CubeArea<uint32>* pDestArea, uint32 subresource )
+    void VulkanResourceUploader::UploadBuffer( const std::span<const uint8>& data, uint32 destOffset, uint32 numByte ) const
+    {
+        assert( m_curUploadContext != nullptr );
+        assert( m_curUploadContext->m_destResource->IsBuffer() );
+
+        auto dest = RefStaticCast<VulkanBuffer>( m_curUploadContext->m_destResource );
+        m_curUploadContext->RecordUploadCommand( *dest.Get(), data, destOffset, numByte );
+    }
+
+    void VulkanResourceUploader::UploadTexture( const std::span<const uint8>& data, uint32 srcRowSize, const CubeArea<uint32>* pDestArea, uint32 subresource ) const
+    {
+        assert( m_curUploadContext != nullptr );
+        assert( m_curUploadContext->m_destResource->IsTexture() );
+
+        auto dest = RefStaticCast<VulkanTexture>( m_curUploadContext->m_destResource );
+        m_curUploadContext->RecordUploadCommand( *dest.Get(), data, srcRowSize, pDestArea, subresource );
+    }
+
+    void VulkanResourceUploader::AcquireUploadContext( GpuResource& dest, ResourceState initialState )
     {
         VulkanUploadContext& context = *m_uploadContextPool.Allocate();
         std::construct_at( &context );
+        context.m_destResource = &dest;
+        context.m_initialState = initialState;
 
         SLinkedList::AddToHead( m_pendingListForUpload, &context );
         context.Prepare();
-        context.RecordUploadCommand( dest, data, srcRowSize, pDestArea, subresource );
 
-        VkCommandBufferSubmitInfo commandBufferSubmitInfo = {
-            .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO,
-            .commandBuffer = context.CommandBuffer(),
-            .deviceMask = 0,
-        };
-
-        VkSubmitInfo2 submitInfo = {
-            .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2,
-            .commandBufferInfoCount = 1,
-            .pCommandBufferInfos = &commandBufferSubmitInfo,
-        };
-
-        VkResult result = vkQueueSubmit2( VulkanTransferQueue(), 1, &submitInfo, context.Fence() );
-        assert( result == VK_SUCCESS );
+        m_curUploadContext = &context;
     }
 }

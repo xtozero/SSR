@@ -153,7 +153,8 @@ namespace rendercore
 			.m_miscFlag = misc
 		};
 
+		agl::ResourceState initState = agl::ResourceState::NonPixelShaderResource | agl::ResourceState::PixelShaderResource;
 		agl::ResourceInitData initData = GetInitData();
-		m_texture = agl::Texture::Create( tarit, Path().generic_string().c_str(), &initData );
+		m_texture = agl::Texture::Create( tarit, Path().generic_string().c_str(), initState, &initData );
 	}
 }

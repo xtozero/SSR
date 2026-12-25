@@ -71,8 +71,8 @@ namespace agl
         void CopyResource( Texture* dest, Texture* src, bool bAsync );
         void CopyResource( Buffer* dest, Buffer* src, bool bAsync, uint32 numByte );
 
-        void UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource );
-        void UpdateSubresource( Buffer* dest, const void* src, bool bAsync, uint32 destOffset, uint32 numByte );
+        void UpdateSubresource( Texture* dest, const std::span<const uint8>& src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource );
+        void UpdateSubresource( Buffer* dest, const std::span<const uint8>& src, bool bAsync, uint32 destOffset, uint32 numByte );
 
         void AddTransition( const ResourceTransition& transition );
         void AddUavBarrier( const UavBarrier& uavBarrier );
@@ -157,8 +157,8 @@ namespace agl
         virtual void CopyResource( Texture* dest, Texture* src, bool bAsync ) override;
         virtual void CopyResource( Buffer* dest, Buffer* src, bool bAsync, uint32 numByte ) override;
 
-        virtual void UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource ) override;
-        virtual void UpdateSubresource( Buffer* dest, const void* src, bool bAsync, uint32 destOffset, uint32 numByte ) override;
+        virtual void UpdateSubresource( Texture* dest, const std::span<const uint8>& src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource ) override;
+        virtual void UpdateSubresource( Buffer* dest, const std::span<const uint8>& src, bool bAsync, uint32 destOffset, uint32 numByte ) override;
 
         virtual void BindPipelineState( const ComputePipelineState* pipelineState ) override;
         virtual void BindShaderResources( const ShaderBindings& shaderBindings ) override;
@@ -202,8 +202,8 @@ namespace agl
         virtual void CopyResource( Texture* dest, Texture* src, bool bAsync ) override;
         virtual void CopyResource( Buffer* dest, Buffer* src, bool bAsync, uint32 numByte ) override;
 
-        virtual void UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource ) override;
-        virtual void UpdateSubresource( Buffer* dest, const void* src, bool bAsync, uint32 destOffset, uint32 numByte ) override;
+        virtual void UpdateSubresource( Texture* dest, const std::span<const uint8>& src, uint32 srcRowSize, bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource ) override;
+        virtual void UpdateSubresource( Buffer* dest, const std::span<const uint8>& src, bool bAsync, uint32 destOffset, uint32 numByte ) override;
 
         virtual void BindPipelineState( const ComputePipelineState* pipelineState ) override;
         virtual void BindShaderResources( const ShaderBindings& shaderBindings ) override;

@@ -196,7 +196,7 @@ namespace rendercore
             }
         }
 
-        template <typename Lambda> requires !std::is_base_of_v<IShaderDefineVisitor, std::remove_cvref_t<Lambda>>
+        template <typename Lambda> requires (!std::is_base_of_v<IShaderDefineVisitor, std::remove_cvref_t<Lambda>>)
         void ForEachShaderDefine( Lambda&& lambda ) const
         {
             lambda( DimensionType::Name, DimensionType::NameW, GetValue<DimensionType>() );

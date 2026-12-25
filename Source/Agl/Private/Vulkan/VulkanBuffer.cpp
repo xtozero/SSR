@@ -80,7 +80,7 @@ namespace agl
         return m_buffer;
     }
 
-    LockedResource VulkanBuffer::Lock( uint32 subResource, ResourceLockFlag lockFlag )
+    LockedResource VulkanBuffer::Lock( ResourceLockFlag lockFlag )
     {
         if ( IsDynamic() )
         {
@@ -90,6 +90,7 @@ namespace agl
             }
             else
             {
+                VulkanFrameResources().RegisterResource( { .m_buffer = m_buffer, .m_memory = m_deviceMemory } );
                 CreateBuffer();
             }
         }
@@ -118,7 +119,7 @@ namespace agl
         return result;
     }
 
-    void VulkanBuffer::UnLock( uint32 subResource )
+    void VulkanBuffer::UnLock()
     {
         if ( m_deviceMemory == VK_NULL_HANDLE )
         {
@@ -158,6 +159,11 @@ namespace agl
         m_dataStorage = nullptr;
     }
 
+    void VulkanBuffer::SetDebugObjectName()
+    {
+        SetVulkanObjectDebugName( m_buffer, VK_OBJECT_TYPE_BUFFER, m_debugName.CStr() );
+    }
+
     void VulkanBuffer::CreateBuffer()
     {
         VkDevice device = VulkanDevice();
@@ -194,6 +200,8 @@ namespace agl
         result = vkBindBufferMemory2( device, 1, &bindInfo );
         assert( result == VK_SUCCESS );
 
+        SetDebugObjectName();
+
         if ( m_hasInitData )
         {
             if ( HasAnyFlags( m_desc.m_access, ResourceAccess::CpuWrite ) )
@@ -217,7 +225,9 @@ namespace agl
             }
             else
             {
-                VulkanUploader().Upload( *this, m_dataStorage );
+                VulkanUploader().Begin( *this );
+                VulkanUploader().UploadBuffer( { m_dataStorage, Size() } );
+                VulkanUploader().End();
             }
         }
 
@@ -228,8 +238,7 @@ namespace agl
 
         bool needSRV = HasAnyFlags( m_desc.m_bindType, ResourceBindType::ShaderResource );
         bool needUAV = HasAnyFlags( m_desc.m_bindType, ResourceBindType::RandomAccess );
-        bool isTexelBuffer = ( m_desc.m_format != ResourceFormat::Unknown )
-                && ( needSRV || needUAV );
+        bool isTexelBuffer = ( m_desc.m_format != ResourceFormat::Unknown ) && ( needSRV || needUAV );
         if ( isTexelBuffer )
         {
             CreateView();

@@ -41,7 +41,7 @@ namespace rendercore
 		return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::Default );
 	}
 
-	PassShader VolumetricFogDrawPassProcessor::CollectPassShader( [[maybe_unused]] MaterialResource& material ) const
+	PassShader VolumetricFogDrawPassProcessor::CollectPassShader( [[maybe_unused]] const VertexCollection& vertexCollection, [[maybe_unused]] MaterialResource& material ) const
 	{
 		DrawVolumetricFogPS::PermutationType permutation;
 		permutation.SetValue<TricubicTextureSamplingDim>( 1 );

@@ -41,7 +41,7 @@ namespace rendercore
 		using GlobalShaderBase::GlobalShaderBase;
 
 	public:
-		using PermutationType = ShaderPermutation<TAADim, UseDiffuseTextureDim>;
+		using PermutationType = ShaderPermutation<TAADim, HasTexCoord, UseDiffuseTextureDim>;
 	};
 
 	class SSGICompositePS final : public GlobalShaderBase<PixelShader, SSGICompositePS>
@@ -60,7 +60,7 @@ namespace rendercore
 	{
 	protected:
 		virtual std::optional<DrawSnapshot> ProcessInternal( const PrimitiveSubMesh& subMesh, const PassShader& passShader ) override;
-		virtual PassShader CollectPassShader( MaterialResource& material ) const override;
+		virtual PassShader CollectPassShader( const VertexCollection& vertexCollection, MaterialResource& material ) const override;
 	};
 
 	std::optional<DrawSnapshot> ForwardRendererCompositeSSGIPassProcessor::ProcessInternal( const PrimitiveSubMesh& subMesh, const PassShader& passShader )
@@ -86,7 +86,7 @@ namespace rendercore
 		return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::Default );
 	}
 
-	PassShader ForwardRendererCompositeSSGIPassProcessor::CollectPassShader( MaterialResource& material ) const
+	PassShader ForwardRendererCompositeSSGIPassProcessor::CollectPassShader( const VertexCollection& vertexCollection, MaterialResource& material ) const
 	{
 		bool useDiffuseTexture = false;
 		if ( material.GetMaterial() )
@@ -96,6 +96,7 @@ namespace rendercore
 
 		SSGICompositeVS::PermutationType vsPermutation;
 		vsPermutation.SetValue<TAADim>( DefaultRenderCore::IsTaaEnabled() );
+		vsPermutation.SetValue<HasTexCoord>( vertexCollection.HasTexCoord() );
 		vsPermutation.SetValue<UseDiffuseTextureDim>( useDiffuseTexture );
 
 		SSGICompositePS::PermutationType psPermutation;

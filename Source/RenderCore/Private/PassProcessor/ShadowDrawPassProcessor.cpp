@@ -41,7 +41,7 @@ namespace rendercore
 		return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::Default );
 	}
 
-	PassShader CascadeShadowDrawPassProcessor::CollectPassShader( [[maybe_unused]] MaterialResource& material ) const
+	PassShader CascadeShadowDrawPassProcessor::CollectPassShader( [[maybe_unused]] const VertexCollection& vertexCollection, [[maybe_unused]] MaterialResource& material ) const
 	{
 		FullScreenQuadVS::PermutationType vsPermutation;
 		vsPermutation.SetValue<TAADim>( DefaultRenderCore::IsTaaEnabled() );
@@ -85,7 +85,7 @@ namespace rendercore
 		return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::Default );
 	}
 
-	PassShader PointShadowDrawPassProcessor::CollectPassShader( [[maybe_unused]] MaterialResource& material ) const
+	PassShader PointShadowDrawPassProcessor::CollectPassShader( [[maybe_unused]] const VertexCollection& vertexCollection, [[maybe_unused]] MaterialResource& material ) const
 	{
 		FullScreenQuadVS::PermutationType vsPermutation;
 		vsPermutation.SetValue<TAADim>( DefaultRenderCore::IsTaaEnabled()  );

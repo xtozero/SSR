@@ -26,6 +26,7 @@ namespace rendercore
 	class PixelShader;
 	class PrimitiveProxy;
 	class RasterizerOption;
+	class VertexCollection;
 	class VertexShader;
 
 	enum class VertexStreamLayoutType : uint8;
@@ -58,12 +59,12 @@ namespace rendercore
 
 	protected:
 		virtual std::optional<DrawSnapshot> ProcessInternal( const PrimitiveSubMesh& subMesh, const PassShader& passShader ) = 0;
-		virtual PassShader CollectPassShader( MaterialResource& material ) const;
+		virtual PassShader CollectPassShader( const VertexCollection& vertexCollection, MaterialResource& material ) const;
 
-		std::optional<DrawSnapshot> BuildDrawSnapshot( 
+		std::optional<DrawSnapshot> BuildDrawSnapshot(
 			const PrimitiveSubMesh& subMesh,
-			const PassShader& passShader, 
-			const PassRenderOption& passRenderOption, 
+			const PassShader& passShader,
+			const PassRenderOption& passRenderOption,
 			VertexStreamLayoutType layoutType,
 			bool useAutoInstancing = true );
 	};

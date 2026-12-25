@@ -140,7 +140,7 @@ namespace rendercore
 			return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::Default );
 		}
 
-		virtual PassShader CollectPassShader( [[maybe_unused]] MaterialResource& material ) const override
+		virtual PassShader CollectPassShader( [[maybe_unused]] const VertexCollection& vertexCollection, [[maybe_unused]] MaterialResource& material ) const override
 		{
 			PassShader passShader = {
 				.m_vertexShader = LightInjectionVS(),
@@ -182,7 +182,7 @@ namespace rendercore
 			return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::Default );
 		}
 
-		virtual PassShader CollectPassShader( [[maybe_unused]] MaterialResource& material ) const override
+		virtual PassShader CollectPassShader( [[maybe_unused]] const VertexCollection& vertexCollection, [[maybe_unused]] MaterialResource& material ) const override
 		{
 			PassShader passShader = {
 				.m_vertexShader = GeometryInjectionVS(),
@@ -210,7 +210,7 @@ namespace rendercore
 			return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::Default );
 		}
 
-		virtual PassShader CollectPassShader( [[maybe_unused]] MaterialResource& material ) const override
+		virtual PassShader CollectPassShader( [[maybe_unused]] const VertexCollection& vertexCollection, [[maybe_unused]] MaterialResource& material ) const override
 		{
 			PassShader passShader = {
 				.m_vertexShader = FullScreenQuadVS(),

@@ -144,6 +144,12 @@ namespace agl
 
     void VulkanPipelineLayout::FreeResource()
     {
+        if ( m_descriptorSetLayout != VK_NULL_HANDLE )
+        {
+            vkDestroyDescriptorSetLayout( VulkanDevice(), m_descriptorSetLayout, nullptr );
+            m_descriptorSetLayout = VK_NULL_HANDLE;
+        }
+
         if ( m_layout != VK_NULL_HANDLE )
         {
             vkDestroyPipelineLayout( VulkanDevice(), m_layout, nullptr );

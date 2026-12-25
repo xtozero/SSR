@@ -59,7 +59,7 @@ namespace rendercore
 	{
 	protected:
 		virtual std::optional<DrawSnapshot> ProcessInternal( const PrimitiveSubMesh& subMesh, const PassShader& passShader ) override;
-		virtual PassShader CollectPassShader( MaterialResource& material ) const override;
+		virtual PassShader CollectPassShader( const VertexCollection& vertexCollection, MaterialResource& material ) const override;
 	};
 
 	void InitAtmosphereForScene( Scene& scene );

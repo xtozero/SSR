@@ -33,7 +33,7 @@ namespace rendercore
 		return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::Default );
 	}
 
-	PassShader TAAResolveProcessor::CollectPassShader( [[maybe_unused]] MaterialResource& material ) const
+	PassShader TAAResolveProcessor::CollectPassShader( [[maybe_unused]] const VertexCollection& vertexCollection, [[maybe_unused]] MaterialResource& material ) const
 	{
 		PassShader passShader = {
 			.m_vertexShader = FullScreenQuadVS(),

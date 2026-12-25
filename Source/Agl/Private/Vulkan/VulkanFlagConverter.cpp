@@ -149,9 +149,11 @@ namespace agl
         case ResourceFormat::BC1_TYPELESS:
             break;
         case ResourceFormat::BC1_UNORM:
-            break;
+            // TODO
+            return VK_FORMAT_BC1_RGBA_UNORM_BLOCK;
         case ResourceFormat::BC1_UNORM_SRGB:
-            break;
+            // TODO
+            return VK_FORMAT_BC1_RGBA_SRGB_BLOCK;
         case ResourceFormat::BC2_TYPELESS:
             break;
         case ResourceFormat::BC2_UNORM:

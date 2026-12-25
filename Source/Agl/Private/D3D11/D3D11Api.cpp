@@ -156,8 +156,8 @@ namespace agl
 		virtual void WaitGPU() override;
 		virtual void WaitQueue( [[maybe_unused]] QueueType type ) override {}
 
-		virtual LockedResource Lock( Buffer* buffer, ResourceLockFlag lockFlag = ResourceLockFlag::WriteDiscard, uint32 subResource = 0 ) override;
-		virtual void UnLock( Buffer* buffer, uint32 subResource = 0 ) override;
+		virtual LockedResource Lock( Buffer* buffer, ResourceLockFlag lockFlag = ResourceLockFlag::WriteDiscard ) override;
+		virtual void UnLock( Buffer* buffer ) override;
 
 		virtual LockedResource Lock( Texture* texture, ResourceLockFlag lockFlag = ResourceLockFlag::WriteDiscard, uint32 subResource = 0 ) override;
 		virtual void UnLock( Texture* texture, uint32 subResource = 0 ) override;
@@ -214,7 +214,7 @@ namespace agl
 		ComPtr<ID3D11Device> m_pd3d11Device;
 		ComPtr<ID3D11DeviceContext> m_pd3d11DeviceContext;
 
-		DXGI_SAMPLE_DESC m_multiSampleOption = { 
+		DXGI_SAMPLE_DESC m_multiSampleOption = {
 			.Count = 1,
 			.Quality = 0
 		};
@@ -306,7 +306,7 @@ namespace agl
 		}
 	}
 
-	LockedResource Direct3D11::Lock( Buffer* buffer, ResourceLockFlag lockFlag, uint32 subResource )
+	LockedResource Direct3D11::Lock( Buffer* buffer, ResourceLockFlag lockFlag )
 	{
 		if ( buffer == nullptr )
 		{
@@ -316,7 +316,7 @@ namespace agl
 		auto d3d11buffer = static_cast<D3D11Buffer*>( buffer );
 		D3D11_MAPPED_SUBRESOURCE resource;
 
-		HRESULT hr = m_pd3d11DeviceContext->Map( d3d11buffer->Resource(), subResource, D3D11FlagConvertor::ConvertToD3D11Map( lockFlag ), 0, &resource );
+		HRESULT hr = m_pd3d11DeviceContext->Map( d3d11buffer->Resource(), 0, D3D11FlagConvertor::ConvertToD3D11Map( lockFlag ), 0, &resource );
 		if ( FAILED( hr ) )
 		{
 			__debugbreak();
@@ -330,7 +330,7 @@ namespace agl
 		return result;
 	}
 
-	void Direct3D11::UnLock( Buffer* buffer, uint32 subResource )
+	void Direct3D11::UnLock( Buffer* buffer )
 	{
 		if ( buffer == nullptr )
 		{
@@ -339,7 +339,7 @@ namespace agl
 
 		auto d3d11buffer = static_cast<D3D11Buffer*>( buffer );
 
-		m_pd3d11DeviceContext->Unmap( d3d11buffer->Resource(), subResource );
+		m_pd3d11DeviceContext->Unmap( d3d11buffer->Resource(), 0 );
 	}
 
 	LockedResource Direct3D11::Lock( Texture* texture, ResourceLockFlag lockFlag, uint32 subResource )

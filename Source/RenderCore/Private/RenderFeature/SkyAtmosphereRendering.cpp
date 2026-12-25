@@ -128,7 +128,7 @@ namespace rendercore
 		return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::Default );
 	}
 
-	PassShader SkyAtmosphereDrawPassProcessor::CollectPassShader( [[maybe_unused]] MaterialResource& material ) const
+	PassShader SkyAtmosphereDrawPassProcessor::CollectPassShader( [[maybe_unused]] const VertexCollection& vertexCollection, [[maybe_unused]] MaterialResource& material ) const
 	{
 		PassShader passShader = {
 			.m_vertexShader = FullScreenQuadVS(),
@@ -611,8 +611,9 @@ namespace rendercore
 					auto srcData = static_cast<uint8*>( src.m_data );
 
 					constexpr size_t RowSize = sizeof( Vector4 ) * IRRADIANCE_W;
+					constexpr size_t SrcSize = RowSize * IRRADIANCE_H;
 
-					commandList.UpdateSubresource( passResource.m_irradianceLut->Get(), srcData, RowSize, false);
+					commandList.UpdateSubresource( passResource.m_irradianceLut->Get(), { srcData, SrcSize }, RowSize, false);
 					GraphicsInterface().UnLock( passResource.m_irradianceReadback->Get() );
 				});
 		}
@@ -659,8 +660,9 @@ namespace rendercore
 					auto srcData = static_cast<uint8*>( src.m_data );
 
 					constexpr size_t RowSize = sizeof( Vector4 ) * RES_MU_S * RES_NU;
+					constexpr size_t SrcSize = RowSize * RES_MU * RES_R;
 
-					commandList.UpdateSubresource( passResource.m_inscatterLut->Get(), srcData, RowSize, false);
+					commandList.UpdateSubresource( passResource.m_inscatterLut->Get(), { srcData, SrcSize }, RowSize, false);
 					GraphicsInterface().UnLock( passResource.m_inscatterReadback->Get() );
 				} );
 		}

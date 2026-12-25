@@ -244,7 +244,7 @@ namespace agl
         for ( uint32 i = 0; i < numSwapchainImages; ++i )
         {
             m_backBuffers[i] = new VulkanTexture2D( swapchainImages[i], "SwapChain", desc );
-            m_backBuffers[i]->SetResourceState( ResourceState::Unknown );
+            m_backBuffers[i]->SetResourceState( ResourceState::Common );
             m_backBuffers[i]->Init();
         }
 

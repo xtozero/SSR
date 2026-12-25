@@ -45,7 +45,6 @@ namespace agl
 		D3D12_RESOURCE_DESC m_d3dDesc = {};
 		D3D12_HEAP_PROPERTIES m_heapProperties = {};
 		D3D12_HEAP_FLAGS m_heapFlags = D3D12_HEAP_FLAG_NONE;
-		std::vector<D3D12_SUBRESOURCE_DATA> m_initData;
 
 	private:
 		virtual void InitResource() override
@@ -91,7 +90,6 @@ namespace agl
 		}
 
 		void AdjustInitalResourceStates();
-		void SetInitData( const ResourceInitData& initData );
 
 		D3D12_RESOURCE_DESC GetDescForDownload() const;
 	};
@@ -109,8 +107,8 @@ namespace agl
 	class D3D12Texture3D final : public D3D12Texture
 	{
 	public:
-		virtual void CreateRenderTarget( [[maybe_unused]] std::optional<ResourceFormat> overrideFormat = {} ) override;
-		virtual void CreateDepthStencil( [[maybe_unused]] std::optional<ResourceFormat> overrideFormat = {} ) override {};
+		virtual void CreateRenderTarget( std::optional<ResourceFormat> overrideFormat = {} ) override;
+		virtual void CreateDepthStencil( std::optional<ResourceFormat> overrideFormat = {} ) override;
 
 		D3D12Texture3D( const TextureDesc& desc, const char* debugName, ResourceState initialState, const ResourceInitData* initData );
 	};

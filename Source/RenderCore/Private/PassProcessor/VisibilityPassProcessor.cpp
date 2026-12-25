@@ -75,7 +75,7 @@ namespace rendercore
         return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::PositionOnly );
     }
 
-    PassShader VisibilityPassProcessor::CollectPassShader( MaterialResource& material ) const
+    PassShader VisibilityPassProcessor::CollectPassShader( [[maybe_unused]] const VertexCollection& vertexCollection, MaterialResource& material ) const
     {
         VisibilityVS::PermutationType vsPermutation;
         vsPermutation.SetValue<TAADim>( DefaultRenderCore::IsTaaEnabled() );

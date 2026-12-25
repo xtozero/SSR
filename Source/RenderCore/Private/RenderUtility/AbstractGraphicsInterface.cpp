@@ -21,14 +21,14 @@ namespace rendercore
 		m_vertexLayouts.clear();
 	}
 
-	agl::LockedResource AbstractGraphicsInterface::Lock( agl::Buffer* buffer, agl::ResourceLockFlag lockFlag, uint32 subResource )
+	agl::LockedResource AbstractGraphicsInterface::Lock( agl::Buffer* buffer, agl::ResourceLockFlag lockFlag )
 	{
-		return m_agl->Lock( buffer, lockFlag, subResource );
+		return m_agl->Lock( buffer, lockFlag );
 	}
 
-	void AbstractGraphicsInterface::UnLock( agl::Buffer* buffer, uint32 subResource )
+	void AbstractGraphicsInterface::UnLock( agl::Buffer* buffer )
 	{
-		m_agl->UnLock( buffer, subResource );
+		m_agl->UnLock( buffer );
 	}
 
 	agl::LockedResource AbstractGraphicsInterface::Lock( agl::Texture* texture, agl::ResourceLockFlag lockFlag, uint32 subResource )

@@ -23,7 +23,12 @@ namespace rendercore
 	public:
 		using PermutationType = ShaderPermutation<TAADim>;
 	};
-	class DefaultLitVS : public MaterialVS {};
+
+	class DefaultLitVS : public MaterialVS
+	{
+	public:
+		using PermutationType = ShaderPermutation<TAADim, HasTexCoord>;
+	};
 	class DefaultTexturingVS : public MaterialVS {};
 
 	class SkyboxVS : public ShaderTraits<VertexShader> {};

@@ -22,8 +22,8 @@ namespace rendercore
 		void CopyResource( agl::Texture* dest, agl::Texture* src, bool bAsync = true ) const;
 		void CopyResource( agl::Buffer* dest, agl::Buffer* src, bool bAsync = true, uint32 numByte = 0 ) const;
 
-		void UpdateSubresource( agl::Texture* dest, const void* src, uint32 srcRowSize, bool bAsync = true, const CubeArea<uint32>* destArea = nullptr, uint32 subresource = 0 ) const;
-		void UpdateSubresource( agl::Buffer* dest, const void* src, bool bAsync = true, uint32 destOffset = 0, uint32 numByte = 0 ) const;
+		void UpdateSubresource( agl::Texture* dest, const std::span<const uint8>& src, uint32 srcRowSize, bool bAsync = true, const CubeArea<uint32>* destArea = nullptr, uint32 subresource = 0 ) const;
+		void UpdateSubresource( agl::Buffer* dest, const std::span<const uint8>& src, bool bAsync = true, uint32 destOffset = 0, uint32 numByte = 0 ) const;
 
 		void Commit() const;
 

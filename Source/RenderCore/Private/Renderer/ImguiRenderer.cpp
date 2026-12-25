@@ -42,7 +42,7 @@ namespace rendercore
 
 	protected:
 		virtual std::optional<DrawSnapshot> ProcessInternal( const PrimitiveSubMesh& subMesh, const PassShader& passShader ) override;
-		virtual PassShader CollectPassShader( MaterialResource& material ) const override;
+		virtual PassShader CollectPassShader( const VertexCollection& vertexCollection, MaterialResource& material ) const override;
 
 	private:
 		BlendOption m_blendOption;
@@ -737,7 +737,7 @@ namespace rendercore
 		return BuildDrawSnapshot( subMesh, passShader, passRenderOption, VertexStreamLayoutType::Default, false );
 	}
 
-	PassShader ImguiDrawPassProcessor::CollectPassShader( [[maybe_unused]] MaterialResource& material ) const
+	PassShader ImguiDrawPassProcessor::CollectPassShader( [[maybe_unused]] const VertexCollection& vertexCollection, [[maybe_unused]] MaterialResource& material ) const
 	{
 		PassShader passShader = {
 			.m_vertexShader = DrawImguiVS(),

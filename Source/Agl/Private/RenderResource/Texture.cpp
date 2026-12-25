@@ -66,16 +66,6 @@ namespace agl
 		return  m_uav.empty() ? nullptr : m_uav[mipSlice].Get();
 	}
 
-	ResourceState Texture::GetResourceState() const
-	{
-		return m_state;
-	}
-
-	void Texture::SetResourceState( ResourceState state )
-	{
-		m_state = state;
-	}
-
 	const TextureDesc& Texture::GetDesc() const
 	{
 		return m_desc;
@@ -87,8 +77,8 @@ namespace agl
 	}
 
 	Texture::Texture( const TextureDesc& desc, ResourceState initialState, const char* debugName ) noexcept
-		: m_desc( desc )
-		, m_state( initialState )
+		: GpuResource( initialState )
+		, m_desc( desc )
 	{
 		m_isTexture = true;
 
@@ -96,6 +86,7 @@ namespace agl
 	}
 
 	Texture::Texture() noexcept
+		: GpuResource( ResourceState::Common )
 	{
 		m_isTexture = true;
 	}
@@ -103,7 +94,7 @@ namespace agl
 	void TextureBase::UpdateTextureMips( uint32 width, uint32 height, int32 mipLevels, const ResourceInitData& initData )
 	{
 		// Mip streaming is only available for textures used exclusively as shader resources.
-		assert( m_desc.m_bindType == ResourceBindType::ShaderResource );
+		assert( HasAnyFlags( m_desc.m_bindType, ResourceBindType::ShaderResource ) );
 
 		m_desc.m_width = width;
 		m_desc.m_height = height;
@@ -113,6 +104,25 @@ namespace agl
 
 		m_dataStorage = new uint8[initData.m_srcSize];
 		std::memcpy( m_dataStorage, initData.m_srcData, initData.m_srcSize );
+	}
+
+	void TextureBase::SetInitData( const ResourceInitData& initData )
+	{
+		size_t numSections = initData.m_sections.size();
+
+		m_initData.resize( numSections );
+		for ( size_t i = 0; i < numSections; ++i )
+		{
+			const ResourceSectionData& section = initData.m_sections[i];
+
+			const uint8* begin = m_dataStorage + section.m_offset;
+			const size_t nextIdx = i + 1;
+			const uint32 count = ( ( nextIdx < numSections ) ? initData.m_sections[nextIdx].m_offset : initData.m_srcSize ) - section.m_offset;
+
+			m_initData[i].m_data = { begin, count };
+			m_initData[i].m_pitch = section.m_pitch;
+			m_initData[i].m_slicePitch = section.m_slicePitch;
+		}
 	}
 
 	bool IsTexture2D( const TextureDesc& desc )

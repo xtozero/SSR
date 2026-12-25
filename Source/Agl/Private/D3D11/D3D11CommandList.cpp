@@ -301,14 +301,14 @@ namespace agl
 		}
 	}
 
-	void D3D11CommandList::UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, [[maybe_unused]] bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
+	void D3D11CommandList::UpdateSubresource( Texture* dest, const std::span<const uint8>& src, uint32 srcRowSize, [[maybe_unused]] bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
 	{
-		::UpdateSubresource( D3D11Context(), dest, src, srcRowSize, destArea, subresource );
+		::UpdateSubresource( D3D11Context(), dest, src.data(), srcRowSize, destArea, subresource );
 	}
 
-	void D3D11CommandList::UpdateSubresource( Buffer* dest, const void* src, [[maybe_unused]] bool bAsync, uint32 destOffset, uint32 numByte )
+	void D3D11CommandList::UpdateSubresource( Buffer* dest, const std::span<const uint8>& src, [[maybe_unused]] bool bAsync, uint32 destOffset, uint32 numByte )
 	{
-		::UpdateSubresource( D3D11Context(), dest, src, destOffset, numByte );
+		::UpdateSubresource( D3D11Context(), dest, src.data(), destOffset, numByte );
 	}
 
 	void D3D11CommandList::BindPipelineState( const ComputePipelineState* pipelineState )
@@ -499,7 +499,7 @@ namespace agl
 
 		return SUCCEEDED( DirectX::CaptureTexture( pDevice, pDeviceContext, resource, outResult ) );
 	}
-	
+
 	void D3D11CommandList::Initialize()
 	{
 		m_globalConstantBuffers.Initialize();
@@ -670,14 +670,14 @@ namespace agl
 		}
 	}
 
-	void D3D11ParallelCommandList::UpdateSubresource( Texture* dest, const void* src, uint32 srcRowSize, [[maybe_unused]] bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
+	void D3D11ParallelCommandList::UpdateSubresource( Texture* dest, const std::span<const uint8>& src, uint32 srcRowSize, [[maybe_unused]] bool bAsync, const CubeArea<uint32>* destArea, uint32 subresource )
 	{
-		::UpdateSubresource( *m_pContext.Get(), dest, src, srcRowSize, destArea, subresource);
+		::UpdateSubresource( *m_pContext.Get(), dest, src.data(), srcRowSize, destArea, subresource);
 	}
 
-	void D3D11ParallelCommandList::UpdateSubresource( Buffer* dest, const void* src, [[maybe_unused]] bool bAsync, uint32 destOffset, uint32 numByte )
+	void D3D11ParallelCommandList::UpdateSubresource( Buffer* dest, const std::span<const uint8>& src, [[maybe_unused]] bool bAsync, uint32 destOffset, uint32 numByte )
 	{
-		::UpdateSubresource( *m_pContext.Get(), dest, src, destOffset, numByte );
+		::UpdateSubresource( *m_pContext.Get(), dest, src.data(), destOffset, numByte );
 	}
 
 	void D3D11ParallelCommandList::BindPipelineState( const ComputePipelineState* pipelineState )

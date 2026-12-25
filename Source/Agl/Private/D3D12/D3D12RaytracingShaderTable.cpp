@@ -83,7 +83,7 @@ namespace agl
 
     void D3D12RaytracingShaderTable::WriteShaderRecords( ID3D12StateObjectProperties& properties ) const
     {
-        LockedResource lockedResource = m_shaderRecords->Lock( 0, ResourceLockFlag::WriteDiscard );
+        LockedResource lockedResource = m_shaderRecords->Lock( ResourceLockFlag::WriteDiscard );
         assert( lockedResource.m_data );
 
         auto lockedData = static_cast<uint8*>( lockedResource.m_data );

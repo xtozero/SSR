@@ -31,14 +31,14 @@ namespace rendercore
 		return StaticName("None");
 	}
 
-	VertexStream::VertexStream( const char* name, agl::ResourceFormat format, uint32 count, bool isDynamic ) 
+	VertexStream::VertexStream( const char* name, agl::ResourceFormat format, uint32 count, bool isDynamic )
 		: m_name( name )
 		, m_format( format )
 		, m_count( count )
 		, m_isDynamic( isDynamic )
 	{
 		m_stride = ( agl::BitPerPixel( format ) + 7 ) / 8;
-		
+
 		if ( m_isDynamic == false )
 		{
 			m_data.resize( m_stride * m_count );
@@ -83,6 +83,7 @@ namespace rendercore
 		for ( const auto& stream : m_streams )
 		{
 			m_vbs[i++] = VertexBuffer( stream.Stride(), stream.Count(), stream.GetFormat(), agl::ResourceState::Common, stream.IsDynamic() ? nullptr : stream.Data(), stream.IsDynamic() );
+			m_hasTexcoord = stream.GetName() == StaticName( "TEXCOORD" );
 		}
 	}
 
@@ -179,6 +180,11 @@ namespace rendercore
 			agl::ShaderParameter parameter = shaderParameterMap.GetParameter( ConvertToShaderParameterName( m_streams[i] ) );
 			singleShaderBinding.AddSRV( parameter, m_vbs[i].Resource()->SRV() );
 		}
+	}
+
+	bool VertexCollection::HasTexCoord() const
+	{
+		return m_hasTexcoord;
 	}
 
 	Archive& operator<<( Archive& ar, VertexCollection& collection )

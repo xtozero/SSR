@@ -29,4 +29,7 @@ namespace agl
     VulkanDescriptorSetAllocator& VulkanFrameDescriptorSetAllocator();
     VulkanFrameResourceCollection& VulkanFrameResources();
     VulkanResourceUploader& VulkanUploader();
+
+    extern PFN_vkSetDebugUtilsObjectNameEXT vkSetDebugUtilsObjectNameEXT;
+    void SetVulkanObjectDebugName( void* object, VkObjectType objectType, const char* name );
 }

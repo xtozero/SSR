@@ -16,8 +16,9 @@ namespace agl
         VkImageView GetImageView() const { return m_view; }
         VkFormat GetFormat() const { return m_format; }
 
-        explicit VulkanImageViewBase( const VulkanTexture& owner ) noexcept
+        explicit VulkanImageViewBase( const VulkanTexture& owner, uint32 mipSlice = 0 ) noexcept
             : BaseClass( owner )
+            , m_mipSlice( mipSlice )
         {
             m_format = VulkanFlagConverter::ConvertToFormat( owner.GetDesc().m_format );
         }
@@ -70,11 +71,19 @@ namespace agl
             VkImageViewType viewType = VK_IMAGE_VIEW_TYPE_3D;
             bool isTexture2D = IsTexture2D( desc );
             constexpr bool isRTV = std::is_same_v<BaseClass, RenderTargetView>;
+            constexpr bool isUAV = std::is_same_v<BaseClass, UnorderedAccessView>;
             if ( isTexture2D || isRTV )
             {
                 if ( HasAnyFlags( desc.m_miscFlag, ResourceMisc::TextureCube ) )
                 {
-                    viewType = ( desc.m_depth == 6 ) ? VK_IMAGE_VIEW_TYPE_CUBE : VK_IMAGE_VIEW_TYPE_CUBE_ARRAY;
+                    if constexpr ( isUAV )
+                    {
+                        viewType = VK_IMAGE_VIEW_TYPE_2D_ARRAY;
+                    }
+                    else
+                    {
+                        viewType = ( desc.m_depth == 6 ) ? VK_IMAGE_VIEW_TYPE_CUBE : VK_IMAGE_VIEW_TYPE_CUBE_ARRAY;
+                    }
                 }
                 else
                 {
@@ -99,8 +108,8 @@ namespace agl
                 },
                 .subresourceRange = {
                     .aspectMask = aspectMask,
-                    .baseMipLevel = 0,
-                    .levelCount = desc.m_mipLevels,
+                    .baseMipLevel = m_mipSlice,
+                    .levelCount = isUAV ? 1 : desc.m_mipLevels,
                     .baseArrayLayer = 0,
                     .layerCount = ( isTexture2D || isRTV ) ? desc.m_depth : 1,
                 }
@@ -122,6 +131,7 @@ namespace agl
         }
 
         VkFormat m_format = VK_FORMAT_UNDEFINED;
+        uint32 m_mipSlice = 0;
     };
 
     class VulkanImageShaderResourceView final : public VulkanImageViewBase<ShaderResourceView>

@@ -2,15 +2,10 @@
 
 #include "Texture.h"
 
+#include <span>
+
 namespace agl
 {
-    struct VulkanTextureInitData
-    {
-        const void* m_data = nullptr;
-        uint64 m_pitch = 0;
-        uint64 m_slicePitch = 0;
-    };
-
     class VulkanTexture : public TextureBase
     {
     public:
@@ -30,6 +25,7 @@ namespace agl
         VulkanTexture& operator=( VulkanTexture&& ) = delete;
 
     protected:
+        virtual void SetDebugObjectName() override;
         virtual void CreateTexture() override;
 
         VkImage m_image = VK_NULL_HANDLE;
@@ -40,10 +36,6 @@ namespace agl
     private:
         virtual void InitResource() override;
         virtual void FreeResource() override;
-
-        void SetInitData( const ResourceInitData& initData );
-
-        std::vector<VulkanTextureInitData> m_initData;
     };
 
     class VulkanTexture2D : public VulkanTexture
@@ -60,7 +52,7 @@ namespace agl
     {
     public:
         virtual void CreateRenderTarget( std::optional<ResourceFormat> overrideFormat = {} ) override;
-        virtual void CreateDepthStencil( std::optional<ResourceFormat> overrideFormat = {} ) override {}
+        virtual void CreateDepthStencil( std::optional<ResourceFormat> overrideFormat = {} ) override;
 
         VulkanTexture3D( const TextureDesc& desc, const char* debugName, ResourceState initialState, const ResourceInitData* initData );
     };

@@ -18,14 +18,29 @@ namespace agl
 {
     void VulkanResourceManager::Shutdown()
     {
+        for ( auto pipeline : m_graphicsPipeline | std::views::values )
+        {
+            vkDestroyPipeline( VulkanDevice(), pipeline, nullptr );
+        }
+
+        for ( auto pipeline : m_computePipeline | std::views::values )
+        {
+            vkDestroyPipeline( VulkanDevice(), pipeline, nullptr );
+        }
     }
 
     Texture* VulkanResourceManager::CreateTexture( const TextureDesc& desc, const char* debugName, ResourceState initialState, const ResourceInitData* initData ) const
     {
         Texture* newTexture = nullptr;
 
-        // TODO
-        newTexture = new VulkanTexture2D( desc, debugName, initialState, initData );
+        if ( IsTexture2D( desc ) )
+        {
+            newTexture = new VulkanTexture2D( desc, debugName, initialState, initData );
+        }
+        else if ( IsTexture3D( desc ) )
+        {
+            newTexture = new VulkanTexture3D( desc, debugName, initialState, initData );
+        }
 
         return newTexture;
     }
@@ -419,6 +434,7 @@ namespace agl
 
     VulkanResourceManager::~VulkanResourceManager()
     {
+        Shutdown();
     }
 
     Owner<IResourceManager*> CreateVulkanResourceManager()

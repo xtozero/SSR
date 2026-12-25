@@ -17,8 +17,6 @@ namespace agl
 		virtual void CreateShaderResource() = 0;
 		virtual void CreateUnorderedAccess() = 0;
 
-		virtual void* Resource() const = 0;
-
 		virtual ShaderResourceView* SRV() override { return m_srv.Get(); }
 		virtual const ShaderResourceView* SRV() const override { return m_srv.Get(); }
 
@@ -30,9 +28,6 @@ namespace agl
 
 		virtual DepthStencilView* DSV() override { return nullptr; }
 		virtual const DepthStencilView* DSV() const override { return nullptr; }
-
-		virtual ResourceState GetResourceState() const override;
-		virtual void SetResourceState( ResourceState state ) override;
 
 		AGL_DLL const BufferDesc& GetDesc() const;
 
@@ -48,8 +43,5 @@ namespace agl
 
 		RefHandle<ShaderResourceView> m_srv;
 		RefHandle<UnorderedAccessView> m_uav;
-
-	private:
-		ResourceState m_state = ResourceState::Common;
 	};
 }

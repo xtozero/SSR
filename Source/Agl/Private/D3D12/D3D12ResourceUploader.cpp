@@ -12,15 +12,13 @@ namespace agl
 		m_cmdListResource = D3D12CmdPool( D3D12_COMMAND_LIST_TYPE_COPY ).GetCommandList();
 	}
 
-	void D3D12UploadContext::RecordUploadCommand( D3D12Buffer& dest, const void* data, uint32 destOffset, uint32 numByte )
+	void D3D12UploadContext::RecordUploadCommand( D3D12Buffer& dest, const std::span<const uint8>& data, uint32 destOffset, uint32 numByte )
 	{
 		assert( m_destResource.Get() == nullptr );
 
-		m_destResource = &dest;
-
 		if ( numByte == 0 )
 		{
-			numByte = dest.Size();
+			numByte = std::min( static_cast<uint32>( data.size() ), dest.Size() );
 		}
 
 		BufferDesc desc = {
@@ -32,23 +30,26 @@ namespace agl
 			.m_format = ResourceFormat::Unknown
 		};
 
-		m_intermediateResource = Buffer::Create( desc, "Uploader.Buffer.Intermediate" );
+		auto intermediateResource = Buffer::Create( desc, "Uploader.Buffer.Intermediate" );
 
-		auto resource = static_cast<ID3D12Resource*>( m_intermediateResource->Resource() );
+		auto resource = static_cast<ID3D12Resource*>( intermediateResource->Resource() );
 		void* mappedData = nullptr;
 		[[maybe_unused]] HRESULT hr = resource->Map( 0, nullptr, &mappedData );
 		assert( SUCCEEDED( hr ) );
 
-		std::memcpy( mappedData, data, numByte );
+		std::memcpy( mappedData, data.data(), numByte );
 
 		resource->Unmap( 0, nullptr );
 
 		CommandList()->CopyBufferRegion( dest.Resource(), destOffset, resource, 0, numByte );
 
 		CommandList()->Close();
+
+		m_destResource = &dest;
+		m_srcResource = intermediateResource.Get();
 	}
 
-	void D3D12UploadContext::RecordUploadCommand( D3D12Texture& dest, const void* data, uint32 srcRowSize, const CubeArea<uint32>* pDestArea, uint32 subresource )
+	void D3D12UploadContext::RecordUploadCommand( D3D12Texture& dest, const std::span<const uint8>& data, uint32 srcRowSize, const CubeArea<uint32>* pDestArea, uint32 subresource )
 	{
 		assert( m_destResource.Get() == nullptr );
 
@@ -78,36 +79,13 @@ namespace agl
 		CommandList()->Close();
 
 		m_destResource = &dest;
-		m_intermediateResource = intermediate.m_buffer;
+		m_srcResource = intermediate.m_buffer.Get();
 	}
 
-	bool D3D12UploadContext::IsFinished() const
-	{
-		return Fence()->GetCompletedValue() > 0;
-	}
-
-	ID3D12GraphicsCommandList6* D3D12UploadContext::CommandList() const
-	{
-		return m_cmdListResource.m_commandList.Get();
-	}
-
-	ID3D12Fence* D3D12UploadContext::Fence() const
-	{
-		return m_cmdListResource.m_fence.Get();
-	}
-
-	void D3D12CopyContext::Prepare()
-	{
-		m_cmdListResource = D3D12CmdPool( D3D12_COMMAND_LIST_TYPE_COPY ).GetCommandList();
-	}
-
-	void D3D12CopyContext::RecordCopyCommand( D3D12Buffer& dest, D3D12Buffer& src, uint32 numByte )
+	void D3D12UploadContext::RecordCopyCommand( D3D12Buffer& dest, D3D12Buffer& src, uint32 numByte )
 	{
 		assert( dest.Resource() != nullptr );
 		assert( src.Resource() != nullptr );
-
-		m_destResource = &dest;
-		m_srcResource = &src;
 
 		if ( ( numByte == 0 )
 			|| ( dest.Size() == src.Size() ) )
@@ -120,15 +98,15 @@ namespace agl
 		}
 
 		CommandList()->Close();
-	}
-
-	void D3D12CopyContext::RecordCopyCommand( D3D12Texture& dest, D3D12Texture& src )
-	{
-		assert( dest.Resource() != nullptr );
-		assert( src.Resource() != nullptr );
 
 		m_destResource = &dest;
 		m_srcResource = &src;
+	}
+
+	void D3D12UploadContext::RecordCopyCommand( D3D12Texture& dest, D3D12Texture& src )
+	{
+		assert( dest.Resource() != nullptr );
+		assert( src.Resource() != nullptr );
 
 		if ( HasAnyFlags( dest.GetDesc().m_access, ResourceAccess::CpuRead ) )
 		{
@@ -159,19 +137,22 @@ namespace agl
 		}
 
 		CommandList()->Close();
+
+		m_destResource = &dest;
+		m_srcResource = &src;
 	}
 
-	bool D3D12CopyContext::IsFinished() const
+	bool D3D12UploadContext::IsFinished() const
 	{
 		return Fence()->GetCompletedValue() > 0;
 	}
 
-	ID3D12GraphicsCommandList6* D3D12CopyContext::CommandList() const
+	ID3D12GraphicsCommandList6* D3D12UploadContext::CommandList() const
 	{
 		return m_cmdListResource.m_commandList.Get();
 	}
 
-	ID3D12Fence* D3D12CopyContext::Fence() const
+	ID3D12Fence* D3D12UploadContext::Fence() const
 	{
 		return m_cmdListResource.m_fence.Get();
 	}
@@ -186,24 +167,10 @@ namespace agl
 			return false;
 		}
 
-		hr = device.CreateFence( m_copyFenceValue, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS( m_copyFence.GetAddressOf() ) );
-		if ( FAILED( hr ) )
-		{
-			return false;
-		}
-
 		++m_uploadFenceValue;
 
 		m_uploadFenceEvent = CreateEvent( nullptr, false, false, _T( "Upload Fence Event" ) );
 		if ( m_uploadFenceEvent == nullptr )
-		{
-			return false;
-		}
-
-		++m_copyFenceValue;
-
-		m_copyFenceEvent = CreateEvent( nullptr, false, false, _T( "Copy Fence Event" ) );
-		if ( m_copyFenceEvent == nullptr )
 		{
 			return false;
 		}
@@ -242,39 +209,36 @@ namespace agl
 
 			D3D12DirectCommandQueue().Wait( m_uploadFence.Get(), fenceValue );
 		}
-
-		D3D12CopyContext* pCopyContext = m_pendingListForCopy;
-		while ( pCopyContext != nullptr )
-		{
-			if ( pCopyContext->IsFinished() )
-			{
-				D3D12CopyContext* deleteTarget = pCopyContext;
-				pCopyContext = pCopyContext->m_next;
-
-				SLinkedList::Remove( m_pendingListForCopy, deleteTarget );
-
-				std::destroy_at( deleteTarget );
-				m_copyContextPool.Deallocate( deleteTarget );
-			}
-			else
-			{
-				pCopyContext = pCopyContext->m_next;
-			}
-		}
-
-		if ( m_pendingListForCopy != nullptr )
-		{
-			uint64 fenceValue = m_copyFenceValue;
-			++m_copyFenceValue;
-
-			[[maybe_unused]] HRESULT hr = D3D12CopyCommandQueue().Signal( m_copyFence.Get(), fenceValue );
-			assert( SUCCEEDED( hr ) );
-
-			D3D12DirectCommandQueue().Wait( m_copyFence.Get(), fenceValue );
-		}
 	}
 
-	void D3D12ResourceUploader::Upload( D3D12Buffer& dest, const void* data, uint32 destOffset, uint32 numByte )
+	void D3D12ResourceUploader::Begin( D3D12Buffer& dest, ResourceState initialState )
+	{
+		assert( m_curUploadContext == nullptr );
+
+		AcquireUplaodContext( dest, initialState );
+	}
+
+	void D3D12ResourceUploader::Begin( D3D12Texture& dest, ResourceState initialState )
+	{
+		assert( m_curUploadContext == nullptr );
+
+		AcquireUplaodContext( dest, initialState );
+	}
+
+	void D3D12ResourceUploader::End()
+	{
+		assert( m_curUploadContext != nullptr );
+
+		m_curUploadContext->CommandList()->Close();
+
+		ID3D12CommandList* commandList[] = { m_curUploadContext->CommandList() };
+		D3D12CopyCommandQueue().ExecuteCommandLists( 1, commandList );
+		D3D12CopyCommandQueue().Signal( m_curUploadContext->Fence(), 1 );
+
+		m_curUploadContext = nullptr;
+	}
+
+	void D3D12ResourceUploader::Upload( D3D12Buffer& dest, const std::span<const uint8>& data, uint32 destOffset, uint32 numByte )
 	{
 		D3D12UploadContext& context = *m_uploadContextPool.Allocate();
 		std::construct_at( &context );
@@ -288,7 +252,7 @@ namespace agl
 		D3D12CopyCommandQueue().Signal( context.Fence(), 1 );
 	}
 
-	void D3D12ResourceUploader::Upload( D3D12Texture& dest, const void* data, uint32 srcRowSize, const CubeArea<uint32>* pDestArea, uint32 subresource )
+	void D3D12ResourceUploader::Upload( D3D12Texture& dest, const std::span<const uint8>& data, uint32 srcRowSize, const CubeArea<uint32>* pDestArea, uint32 subresource )
 	{
 		D3D12UploadContext& context = *m_uploadContextPool.Allocate();
 		std::construct_at( &context );
@@ -304,10 +268,10 @@ namespace agl
 
 	void D3D12ResourceUploader::Copy( D3D12Buffer& dest, D3D12Buffer& src, uint32 numByte )
 	{
-		D3D12CopyContext& context = *m_copyContextPool.Allocate();
+		D3D12UploadContext& context = *m_uploadContextPool.Allocate();
 		std::construct_at( &context );
 
-		SLinkedList::AddToHead( m_pendingListForCopy, &context );
+		SLinkedList::AddToHead( m_pendingListForUpload, &context );
 		context.Prepare();
 		context.RecordCopyCommand( dest, src, numByte );
 
@@ -317,16 +281,16 @@ namespace agl
 
 		if ( HasAnyFlags( dest.GetDesc().m_access, ResourceAccess::CpuRead ) )
 		{
-			WaitUntilCopyCompleted();
+			WaitUntilCompleted();
 		}
 	}
 
 	void D3D12ResourceUploader::Copy( D3D12Texture& dest, D3D12Texture& src )
 	{
-		D3D12CopyContext& context = *m_copyContextPool.Allocate();
+		D3D12UploadContext& context = *m_uploadContextPool.Allocate();
 		std::construct_at( &context );
 
-		SLinkedList::AddToHead( m_pendingListForCopy, &context );
+		SLinkedList::AddToHead( m_pendingListForUpload, &context );
 		context.Prepare();
 		context.RecordCopyCommand( dest, src );
 
@@ -336,11 +300,11 @@ namespace agl
 
 		if ( HasAnyFlags( dest.GetDesc().m_access, ResourceAccess::CpuRead ) )
 		{
-			WaitUntilCopyCompleted();
+			WaitUntilCompleted();
 		}
 	}
 
-	void D3D12ResourceUploader::WaitUntilUploadCompleted()
+	void D3D12ResourceUploader::WaitUntilCompleted()
 	{
 		uint64 fenceValue = m_uploadFenceValue;
 		++m_uploadFenceValue;
@@ -365,38 +329,25 @@ namespace agl
 		}
 	}
 
-	void D3D12ResourceUploader::WaitUntilCopyCompleted()
-	{
-		uint64 fenceValue = m_copyFenceValue;
-		++m_copyFenceValue;
-
-		[[maybe_unused]] HRESULT hr = D3D12CopyCommandQueue().Signal( m_copyFence.Get(), fenceValue );
-		assert( SUCCEEDED( hr ) );
-
-		if ( m_copyFence->GetCompletedValue() < fenceValue )
-		{
-			hr = m_copyFence->SetEventOnCompletion( fenceValue, m_copyFenceEvent );
-			assert( SUCCEEDED( hr ) );
-			WaitForSingleObject( m_copyFenceEvent, INFINITE );
-		}
-
-		while ( m_pendingListForCopy != nullptr )
-		{
-			D3D12CopyContext& context = *m_pendingListForCopy;
-			SLinkedList::Remove( m_pendingListForCopy, m_pendingListForCopy );
-			std::destroy_at( &context );
-
-			m_copyContextPool.Deallocate( &context );
-		}
-	}
-
 	D3D12ResourceUploader::~D3D12ResourceUploader()
 	{
 		CloseHandle( m_uploadFenceEvent );
-		CloseHandle( m_copyFenceEvent );
 	}
 
-	IntermediateInfo CreateIntermediateInfo( const D3D12Texture& dest, const void* data, uint32 srcRowSize, const CubeArea<uint32>* pDestArea, uint32 subresource )
+	void D3D12ResourceUploader::AcquireUplaodContext( GpuResource& dest, ResourceState initialState )
+	{
+		D3D12UploadContext& context = *m_uploadContextPool.Allocate();
+		std::construct_at( &context );
+		context.m_destResource = &dest;
+		// context.m_initialState = initialState;
+
+		SLinkedList::AddToHead( m_pendingListForUpload, &context );
+		context.Prepare();
+
+		m_curUploadContext = &context;
+	}
+
+	IntermediateInfo CreateIntermediateInfo( const D3D12Texture& dest, const std::span<const uint8>& data, uint32 srcRowSize, const CubeArea<uint32>* pDestArea, uint32 subresource )
 	{
 		IntermediateInfo intermediate;
 
@@ -441,7 +392,7 @@ namespace agl
 		[[maybe_unused]] HRESULT hr = resource->Map( 0, nullptr, reinterpret_cast<void**>( &mappedData ) );
 		assert( SUCCEEDED( hr ) );
 
-		auto srcData = static_cast<const uint8*>( data );
+		const uint8* srcData = data.data();
 
 		for ( uint32 z = 0, zEnd = intermediate.m_destArea.m_back - intermediate.m_destArea.m_front; z < zEnd; ++z )
 		{

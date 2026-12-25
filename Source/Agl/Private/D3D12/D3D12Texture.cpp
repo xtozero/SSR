@@ -626,7 +626,7 @@ namespace agl
 		{
 			for ( size_t i = 0; i < m_initData.size(); ++i )
 			{
-				D3D12Uploader().Upload( *this, m_initData[i].pData, static_cast<uint32>( m_initData[i].RowPitch ), nullptr, static_cast<uint32>( i ) );
+				D3D12Uploader().Upload( *this, m_initData[i].m_data, m_initData[i].m_pitch, nullptr, static_cast<uint32>( i ) );
 			}
 		}
 	}
@@ -644,21 +644,6 @@ namespace agl
 		else if ( ( m_dataStorage != nullptr ) && ( HasAllFlags( m_desc.m_access, ResourceAccess::CpuWrite ) == false ) )
 		{
 			SetResourceState( ResourceState::Common );
-		}
-	}
-
-	void D3D12Texture::SetInitData( const ResourceInitData& initData )
-	{
-		size_t numSections = initData.m_sections.size();
-
-		m_initData.resize( numSections );
-		for ( size_t i = 0; i < numSections; ++i )
-		{
-			const ResourceSectionData& section = initData.m_sections[i];
-
-			m_initData[i].pData = m_dataStorage + section.m_offset;
-			m_initData[i].RowPitch = section.m_pitch;
-			m_initData[i].SlicePitch = section.m_slicePitch;
 		}
 	}
 
@@ -775,8 +760,11 @@ namespace agl
 		m_rtv->Init();
 	}
 
-	D3D12Texture3D::D3D12Texture3D( const TextureDesc& desc, const char* debugName, ResourceState initialState, const ResourceInitData* initData )
-		: D3D12Texture( desc, debugName, initialState, initData )
+	void D3D12Texture3D::CreateDepthStencil( [[maybe_unused]] std::optional<ResourceFormat> overrideFormat )
 	{
+		assert( false && "Not Implemented" );
 	}
+
+	D3D12Texture3D::D3D12Texture3D( const TextureDesc& desc, const char* debugName, ResourceState initialState, const ResourceInitData* initData )
+		: D3D12Texture( desc, debugName, initialState, initData ) {}
 }

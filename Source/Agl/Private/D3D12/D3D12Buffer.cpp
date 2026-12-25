@@ -174,7 +174,7 @@ namespace agl
 		return m_format;
 	}
 
-	LockedResource D3D12Buffer::Lock( uint32 subResource, ResourceLockFlag lockFlag )
+	LockedResource D3D12Buffer::Lock( ResourceLockFlag lockFlag )
 	{
 		ID3D12Resource* resource = nullptr;
 
@@ -202,7 +202,7 @@ namespace agl
 		}
 
 		void* mappedData = nullptr;
-		[[maybe_unused]] HRESULT hr = resource->Map( subResource, nullptr, &mappedData );
+		[[maybe_unused]] HRESULT hr = resource->Map( 0, nullptr, &mappedData );
 		assert( SUCCEEDED( hr ) );
 
 		LockedResource result = {
@@ -214,14 +214,14 @@ namespace agl
 		return result;
 	}
 
-	void D3D12Buffer::UnLock( uint32 subResource )
+	void D3D12Buffer::UnLock()
 	{
 		if ( Resource() == nullptr )
 		{
 			return;
 		}
 
-		Resource()->Unmap( subResource, nullptr );
+		Resource()->Unmap( 0, nullptr );
 	}
 
 	D3D12ConstantBufferView* D3D12Buffer::CBV() const
@@ -292,7 +292,7 @@ namespace agl
 			}
 			else
 			{
-				D3D12Uploader().Upload( *this, m_dataStorage );
+				D3D12Uploader().Upload( *this, { m_dataStorage, Size() } );
 			}
 		}
 
@@ -472,7 +472,7 @@ namespace agl
 		block.m_lockedData = static_cast<uint8*>( lockedData );
 	}
 
-	LockedResource D3D12DisposableConstantBuffer::Lock( [[maybe_unused]] uint32 subResource, [[maybe_unused]] ResourceLockFlag lockFlag )
+	LockedResource D3D12DisposableConstantBuffer::Lock( [[maybe_unused]] ResourceLockFlag lockFlag )
 	{
 		return {
 			.m_data = m_lockedData,

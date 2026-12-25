@@ -215,8 +215,8 @@ namespace agl
 		virtual void WaitGPU() override;
 		virtual void WaitQueue( QueueType type ) override;
 
-		virtual LockedResource Lock( Buffer* buffer, ResourceLockFlag lockFlag = ResourceLockFlag::WriteDiscard, uint32 subResource = 0 ) override;
-		virtual void UnLock( Buffer* buffer, uint32 subResource = 0 ) override;
+		virtual LockedResource Lock( Buffer* buffer, ResourceLockFlag lockFlag = ResourceLockFlag::WriteDiscard ) override;
+		virtual void UnLock( Buffer* buffer ) override;
 
 		virtual LockedResource Lock( Texture* texture, ResourceLockFlag lockFlag = ResourceLockFlag::WriteDiscard, uint32 subResource = 0 ) override;
 		virtual void UnLock( Texture* texture, uint32 subResource = 0 ) override;
@@ -358,8 +358,7 @@ namespace agl
 
 	void Direct3D12::OnShutdown()
 	{
-		m_uploader.WaitUntilUploadCompleted();
-		m_uploader.WaitUntilCopyCompleted();
+		m_uploader.WaitUntilCompleted();
 
 		// Dereferencing rendering resources
 		for ( D3D12CommandList& commandList : m_commandList )
@@ -395,9 +394,10 @@ namespace agl
 			cmdPool.Prepare();
 		}
 
-		m_uploader.Prepare();
 		GetCommandList()->Prepare();
 		GetComputeCommandList()->Prepare();
+
+		m_uploader.Prepare();
 
 		D3D12FrameResources().ReleaseResources();
 
@@ -470,7 +470,7 @@ namespace agl
 		}
 	}
 
-	LockedResource Direct3D12::Lock( Buffer* buffer, ResourceLockFlag lockFlag, uint32 subResource )
+	LockedResource Direct3D12::Lock( Buffer* buffer, ResourceLockFlag lockFlag )
 	{
 		auto d3d12Buffer = static_cast<D3D12Buffer*>( buffer );
 		if ( d3d12Buffer == nullptr )
@@ -478,10 +478,10 @@ namespace agl
 			return {};
 		}
 
-		return d3d12Buffer->Lock( subResource, lockFlag );
+		return d3d12Buffer->Lock( lockFlag );
 	}
 
-	void Direct3D12::UnLock( Buffer* buffer, uint32 subResource )
+	void Direct3D12::UnLock( Buffer* buffer )
 	{
 		auto d3d12Buffer = static_cast<D3D12Buffer*>( buffer );
 		if ( d3d12Buffer == nullptr )
@@ -489,7 +489,7 @@ namespace agl
 			return;
 		}
 
-		d3d12Buffer->UnLock( subResource );
+		d3d12Buffer->UnLock();
 	}
 
 	LockedResource Direct3D12::Lock( Texture* texture, [[maybe_unused]] ResourceLockFlag lockFlag, uint32 subResource )

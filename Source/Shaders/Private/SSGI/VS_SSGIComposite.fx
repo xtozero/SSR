@@ -5,7 +5,7 @@ struct VS_INPUT
 {
 	float3 position : POSITION;
 	float3 normal : NORMAL;
-#if UseDiffuseTexture == 1
+#if HasTexCoord == 1
     float2 texcoord : TEXCOORD;
 #endif
 	uint primitiveId : PRIMITIVEID;
@@ -33,6 +33,6 @@ VS_OUTPUT main( VS_INPUT input )
 #endif
 
 	output.position = ApplyTAAJittering( output.projectionPos );
-	
+
 	return output;
 }
