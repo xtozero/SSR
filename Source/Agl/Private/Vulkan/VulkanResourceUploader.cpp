@@ -64,6 +64,10 @@ namespace agl
     {
         const TextureDesc& texDesc = dest.GetDesc();
 
+        uint32 mipLevel = 0;
+        uint32 arrayIndex = 0;
+        DecomposeSubresource( subresource, texDesc, mipLevel, arrayIndex );
+
         VkOffset3D offset = {
             .x =0,
             .y = 0,
@@ -71,8 +75,8 @@ namespace agl
         };
 
         VkExtent3D extent = {
-            .width = texDesc.m_width,
-            .height = texDesc.m_height,
+            .width = std::max<uint32>( texDesc.m_width >> mipLevel, 1 ),
+            .height = std::max<uint32>( texDesc.m_height >> mipLevel, 1 ),
             .depth = IsTexture2D( texDesc ) ? 1 : texDesc.m_depth,
         };
 
@@ -109,9 +113,6 @@ namespace agl
         intermediate->UnLock();
 
         const uint32 bytesPerPixel = ( BitPerPixel( texDesc.m_format ) + 7 ) / 8;
-        uint32 mipLevel = 0;
-        uint32 arrayIndex = 0;
-        DecomposeSubresource( subresource, texDesc, mipLevel, arrayIndex );
 
         VkBufferImageCopy2 copyRegion = {
             .sType = VK_STRUCTURE_TYPE_BUFFER_IMAGE_COPY_2,

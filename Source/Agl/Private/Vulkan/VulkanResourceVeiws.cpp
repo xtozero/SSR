@@ -2,6 +2,11 @@
 
 namespace agl
 {
+    void VulkanImageShaderResourceView::UpdateTextureMips()
+    {
+        CreateImageView();
+    }
+
     VulkanImageRenderTargetView::VulkanImageRenderTargetView( const VulkanTexture& owner, const ColorF& clearColor ) noexcept
         : BaseClass( owner )
         , m_clearColor( clearColor )

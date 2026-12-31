@@ -90,7 +90,7 @@ namespace agl
             }
             else
             {
-                VulkanFrameResources().RegisterResource( { .m_buffer = m_buffer, .m_memory = m_deviceMemory } );
+                VulkanFrameResources().RegisterResource( m_buffer, m_deviceMemory );
                 CreateBuffer();
             }
         }

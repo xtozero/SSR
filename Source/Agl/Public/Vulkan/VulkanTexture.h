@@ -14,6 +14,8 @@ namespace agl
         virtual void CreateShaderResource( std::optional<ResourceFormat> overrideFormat = {} ) override;
         virtual void CreateUnorderedAccess( std::optional<ResourceFormat> overrideFormat = {} ) override;
 
+        virtual void UpdateTextureMips( uint32 width, uint32 height, int32 mipLevels, const ResourceInitData& initData ) override;
+
         virtual LockedResource Lock( uint32 subResource = 0 );
         virtual void UnLock( uint32 subResource = 0 );
 

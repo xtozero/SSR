@@ -60,10 +60,7 @@ namespace agl
         }
 
     protected:
-        VkImageView m_view = VK_NULL_HANDLE;
-
-    private:
-        virtual void InitResource() override
+        void CreateImageView()
         {
             auto vulkanTexture = static_cast<const VulkanTexture*>( this->GetOwner() );
             const TextureDesc& desc = vulkanTexture->GetDesc();
@@ -119,6 +116,14 @@ namespace agl
             assert( result == VK_SUCCESS );
         }
 
+        VkImageView m_view = VK_NULL_HANDLE;
+
+    private:
+        virtual void InitResource() override
+        {
+            CreateImageView();
+        }
+
         virtual void FreeResource() override
         {
             BaseClass::FreeResource();
@@ -139,6 +144,8 @@ namespace agl
         using BaseClass = VulkanImageViewBase<ShaderResourceView>;
 
     public:
+        void UpdateTextureMips();
+
         using BaseClass::VulkanImageViewBase;
         using BaseClass::operator=;
     };

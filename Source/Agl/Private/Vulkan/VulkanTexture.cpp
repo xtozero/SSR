@@ -103,6 +103,29 @@ namespace agl
         }
     }
 
+    void VulkanTexture::UpdateTextureMips( uint32 width, uint32 height, int32 mipLevels, const ResourceInitData& initData )
+    {
+        TextureBase::UpdateTextureMips( width, height, mipLevels, initData );
+
+        SetInitData( initData );
+
+        auto vulkanSRV = static_cast<VulkanImageShaderResourceView*>( m_srv.Get() );
+        // Keep the resource alive because it may still be referenced by GPU commands
+        if ( vulkanSRV )
+        {
+            VulkanFrameResources().RegisterResource( vulkanSRV->GetImageView() );
+        }
+
+        VulkanFrameResources().RegisterResource( m_image, m_deviceMemory );
+
+        CreateTexture();
+
+        if ( vulkanSRV )
+        {
+            vulkanSRV->UpdateTextureMips();
+        }
+    }
+
     LockedResource VulkanTexture::Lock( uint32 subResource )
     {
         assert( HasAnyFlags( GetDesc().m_access, ResourceAccess::CpuRead ) );
